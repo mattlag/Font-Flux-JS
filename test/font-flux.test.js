@@ -47,6 +47,17 @@ describe('editing independent projects', () => {
 		expect(output.info.underlineThickness).toBe(0);
 		expect(output.tables['OS/2'].sTypoAscender).toBe(900);
 	});
+
+	it('recomputes width aggregates after a direct advance edit', async () => {
+		const font = FontFlux.open(await readFile(resolve('test/sample fonts/oblegg.ttf')));
+		font.getGlyph('A').advanceWidth = 4000;
+		const widths = font.glyphs.map((g) => g.advanceWidth).filter(Boolean);
+		const output = FontFlux.open(font.export());
+		expect(output.tables.hhea.advanceWidthMax).toBe(4000);
+		expect(output.tables['OS/2'].xAvgCharWidth).toBe(
+			Math.round(widths.reduce((sum, width) => sum + width, 0) / widths.length),
+		);
+	});
 });
 
 describe('simplified validation failures', () => {

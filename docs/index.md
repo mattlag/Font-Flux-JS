@@ -45,7 +45,20 @@ Mutators and live-array edits do not perform a complete dependency check immedia
 
 ## Verification
 
-`npm test` runs codec and public-workflow regressions, including production-bundled worker tests in Chromium and Firefox. Install both browsers with `npx playwright install chromium firefox` before running `npm test` or `npm run test:consumers`; on Linux CI, use `npx playwright install --with-deps chromium firefox` to install system dependencies too. `npm run test:consumers` checks the built distribution using existing repository dependencies, without installing the package into a separate project. It type-checks declarations, validates the schema, and compares first-export glyph sequences, positions, and outline paths using HarfBuzz. It covers no-op, metadata, validation, JSON, minimum/default/maximum variation coordinates, authored glyph edit/add/remove, clears, collection faces, and standalone CFF. Chromium and Firefox check actual SFNT/WOFF/WOFF2 loading, nonblank rendering, and advance widths. Browser sanitization is used here; this is not a standalone OTS executable test or pixel-identical rasterization test.
+`npm test` runs codec and public-workflow regressions, including double round trips and production-bundled worker tests. Install Chromium and Firefox with `npx playwright install chromium firefox` before running the tests or consumer checks. On Linux CI, use `npx playwright install --with-deps chromium firefox` for system dependencies too.
+
+`npm run test:consumers` builds the library, checks declarations and schema, and compares each **first export** against the original. The matrix covers eight fonts, four operations (no edits, family rename, validation, JSON restoration) and three outputs (SFNT, WOFF, WOFF2). It decodes wrappers without re-exporting the font. Checks include Unicode mappings, names, metrics, flags, shared color graphs and opaque payloads. Rebuilt offsets, checksums, compact metric runs and required WOFF2 flags are not mistaken for edits.
+
+HarfBuzz compares glyph sequences, positions and paths at combined minimum/default/maximum coordinates and at endpoints and interior points of each axis independently. Chromium and Firefox load the actual outputs and check nonblank rendering and advance widths, not pixel identity. Separate cases cover authored glyph edits, additions, removals, clears, collection faces and standalone CFF.
+
+Push, PR and release CI also run standalone [OpenType Sanitizer](https://github.com/khaledhosny/ots) on the originals and all 96 matrix outputs. To reproduce this locally, use a Python environment with `python` on `PATH`:
+
+```sh
+python -m pip install --only-binary=:all: opentype-sanitizer==9.2.0
+npm run test:consumers -- --ots
+```
+
+The `--ots` check requires successful sanitization and compares the tables retained by OTS against the sanitized original. OTS can drop tables, so this does not replace the checks on the actual emitted bytes. Without `--ots`, the local consumer check does not require Python.
 
 `npm run test:large` tests the five-face Noto Serif CJK collection serially, using a 3 GiB V8 heap limit and a 180-second timeout per child. Each 65,535-glyph face passed metadata-export shaping and sampled outline comparisons, including every CID font dictionary. The measured Windows run took about 18-20 seconds per face and peaked at 3.6-3.7 GiB RSS. Heap limits do not cap native process memory. Fixtures retain their existing provenance in the sample-font directory. This is sampled semantic coverage, not proof for every font or variation coordinate.
 
@@ -54,7 +67,6 @@ Isolated package installation is **optional, not a release requirement**.
 the package in a temporary project before running the same assertions. This
 optional mode may need dependency-fetch access. The default does not claim
 installation coverage; `--local` remains a compatible explicit spelling of it.
-Normal development/CI dependency setup is unchanged.
 
 `npm run test:demo` starts a temporary demo server and checks transactional
 subsetting, rejected dependencies, downloaded fonts, updated previews, and
@@ -76,7 +88,7 @@ PR CI runs the CJK checks in a dedicated job; release CI also blocks publication
 
 ### Remaining Follow-up Work
 
-Passing these gates does not complete every item in the original improvement plan. Shared dependency analysis directly integrated into mutators, allocation reductions such as lazy disassembly and fewer numeric byte-array copies, exhaustive operation/outline/container combinations, and a standalone OTS executable gate remain follow-up work. Current consumer tests cover representative combinations, including nonempty variation-selector mappings and hinted nested composites. Advanced authoring features outside this correctness work remain subject to the capability limits above.
+The matrix is representative, not exhaustive. Shared dependency checks in mutators and allocation reductions such as lazy disassembly and fewer byte-array copies remain follow-up work. Advanced authoring features remain subject to the capability limits above.
 
 ## Font Features
 

@@ -92,6 +92,7 @@ export function buildRawFromSimplified(simplified) {
 	let { glyphs } = simplified;
 	let originalTables = simplified.tables;
 	let unchangedGlyf = false;
+	let unchangedNames = false;
 	if (originalTables?.glyf && simplified._header) {
 		unchangedGlyf = originalTables.glyf.glyphs.length === glyphs.length;
 		for (const [index, glyph] of glyphs.entries()) {
@@ -133,6 +134,7 @@ export function buildRawFromSimplified(simplified) {
 		const topologyChanged =
 			originalNames.length !== glyphs.length ||
 			originalNames.some((name, index) => name !== glyphs[index]?.name);
+		unchangedNames = !topologyChanged;
 		if (topologyChanged) {
 			if (new Set(originalNames).size !== originalNames.length)
 				throw new Error(
@@ -308,6 +310,7 @@ export function buildRawFromSimplified(simplified) {
 
 	const maxp = buildMaxpTable(glyphs, isCFF || isCFF2);
 	const glyf = !isCFF && !isCFF2 ? buildGlyfTable(glyphs) : null;
+	const cff = isCFF && !isCFF2 ? buildCFFShell(font, glyphs, originalTables?.['CFF ']) : null;
 	const metrics = computeGlyphMetrics(glyphs, font, glyf);
 	const tables = {};
 
@@ -380,13 +383,30 @@ export function buildRawFromSimplified(simplified) {
 		if (font[field] === originalTables?.hhea?.[field])
 			preservedFields['OS/2'].push(typo);
 	}
-	if (unchangedGlyf || isCFF2)
+	const sourcePrograms = originalTables?.['CFF ']?.fonts?.[0]?.charStrings;
+	const unchangedCFF = cff && sourcePrograms?.length === glyphs.length &&
+		cff.fonts[0].charStrings.every((program, i) =>
+			program.length === sourcePrograms[i].length &&
+			program.every((byte, j) => byte === sourcePrograms[i][j]));
+	const unchangedOutlines = unchangedGlyf || unchangedCFF || isCFF2;
+	// A variable font's source bounds can cover more than its default instance.
+	if (unchangedOutlines) {
 		preservedFields['OS/2'].push('sxHeight', 'sCapHeight', 'usWinAscent', 'usWinDescent');
-	if (isCFF2) {
-		// CFF2 outlines stay in the retained programs, not in glyph.contours.
 		preservedFields.head.push('xMin', 'yMin', 'xMax', 'yMax');
-		preservedFields.hhea.push('minLeftSideBearing', 'minRightSideBearing', 'xMaxExtent');
 	}
+	const hmtx = originalTables?.hmtx;
+	const longMetrics = hmtx?.hMetrics;
+	const sameWidths = longMetrics?.length &&
+		longMetrics.length + (hmtx.leftSideBearings?.length ?? 0) === glyphs.length &&
+		glyphs.every((g, i) => g.advanceWidth === (longMetrics[i] ?? longMetrics.at(-1)).advanceWidth);
+	if (sameWidths) {
+		preservedFields['OS/2'].push('xAvgCharWidth');
+		preservedFields.hhea.push('advanceWidthMax');
+	}
+	const sameBearings = sameWidths && glyphs.every((g, i) =>
+		g.leftSideBearing === (longMetrics[i]?.lsb ?? hmtx.leftSideBearings[i - longMetrics.length]));
+	if (isCFF2 || (unchangedOutlines && sameBearings))
+		preservedFields.hhea.push('minLeftSideBearing', 'minRightSideBearing', 'xMaxExtent');
 	for (const [tag, fields] of Object.entries(preservedFields)) {
 		const original = simplified.tables?.[tag];
 		if (!original || original._raw) continue;
@@ -409,7 +429,7 @@ export function buildRawFromSimplified(simplified) {
 		);
 	}
 	tables.post = buildPostTable(font, glyphs,
-		isCFF || (isCFF2 && originalTables.post?.version === 0x00030000));
+		isCFF || (unchangedNames && originalTables.post?.version === 0x00030000));
 	tables.cmap = buildCmapTable(glyphs);
 	const originalCmap = simplified.tables?.cmap;
 	if (originalCmap && !originalCmap._raw) {
@@ -471,7 +491,7 @@ export function buildRawFromSimplified(simplified) {
 		}
 		tables.CFF2 = simplified.tables.CFF2;
 	} else if (isCFF) {
-		tables['CFF '] = buildCFFShell(font, glyphs, simplified.tables?.['CFF ']);
+		tables['CFF '] = cff;
 	} else {
 		tables.glyf = glyf;
 		tables.loca = { offsets: [] }; // placeholder — coordinated by export.js

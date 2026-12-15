@@ -16,6 +16,7 @@ import { exportFont } from '../src/export.js';
 
 const root = resolve(import.meta.dirname, '..');
 const local = !process.argv.includes('--installed');
+const checkOTS = process.argv.includes('--ots');
 assert(local || !process.argv.includes('--local'), '--installed and --local cannot be combined.');
 const temporary = await mkdtemp(join(tmpdir(), 'font-flux-consumer-'));
 const packageRoot = local ? root : join(temporary, 'node_modules/font-flux-js');
@@ -23,8 +24,7 @@ const packageLabel = local ? 'Local-build (package installation not tested)' : '
 let server;
 
 function shape(bytes, text, coordinates = {}) {
-	const blob = new hb.Blob(bytes);
-	const face = new hb.Face(blob);
+	const face = bytes instanceof hb.Face ? bytes : new hb.Face(new hb.Blob(bytes));
 	const font = new hb.Font(face);
 	font.setVariations(
 		Object.entries(coordinates).map(
@@ -67,10 +67,94 @@ function encodedNames(bytes) {
 	return result;
 }
 
-function decodedRepairFace(input, format, options) {
+function decodedFace(input, format, options) {
 	const source = prepareRepairContainer(new Uint8Array(input), format, options);
 	assert(!source.reason, source.reason);
 	return source.sfnt.buffer.slice(source.sfnt.byteOffset, source.sfnt.byteOffset + source.sfnt.byteLength);
+}
+
+function axisLocations(axes = []) {
+	if (!axes.length) return { combined: [{}], individual: [] };
+	const combined = ['min', 'default', 'max'].map((position) =>
+		Object.fromEntries(axes.map((axis) => [axis.tag, axis[position]])));
+	const individual = [];
+	for (const axis of axes) {
+		// Unspecified axes stay at their defaults. Skip collapsed half-ranges.
+		for (const end of [axis.min, axis.max]) {
+			if (end === axis.default) continue;
+			individual.push({ [axis.tag]: end }, { [axis.tag]: (axis.default + end) / 2 });
+		}
+	}
+	return { combined, individual };
+}
+
+async function sanitizedTags(bytes, label) {
+	const input = join(temporary, 'input.font');
+	const output = join(temporary, 'sanitized.sfnt');
+	await writeFile(input, new Uint8Array(bytes));
+	try {
+		execFileSync('python', ['-m', 'ots', input, output], { timeout: 30000 });
+	} catch (cause) {
+		throw new Error(`${label}: standalone OTS failed (requires python -m ots)`, { cause });
+	}
+	const sanitized = await readFile(output);
+	await rm(output);
+	return [...tablePayloads(sanitized.buffer.slice(
+		sanitized.byteOffset, sanitized.byteOffset + sanitized.byteLength,
+	)).keys()].sort();
+}
+
+function checkFirstExport(before, after, sourceFace, outputFace, expectedFamily, format, label) {
+	// Sparse fonts can gain generated names. Every existing value must survive.
+	for (const [key, value] of Object.entries(before.info))
+		assert.deepEqual(after.info[key], key === 'familyName' ? expectedFamily : value, `${label}: ${key}`);
+	assert.deepEqual(after.axes, before.axes, `${label}: variation axes`);
+	const names = encodedNames(outputFace.referenceTable('name'));
+	for (const [key, bytes] of encodedNames(sourceFace.referenceTable('name'))) {
+		if (expectedFamily !== before.info.familyName && ['1,0,0,1', '3,1,1033,1'].includes(key)) {
+			const encoding = key.startsWith('1,') ? 'macintosh' : 'utf-16be';
+			assert.equal(new TextDecoder(encoding).decode(names.get(key)), expectedFamily, `${label}: family ${key}`);
+		} else assert.deepEqual(names.get(key), bytes, `${label}: name record ${key}`);
+	}
+
+	const source = new hb.Font(sourceFace);
+	const output = new hb.Font(outputFace);
+	const points = sourceFace.collectUnicodes();
+	assert.deepEqual(outputFace.collectUnicodes(), points, `${label}: Unicode coverage`);
+	for (const code of points)
+		assert.equal(output.nominalGlyph(code), source.nominalGlyph(code), `${label}: U+${code.toString(16)}`);
+	assert.equal(after.glyphCount, before.glyphCount, `${label}: glyph count`);
+	for (const [i, glyph] of before.glyphs.entries()) {
+		const actual = after.glyphs[i];
+		assert.equal(output.glyphName(i), source.glyphName(i), `${label}: glyph ${i} name`);
+		for (const key of ['advanceWidth', 'leftSideBearing', 'advanceHeight', 'topSideBearing', 'overlapSimple'])
+			assert.equal(actual[key], glyph[key], `${label}: glyph ${i} ${key}`);
+		if (glyph.components)
+			assert.deepEqual(actual.components, glyph.components, `${label}: composite ${i}`);
+	}
+
+	for (const tag of ['head', 'hhea', 'vhea', 'OS/2', 'post', 'COLR', 'CPAL']) {
+		const table = before.tables[tag];
+		if (!table) continue;
+		assert(after.tables[tag], `${label}: missing ${tag}`);
+		for (const [field, value] of Object.entries(table)) {
+			// Metric run lengths can change without changing any glyph. WOFF2
+			// requires head.flags bit 11 even without a transformed glyf table.
+			if (['_checksum', 'checksumAdjustment', 'indexToLocFormat', 'numberOfHMetrics', 'numOfLongVerMetrics'].includes(field)) continue;
+			const expected = tag === 'head' && field === 'flags' && format === 'woff2'
+				? value | 0x0800 : value;
+			assert.deepEqual(after.tables[tag][field], expected, `${label}: ${tag}.${field}`);
+		}
+	}
+	for (const [tag, table] of Object.entries(before.tables)) {
+		if (!table._raw && tag !== 'avar') continue;
+		assert.deepEqual(outputFace.referenceTable(tag), sourceFace.referenceTable(tag), `${label}: ${tag} payload`);
+	}
+}
+
+// Avoid sending millions of separately serialized numbers per Playwright call.
+function browserBytes(bytes) {
+	return Buffer.from(bytes).toString('base64');
 }
 
 try {
@@ -177,7 +261,7 @@ try {
 			const input = format === 'collection' ? api.FontFlux.exportCollection([font, font]) :
 				format === 'sfnt' ? originalSource.slice(0) : font.export({ format });
 			const options = format === 'collection' ? { faceIndex: 1 } : {};
-			const before = decodedRepairFace(input, format, options);
+			const before = decodedFace(input, format, options);
 			const baseline = new Uint8Array(input).slice();
 			const request = name === 'oblegg.ttf' ? { id: 'rights.embedding', inputs: { value: 4, authority: true } } : { id: 'name.record', inputs: {
 				nameID: 1, languageID: 1033, value: 'Reviewed Consumer Family', authority: true,
@@ -191,7 +275,7 @@ try {
 			assert.equal(result.state, 'verified', `${name}/${format}: ${JSON.stringify(result.verification)}`);
 			assert.equal(result.format, format);
 			assert.deepEqual(new Uint8Array(input), baseline);
-			const after = decodedRepairFace(result.buffer, format, options);
+			const after = decodedFace(result.buffer, format, options);
 			const beforeTables = tablePayloads(before), afterTables = tablePayloads(after);
 			assert.deepEqual([...afterTables.keys()].sort(), [...beforeTables.keys()].filter((tag) => tag !== 'DSIG').sort());
 			for (const [tag, bytes] of beforeTables) {
@@ -220,14 +304,14 @@ try {
 						`${name}/${format}: repaired glyphs, positions and paths`);
 				samples.push({
 					name: `repair/${name}/${format}`, coordinates,
-					original: Array.from(new Uint8Array(format === 'collection' ? before : input)),
-					exported: Array.from(new Uint8Array(format === 'collection' ? after : result.buffer)),
+					original: browserBytes(format === 'collection' ? before : input),
+					exported: browserBytes(format === 'collection' ? after : result.buffer),
 				});
 			}
 			const repeated = await api.FontFlux.applyRepairs(result.buffer,
 				await api.FontFlux.planRepairs(result.buffer, [request], options));
 			assert.equal(repeated.state, 'verified', JSON.stringify(repeated.verification));
-			assert.deepEqual(decodedRepairFace(repeated.buffer, format, options), after,
+			assert.deepEqual(decodedFace(repeated.buffer, format, options), after,
 				`${name}/${format}: semantic repair idempotence`);
 			if (format !== 'collection') assert.equal(repeated.changed, false, `${name}/${format}: byte-level no-op`);
 		}
@@ -262,7 +346,7 @@ try {
 	assert.equal(derived.state, 'verified', JSON.stringify(derived.verification));
 	assert.deepEqual(shape(derived.buffer, 'AA'), shape(derivedBefore, 'AA'));
 	samples.push({ name: 'repair/derived-bounds', text: 'AA',
-		original: Array.from(new Uint8Array(derivedBefore)), exported: Array.from(new Uint8Array(derived.buffer)) });
+		original: browserBytes(derivedBefore), exported: browserBytes(derived.buffer) });
 	const standalone = api.FontFlux.open(await readFile(join(root, 'test/sample fonts/oblegg.otf'))).export({ format: 'cff' });
 	const unsupported = api.FontFlux.inspect(standalone);
 	assert.equal(unsupported.diagnostics.complete, false);
@@ -276,7 +360,7 @@ try {
 	assert.equal(convertedRepair.state, 'verified', JSON.stringify(convertedRepair.verification));
 	assert.deepEqual(shape(convertedRepair.buffer, 'AVATAR office'), shape(converted, 'AVATAR office'));
 	samples.push({ name: 'repair/converted-standalone-cff',
-		original: Array.from(new Uint8Array(converted)), exported: Array.from(new Uint8Array(convertedRepair.buffer)) });
+		original: browserBytes(converted), exported: browserBytes(convertedRepair.buffer) });
 	console.log('M1 repaired TTF/CFF/WOFF/WOFF2/TTC/OTC, variation samples, derived bounds, decline and unsupported cases passed.');
 	console.log('M1 provenance: FFJS decodes/extracts raw faces for HarfBuzz; browser checks use actual wrapper bytes, or extracted collection faces. No open/export normalization of repaired faces.');
 	const hintedTables = importFontTables(repairFont.export({ format: 'sfnt' }));
@@ -340,60 +424,68 @@ try {
 			assert.equal(tables['CFF '].fonts[0].charStrings.length, 3);
 		}
 		samples.push({ name: `repair/M3/${request.id}`, text: 'AA', sizes: [12, 24, 48],
-			original: Array.from(new Uint8Array(input)), exported: Array.from(new Uint8Array(result.buffer)) });
+			original: browserBytes(input), exported: browserBytes(result.buffer) });
 	}
 	console.log('M3 six explicit mitigation actions: consent, source preservation and independent paths/positions passed.');
-	for (const name of [
-		'oblegg.ttf',
-		'oblegg.otf',
-		'AdobeVFPrototype-online-test.otf',
-		'SegUIVar-test.ttf',
+	let firstExports = 0;
+	for (const [name, text = 'AVATAR office affine'] of [
+		['oblegg.ttf'],
+		['oblegg.otf'],
+		['AdobeVFPrototype-online-test.otf'],
+		['SegUIVar-test.ttf'],
+		['Amstelvar-avar2-online-test.ttf', 'Test'],
+		['Inter_18pt-Regular.ttf'],
+		['VVARTest-online-test.ttf', 'ABI'],
+		['noto-cff2_colr_1-online-test.otf', '\u{1f600}\u{1f601}'],
 	]) {
 		const bytes = await readFile(join(root, 'test/sample fonts', name));
 		const original = bytes.buffer.slice(
 			bytes.byteOffset,
 			bytes.byteOffset + bytes.byteLength,
 		);
-		const axes = api.FontFlux.open(original).axes || [];
-		const coordinates = axes.length
-			? ['min', 'default', 'max'].map((position) =>
-					Object.fromEntries(axes.map((axis) => [axis.tag, axis[position]])),
-				)
-			: [{}];
+		const baseline = api.FontFlux.open(original);
+		const sourceFace = new hb.Face(new hb.Blob(original));
+		const { combined, individual } = axisLocations(baseline.axes);
+		const runs = [...combined, ...individual].flatMap((location) =>
+			[text, '\u0391\u03a9 \u0410\u0411 \u0627\u0644'].map((input) => ({
+				input, location, expected: shape(sourceFace, input, location),
+			})));
+		const originalBytes = browserBytes(original);
+		const retainedTags = checkOTS ? await sanitizedTags(original, name) : null;
 		for (const operation of ['noop', 'metadata', 'validate', 'json']) {
 			let font = api.FontFlux.open(original);
-			if (operation === 'metadata') font.info.familyName += ' Consumer Test';
-			if (operation === 'validate') font.validate();
-			if (operation === 'json') font = api.FontFlux.fromJSON(font.toJSON());
+			const family = baseline.info.familyName + (operation === 'metadata' ? ' Consumer Test' : '');
+			if (operation === 'metadata') font.info.familyName = family;
+			if (operation === 'validate') assert(font.validate().valid, `${name}: validation failed`);
+			if (operation === 'json') font = api.FontFlux.fromJSON(font.toJSON(0));
 			for (const format of ['sfnt', 'woff', 'woff2']) {
+				const label = `${name}/${operation}/${format}`;
 				const exported = font.export({ format });
-				const sfnt =
-					format === 'sfnt'
-						? exported
-						: api.FontFlux.open(exported).export({ format: 'sfnt' });
-				for (const location of coordinates) {
-					for (const text of [
-						'AVATAR office affine',
-						'\u0391\u03a9 \u0410\u0411 \u0627\u0644',
-					])
-						assert.deepEqual(
-							shape(sfnt, text, location),
-							shape(original, text, location),
-							`${name}/${operation}/${format}/${JSON.stringify(location)}: first-export semantics changed`,
-						);
+				const sfnt = decodedFace(exported, format);
+				const outputFace = new hb.Face(new hb.Blob(sfnt));
+				checkFirstExport(baseline, api.FontFlux.open(sfnt), sourceFace, outputFace, family, format, label);
+				for (const { input, location, expected } of runs)
+					assert.deepEqual(shape(outputFace, input, location), expected,
+						`${label}/${JSON.stringify(location)}/${input}: glyphs, positions or paths changed`);
+				if (checkOTS)
+					assert.deepEqual(await sanitizedTags(exported, label), retainedTags, `${label}: OTS table retention`);
+				firstExports++;
+				const exportedBytes = browserBytes(exported);
+				for (const location of combined) {
 					samples.push({
-						name: `${name}/${operation}/${format}`,
+						name: label, text,
 						coordinates: location,
-						original: Array.from(new Uint8Array(original)),
-						exported: Array.from(new Uint8Array(exported)),
+						original: originalBytes,
+						exported: exportedBytes,
 					});
 				}
 			}
 		}
 		console.log(
-			`HarfBuzz original-first container/operation/variation matrix passed: ${name}`,
+			`First-export preservation and HarfBuzz passed: ${name} (${runs.length} runs per export)`,
 		);
 	}
+	console.log(`${firstExports} first exports verified; standalone OTS ${checkOTS ? 'passed' : 'not requested (--ots)'}.`);
 	const mutationSource = api.FontFlux.create({ family: 'Mutation Consumer' });
 	for (const [name, unicode] of [
 		['unused', null],
@@ -455,10 +547,7 @@ try {
 			assert.equal(after.infos.length, before.infos.length + 1);
 		for (const format of ['sfnt', 'woff', 'woff2']) {
 			const exported = font.export({ format });
-			const sfnt =
-				format === 'sfnt'
-					? exported
-					: api.FontFlux.open(exported).export({ format: 'sfnt' });
+			const sfnt = decodedFace(exported, format);
 			assert.deepEqual(
 				shape(sfnt, 'AV fi Z'),
 				shape(expectedBytes, 'AV fi Z'),
@@ -466,8 +555,8 @@ try {
 			);
 			samples.push({
 				name: `authored/${operation}/${format}`,
-				original: Array.from(new Uint8Array(expectedBytes)),
-				exported: Array.from(new Uint8Array(exported)),
+				original: browserBytes(expectedBytes),
+				exported: browserBytes(exported),
 			});
 		}
 	}
@@ -520,10 +609,7 @@ try {
 		font.validate();
 		for (const format of ['sfnt', 'woff', 'woff2']) {
 			const exported = api.FontFlux.fromJSON(font.toJSON()).export({ format });
-			const sfnt =
-				format === 'sfnt'
-					? exported
-					: api.FontFlux.open(exported).export({ format: 'sfnt' });
+			const sfnt = decodedFace(exported, format);
 			assert.deepEqual(
 				shape(sfnt, text),
 				shape(original, text),
@@ -532,8 +618,8 @@ try {
 			samples.push({
 				name: `${name}/${format}`,
 				text,
-				original: Array.from(new Uint8Array(original)),
-				exported: Array.from(new Uint8Array(exported)),
+				original: browserBytes(original),
+				exported: browserBytes(exported),
 			});
 		}
 	}
@@ -549,8 +635,8 @@ try {
 		);
 		samples.push({
 			name: 'collection/selected-face',
-			original: Array.from(new Uint8Array(mutationOriginal)),
-			exported: Array.from(new Uint8Array(exported)),
+			original: browserBytes(mutationOriginal),
+			exported: browserBytes(exported),
 		});
 	}
 	const cffSource = api.FontFlux.open(
@@ -568,8 +654,8 @@ try {
 	);
 	samples.push({
 		name: 'bare-cff/metadata-json',
-		original: Array.from(new Uint8Array(bareBefore)),
-		exported: Array.from(new Uint8Array(bareAfter)),
+		original: browserBytes(bareBefore),
+		exported: browserBytes(bareAfter),
 	});
 	console.log(
 		'HarfBuzz authored mutations, collection faces, and standalone CFF checks passed.',
@@ -655,7 +741,7 @@ try {
 							const pair = [];
 							for (const [index, bytes] of [original, exported].entries()) {
 								const family = `Consumer${sampleIndex}_${index}`;
-								const face = await new FontFace(family, new Uint8Array(bytes), {
+								const face = await new FontFace(family, Uint8Array.fromBase64(bytes), {
 									variationSettings:
 										Object.entries(coordinates || {})
 											.map(([tag, value]) => `"${tag}" ${value}`)

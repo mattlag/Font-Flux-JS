@@ -50,8 +50,10 @@ jobs:
       - name: Build docs
         run: npm run docs:build
 
-      - name: Verify built distribution and independent consumers
-        run: npm run test:consumers
+      - name: Verify built distribution, independent consumers and standalone OTS
+        run: |
+          python -m pip install --target "$RUNNER_TEMP/ots" --only-binary=:all: opentype-sanitizer==9.2.0
+          PYTHONPATH="$RUNNER_TEMP/ots" npm run test:consumers -- --ots
 
       - name: Verify Demo repair and editing workflows
         run: npm run test:demo

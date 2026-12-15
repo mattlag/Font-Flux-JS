@@ -44,8 +44,8 @@ npm run test:consumers
 npm run test:large
 ```
 
-The first is an example. Use consumers for built-package, HarfBuzz and browser
-checks; use large for CJK memory/performance. Browser acceptance is not a standalone
-[OTS](https://github.com/khaledhosny/ots) check: a sanitizer may drop a table.
+The first is an example. Use consumers for first-export, HarfBuzz and browser
+checks; use large for CJK memory/performance. CI adds `-- --ots` to the consumer
+command to compare standalone sanitizer acceptance and retained tables.
 For diagnostic changes, regenerate the [inventory](../docs/check-inventory.md)
 with `node scripts/generate-check-inventory.mjs` and verify with `--verify-baseline --check`.

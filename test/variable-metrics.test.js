@@ -55,6 +55,11 @@ describe('first export of imported variations', () => {
 	});
 
 	it.each([
+		['Amstelvar-avar2-online-test.ttf', 'head', ['xMin', 'yMin', 'xMax', 'yMax']],
+		['Amstelvar-avar2-online-test.ttf', 'hhea', ['advanceWidthMax', 'minLeftSideBearing', 'minRightSideBearing', 'xMaxExtent']],
+		['Amstelvar-avar2-online-test.ttf', 'post', ['version']],
+		['AdobeVFPrototype-online-test.otf', 'OS/2', ['xAvgCharWidth']],
+		['oblegg.otf', 'hhea', ['minRightSideBearing', 'xMaxExtent']],
 		['Amstelvar-avar2-online-test.ttf', 'OS/2', ['sTypoAscender', 'sTypoDescender', 'sTypoLineGap']],
 		['RobotoFlex-online-test.ttf', 'OS/2', ['ulCodePageRange1', 'ulCodePageRange2']],
 		['VVARTest-online-test.ttf', 'vhea', ['version', 'vertTypoAscender', 'vertTypoDescender', 'caretSlopeRun']],
