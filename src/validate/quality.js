@@ -1,5 +1,4 @@
-import { convertOutlines } from '../convert.js';
-import { computeTableChecksum, exportFont, resolveExportSource } from '../export.js';
+import { computeTableChecksum, exportFont, resolveExportSource, resolveExportTarget, serializeResolvedFont } from '../export.js';
 import { encodeUtf16BE } from '../sfnt/table_name.js';
 import { withFaceSource } from '../table_preservation.js';
 import { getCheckDescriptor } from './check-catalog.js';
@@ -1277,10 +1276,8 @@ export async function preflightFont(data, options = {}, source = null) {
 		};
 	try {
 		const candidate = withFaceSource(data, structuredClone(data));
-		const format = typeof options.format === 'string' ? options.format.toLowerCase() : options.format;
-		const target = format === 'ttf' ? convertOutlines(candidate, 'truetype')
-			: format === 'otf' ? convertOutlines(candidate, 'cff') : candidate;
-		const resolved = resolveExportSource(target);
+		const target = resolveExportTarget(candidate, options);
+		const resolved = resolveExportSource(target.data);
 		const resolvedReport = scopedValidation(
 			validateJSON(structuredClone(resolved)), 'resolved-candidate',
 		);
@@ -1296,7 +1293,7 @@ export async function preflightFont(data, options = {}, source = null) {
 		})));
 		if (!resolvedReport.valid)
 			return { ...result, error: 'Resolved target validation failed.' };
-		const buffer = exportFont(candidate, options);
+		const buffer = serializeResolvedFont(resolved, target);
 		const output = inspectFont(buffer, { ...options, faceIndex: undefined });
 		result.output = output;
 		result.stages[3] = {

@@ -47,7 +47,7 @@ export async function fingerprintRepairPlan(plan, options = {}) {
 	return contentFingerprint(encoder.encode(snapshotRepairPlan(plan, options).text));
 }
 
-function projectValue(value, ancestors = new Set(), depth = 0) {
+export function projectValue(value, binaryTypes, ancestors = new Set(), depth = 0) {
 	if (depth > 128) throw new RangeError('Project exceeds nesting limit 128.');
 	if (value === undefined) return ['undefined'];
 	if (value === null) return ['null'];
@@ -59,7 +59,7 @@ function projectValue(value, ancestors = new Set(), depth = 0) {
 		throw new TypeError('Project snapshots do not accept SharedArrayBuffer; supply detached project data.');
 	if (value instanceof ArrayBuffer || ArrayBuffer.isView(value)) {
 		const bytes = value instanceof ArrayBuffer ? new Uint8Array(value) : new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
-		return [value.constructor.name, Array.from(bytes)];
+		return [binaryTypes?.get(value) ?? value.constructor.name, Array.from(bytes)];
 	}
 	if (value instanceof Date) return ['date', Number.isNaN(value.getTime()) ? 'invalid' : value.toISOString()];
 	if (ancestors.has(value)) throw new TypeError('Project snapshots must not be cyclic.');
@@ -67,8 +67,8 @@ function projectValue(value, ancestors = new Set(), depth = 0) {
 		throw new TypeError('Project snapshots require plain objects, arrays, dates or binary views.');
 	ancestors.add(value);
 	const result = Array.isArray(value)
-		? ['array', Array.from(value, (item) => projectValue(item, ancestors, depth + 1))]
-		: ['object', Object.keys(value).sort().map((key) => [key, projectValue(value[key], ancestors, depth + 1)])];
+		? ['array', Array.from(value, (item) => projectValue(item, binaryTypes, ancestors, depth + 1))]
+		: ['object', Object.keys(value).sort().map((key) => [key, projectValue(value[key], binaryTypes, ancestors, depth + 1)])];
 	ancestors.delete(value);
 	return result;
 }
@@ -82,8 +82,93 @@ export function projectSnapshotText(value, options = {}) {
 
 export function snapshotProject(data, options = {}) {
 	if (!data?.font || !Array.isArray(data.glyphs)) throw new TypeError('preflightInWorker requires simplified project data.');
-	const text = projectSnapshotText(data, options);
-	return { data: structuredClone(data), text };
+	const limit = positiveLimit(options, 'maxProjectBytes', 64 * 1024 * 1024);
+	// Take the call-time copy before yielding. Reject obviously oversized inputs
+	// here; the worker checks the exact canonical UTF-8 length before preflight.
+	let remaining = limit;
+	const seen = new Map(), binaryTypes = new Map();
+	const charge = (bytes) => {
+		remaining -= bytes;
+		if (remaining < 0) throw new RangeError('Detached project representation exceeds maxProjectBytes.');
+	};
+	const copy = (value, depth) => {
+		if (depth > 128) throw new RangeError('Project exceeds nesting limit 128.');
+		// Even the shortest tagged value, ["null"], takes eight bytes.
+		charge(8);
+		if (typeof value === 'string') charge(value.length);
+		if (typeof value === 'bigint') charge(value.toString().length);
+		if (typeof value === 'function' || typeof value === 'symbol')
+			throw new TypeError('Project snapshots require structured data, not callbacks or symbols.');
+		if (value === null || typeof value !== 'object') return value;
+		const previous = seen.get(value);
+		if (previous === null) throw new TypeError('Project snapshots must not be cyclic.');
+		if (previous) {
+			charge(previous.size);
+			return previous.data;
+		}
+		if (typeof SharedArrayBuffer !== 'undefined' && (value instanceof SharedArrayBuffer || value.buffer instanceof SharedArrayBuffer))
+			throw new TypeError('Project snapshots do not accept SharedArrayBuffer; supply detached project data.');
+		const start = remaining;
+		seen.set(value, null);
+		let result;
+		if (Array.isArray(value)) {
+			result = [];
+			for (let i = 0; i < value.length; i++) result.push(copy(value[i], depth + 1));
+		} else if (value instanceof ArrayBuffer || ArrayBuffer.isView(value)) {
+			charge(2 * value.byteLength);
+			// Only copy the view, not an entire backing store or Node buffer pool.
+			if (value instanceof Uint8Array) result = new Uint8Array(value);
+			else if (value instanceof DataView)
+				result = new DataView(value.buffer.slice(value.byteOffset, value.byteOffset + value.byteLength));
+			else result = value.slice();
+			// Structured clone normalizes Node Buffer to Uint8Array.
+			if (result.constructor.name !== value.constructor.name) binaryTypes.set(result, value.constructor.name);
+		} else if (value instanceof Date) {
+			result = new Date(value.getTime());
+		} else {
+			if (![Object.prototype, null].includes(Object.getPrototypeOf(value)))
+				throw new TypeError('Project snapshots require plain objects, arrays, dates or binary views.');
+			result = Object.create(null);
+			for (const key of Object.keys(value)) {
+				charge(key.length);
+				result[key] = copy(value[key], depth + 1);
+			}
+		}
+		seen.set(value, { data: result, size: start - remaining });
+		return result;
+	};
+	return { data: copy(data, 0), limit, binaryTypes };
+}
+
+// Compare against the detached tree without reconstructing a second canonical
+// document. Its bounded depth also bounds traversal of a changed live project.
+export function matchesProject(value, snapshot, binaryTypes) {
+	if (Object.is(value, snapshot)) return true;
+	if (!value || !snapshot || typeof value !== 'object' || typeof snapshot !== 'object') return false;
+	if (Array.isArray(snapshot)) {
+		if (!Array.isArray(value) || value.length !== snapshot.length) return false;
+		for (let i = 0; i < snapshot.length; i++)
+			if (!matchesProject(value[i], snapshot[i], binaryTypes)) return false;
+		return true;
+	}
+	if (snapshot instanceof Date) return value instanceof Date && Object.is(value.getTime(), snapshot.getTime());
+	if (snapshot instanceof ArrayBuffer || ArrayBuffer.isView(snapshot)) {
+		if (!(value instanceof ArrayBuffer || ArrayBuffer.isView(value)) ||
+			value.constructor.name !== (binaryTypes.get(snapshot) ?? snapshot.constructor.name) ||
+			value.byteLength !== snapshot.byteLength) return false;
+		if (typeof SharedArrayBuffer !== 'undefined' && value.buffer instanceof SharedArrayBuffer) return false;
+		const bytes = (item) => item instanceof ArrayBuffer ? new Uint8Array(item)
+			: new Uint8Array(item.buffer, item.byteOffset, item.byteLength);
+		const current = bytes(value), original = bytes(snapshot);
+		for (let i = 0; i < original.length; i++) if (current[i] !== original[i]) return false;
+		return true;
+	}
+	if (![Object.prototype, null].includes(Object.getPrototypeOf(value))) return false;
+	const keys = Object.keys(snapshot);
+	if (Object.keys(value).length !== keys.length) return false;
+	for (const key of keys)
+		if (!Object.hasOwn(value, key) || !matchesProject(value[key], snapshot[key], binaryTypes)) return false;
+	return true;
 }
 
 function storeFor(handle) {

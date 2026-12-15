@@ -222,6 +222,23 @@ function defaultFormatFrom(fontData) {
  * @returns {ArrayBuffer|ArrayBuffer[]} Binary font file bytes.
  */
 export function exportFont(fontData, options = {}) {
+	const target = resolveExportTarget(fontData, options);
+	const { format, data } = target;
+	if (isCollection(data)) {
+		if (format === 'cff') {
+			throw new Error('CFF export does not support font collections.');
+		}
+		if (options.split) {
+			return exportCollectionSplit(data, format);
+		}
+		if (format !== 'sfnt')
+			throw new Error('Combined WOFF/WOFF2 collections are unsupported. Export each face separately.');
+		return exportCollection(data);
+	}
+	return serializeResolvedFont(resolveExportSource(data), target);
+}
+
+export function resolveExportTarget(fontData, options = {}) {
 	if (!fontData || typeof fontData !== 'object') {
 		throw new TypeError('exportFont expects a font data object');
 	}
@@ -243,21 +260,12 @@ export function exportFont(fontData, options = {}) {
 		format = 'sfnt';
 	}
 
-	if (isCollection(fontData)) {
-		if (format === 'cff') {
-			throw new Error('CFF export does not support font collections.');
-		}
-		if (options.split) {
-			return exportCollectionSplit(fontData, format);
-		}
-		if (format !== 'sfnt')
-			throw new Error('Combined WOFF/WOFF2 collections are unsupported. Export each face separately.');
-		return exportCollection(fontData);
-	}
+	return { data: fontData, format };
+}
 
+export function serializeResolvedFont(resolved, { data: fontData, format }) {
 	// CFF: extract CFF table bytes directly
 	if (format === 'cff') {
-		const resolved = resolveExportSource(fontData);
 		const cffData = resolved.tables['CFF '];
 		if (!cffData) {
 			throw new Error(
@@ -270,7 +278,6 @@ export function exportFont(fontData, options = {}) {
 		return buf;
 	}
 
-	const resolved = resolveExportSource(fontData);
 	const sfnt = exportSFNT(resolved, 0);
 
 	if (format === 'woff') {

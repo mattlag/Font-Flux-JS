@@ -4,8 +4,24 @@ import { cpus, platform, release, totalmem } from 'node:os';
 import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { createInspectionCache, inspectInWorker } from '../src/validate/workflow-worker.js';
+import { FontFlux } from '../src/font_flux.js';
 
-if (process.argv.includes('--browser')) {
+if (process.argv.includes('--preflight')) {
+	const fixture = 'Inter_18pt-Regular.ttf';
+	const bytes = await readFile(new URL(`../test/sample fonts/${fixture}`, import.meta.url));
+	for (let run = 1; run <= 3; run++) {
+		const font = FontFlux.open(bytes);
+		const start = performance.now();
+		const pending = font.preflightAsync();
+		const returned = performance.now();
+		const result = await pending;
+		const end = performance.now();
+		assert.equal(result.state, 'verified', result.error);
+		assert.deepEqual(result.buffer, font.export());
+		console.log(JSON.stringify({ fixture, run, promiseReturnMs: Math.round(returned - start),
+			totalMs: Math.round(end - start), projectFingerprint: result.worker.projectFingerprint }));
+	}
+} else if (process.argv.includes('--browser')) {
 	const { createServer } = await import('vite');
 	const { chromium, firefox } = await import('@playwright/test');
 	const cacheDir = resolve(import.meta.dirname, `../node_modules/.vite-quality-workers-${process.pid}`);

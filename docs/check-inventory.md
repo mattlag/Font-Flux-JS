@@ -82,7 +82,7 @@ Recalculate table checksums and the standalone font checksum adjustment.
 
 **Verification invariants:** All unselected table payloads remain byte-preserved. Glyph order, outlines, instructions and all unselected names/mappings are unchanged.
 
-**Implementation:** [`<module>:25`](https://github.com/mattlag/Font-Flux-JS/blob/main/src/validate/quality.js#L25).
+**Implementation:** [`<module>:24`](https://github.com/mattlag/Font-Flux-JS/blob/main/src/validate/quality.js#L24).
 **Regression evidence:** [quality-m1.test.js](https://github.com/mattlag/Font-Flux-JS/blob/main/test/quality-m1.test.js), [quality.test.js](https://github.com/mattlag/Font-Flux-JS/blob/main/test/quality.test.js).
 
 ### `sfnt.search-fields` {#repair-sfnt-search-fields}
@@ -105,7 +105,7 @@ Derive searchRange, entrySelector, and rangeShift from numTables.
 
 **Verification invariants:** All unselected table payloads remain byte-preserved. Glyph order, outlines, instructions and all unselected names/mappings are unchanged.
 
-**Implementation:** [`<module>:37`](https://github.com/mattlag/Font-Flux-JS/blob/main/src/validate/quality.js#L37).
+**Implementation:** [`<module>:36`](https://github.com/mattlag/Font-Flux-JS/blob/main/src/validate/quality.js#L36).
 **Regression evidence:** [quality-m1.test.js](https://github.com/mattlag/Font-Flux-JS/blob/main/test/quality-m1.test.js), [quality.test.js](https://github.com/mattlag/Font-Flux-JS/blob/main/test/quality.test.js).
 
 ### `sfnt.directory-order` {#repair-sfnt-directory-order}
@@ -128,7 +128,7 @@ Sort directory records by tag without moving their table data.
 
 **Verification invariants:** All unselected table payloads remain byte-preserved. Glyph order, outlines, instructions and all unselected names/mappings are unchanged.
 
-**Implementation:** [`<module>:49`](https://github.com/mattlag/Font-Flux-JS/blob/main/src/validate/quality.js#L49).
+**Implementation:** [`<module>:48`](https://github.com/mattlag/Font-Flux-JS/blob/main/src/validate/quality.js#L48).
 **Regression evidence:** [quality-m1.test.js](https://github.com/mattlag/Font-Flux-JS/blob/main/test/quality-m1.test.js), [quality.test.js](https://github.com/mattlag/Font-Flux-JS/blob/main/test/quality.test.js).
 
 ### `sfnt.alignment` {#repair-sfnt-alignment}
@@ -151,7 +151,7 @@ Rebuild table placement on four-byte boundaries while retaining every table payl
 
 **Verification invariants:** All unselected table payloads remain byte-preserved. Glyph order, outlines, instructions and all unselected names/mappings are unchanged.
 
-**Implementation:** [`<module>:61`](https://github.com/mattlag/Font-Flux-JS/blob/main/src/validate/quality.js#L61).
+**Implementation:** [`<module>:60`](https://github.com/mattlag/Font-Flux-JS/blob/main/src/validate/quality.js#L60).
 **Regression evidence:** [quality-m1.test.js](https://github.com/mattlag/Font-Flux-JS/blob/main/test/quality-m1.test.js), [quality.test.js](https://github.com/mattlag/Font-Flux-JS/blob/main/test/quality.test.js).
 
 ### `name.order` {#repair-name-order}
@@ -174,7 +174,7 @@ Sort complete name records by their platform, encoding, language, and name IDs.
 
 **Verification invariants:** All unselected table payloads remain byte-preserved. Glyph order, outlines, instructions and all unselected names/mappings are unchanged.
 
-**Implementation:** [`<module>:73`](https://github.com/mattlag/Font-Flux-JS/blob/main/src/validate/quality.js#L73).
+**Implementation:** [`<module>:72`](https://github.com/mattlag/Font-Flux-JS/blob/main/src/validate/quality.js#L72).
 **Regression evidence:** [quality-m1.test.js](https://github.com/mattlag/Font-Flux-JS/blob/main/test/quality-m1.test.js), [quality.test.js](https://github.com/mattlag/Font-Flux-JS/blob/main/test/quality.test.js).
 
 ### `cmap.order` {#repair-cmap-order}
@@ -197,7 +197,7 @@ Sort uniquely identified platform/encoding records without changing subtable byt
 
 **Verification invariants:** All unselected table payloads remain byte-preserved. Glyph order, outlines, instructions and all unselected names/mappings are unchanged.
 
-**Implementation:** [`<module>:86`](https://github.com/mattlag/Font-Flux-JS/blob/main/src/validate/quality.js#L86).
+**Implementation:** [`<module>:85`](https://github.com/mattlag/Font-Flux-JS/blob/main/src/validate/quality.js#L85).
 **Regression evidence:** [quality-m1.test.js](https://github.com/mattlag/Font-Flux-JS/blob/main/test/quality-m1.test.js), [quality.test.js](https://github.com/mattlag/Font-Flux-JS/blob/main/test/quality.test.js).
 
 ### `head.magic` {#repair-head-magic}
@@ -220,7 +220,7 @@ Set the normative head.magicNumber constant to 0x5F0F3CF5.
 
 **Verification invariants:** All unselected table payloads remain byte-preserved. Glyph order, outlines, instructions and all unselected names/mappings are unchanged.
 
-**Implementation:** [`<module>:99`](https://github.com/mattlag/Font-Flux-JS/blob/main/src/validate/quality.js#L99).
+**Implementation:** [`<module>:98`](https://github.com/mattlag/Font-Flux-JS/blob/main/src/validate/quality.js#L98).
 **Regression evidence:** [quality-m1.test.js](https://github.com/mattlag/Font-Flux-JS/blob/main/test/quality-m1.test.js), [quality.test.js](https://github.com/mattlag/Font-Flux-JS/blob/main/test/quality.test.js).
 
 ### `head.glyph-data-format` {#repair-head-glyph-data-format}
@@ -244,7 +244,7 @@ Declare the existing supported glyph representation as glyphDataFormat zero.
 
 **Verification invariants:** All unselected table payloads remain byte-preserved. Glyph order, outlines, instructions and all unselected names/mappings are unchanged.
 
-**Implementation:** [`<module>:110`](https://github.com/mattlag/Font-Flux-JS/blob/main/src/validate/quality.js#L110).
+**Implementation:** [`<module>:109`](https://github.com/mattlag/Font-Flux-JS/blob/main/src/validate/quality.js#L109).
 **Regression evidence:** [quality-m1.test.js](https://github.com/mattlag/Font-Flux-JS/blob/main/test/quality-m1.test.js), [quality.test.js](https://github.com/mattlag/Font-Flux-JS/blob/main/test/quality.test.js).
 
 ### `cmap.version` {#repair-cmap-version}
@@ -268,7 +268,7 @@ Declare an otherwise readable cmap structure as the supported version zero.
 
 **Verification invariants:** All unselected table payloads remain byte-preserved. Glyph order, outlines, instructions and all unselected names/mappings are unchanged.
 
-**Implementation:** [`<module>:131`](https://github.com/mattlag/Font-Flux-JS/blob/main/src/validate/quality.js#L131).
+**Implementation:** [`<module>:130`](https://github.com/mattlag/Font-Flux-JS/blob/main/src/validate/quality.js#L130).
 **Regression evidence:** [quality-m1.test.js](https://github.com/mattlag/Font-Flux-JS/blob/main/test/quality-m1.test.js), [quality.test.js](https://github.com/mattlag/Font-Flux-JS/blob/main/test/quality.test.js).
 
 ### `name.family` {#repair-name-family}
@@ -293,7 +293,7 @@ Append a Windows Unicode family-name record in the explicitly chosen language.
 
 **Verification invariants:** All unselected table payloads remain byte-preserved. Glyph order, outlines, instructions and all unselected names/mappings are unchanged.
 
-**Implementation:** [`<module>:152`](https://github.com/mattlag/Font-Flux-JS/blob/main/src/validate/quality.js#L152).
+**Implementation:** [`<module>:151`](https://github.com/mattlag/Font-Flux-JS/blob/main/src/validate/quality.js#L151).
 **Regression evidence:** [quality-m1.test.js](https://github.com/mattlag/Font-Flux-JS/blob/main/test/quality-m1.test.js), [quality.test.js](https://github.com/mattlag/Font-Flux-JS/blob/main/test/quality.test.js).
 
 ### `name.style` {#repair-name-style}
@@ -318,7 +318,7 @@ Append a Windows Unicode style-name record in the explicitly chosen language.
 
 **Verification invariants:** All unselected table payloads remain byte-preserved. Glyph order, outlines, instructions and all unselected names/mappings are unchanged.
 
-**Implementation:** [`<module>:179`](https://github.com/mattlag/Font-Flux-JS/blob/main/src/validate/quality.js#L179).
+**Implementation:** [`<module>:178`](https://github.com/mattlag/Font-Flux-JS/blob/main/src/validate/quality.js#L178).
 **Regression evidence:** [quality-m1.test.js](https://github.com/mattlag/Font-Flux-JS/blob/main/test/quality-m1.test.js), [quality.test.js](https://github.com/mattlag/Font-Flux-JS/blob/main/test/quality.test.js).
 
 ### `os2.weight` {#repair-os2-weight}
@@ -342,7 +342,7 @@ Replace an out-of-range weight class with the user-supplied value, without clamp
 
 **Verification invariants:** All unselected table payloads remain byte-preserved. Glyph order, outlines, instructions and all unselected names/mappings are unchanged.
 
-**Implementation:** [`<module>:205`](https://github.com/mattlag/Font-Flux-JS/blob/main/src/validate/quality.js#L205).
+**Implementation:** [`<module>:204`](https://github.com/mattlag/Font-Flux-JS/blob/main/src/validate/quality.js#L204).
 **Regression evidence:** [quality-m1.test.js](https://github.com/mattlag/Font-Flux-JS/blob/main/test/quality-m1.test.js), [quality.test.js](https://github.com/mattlag/Font-Flux-JS/blob/main/test/quality.test.js).
 
 ### `os2.width` {#repair-os2-width}
@@ -366,7 +366,7 @@ Replace an out-of-range width class with the user-supplied value.
 
 **Verification invariants:** All unselected table payloads remain byte-preserved. Glyph order, outlines, instructions and all unselected names/mappings are unchanged.
 
-**Implementation:** [`<module>:225`](https://github.com/mattlag/Font-Flux-JS/blob/main/src/validate/quality.js#L225).
+**Implementation:** [`<module>:224`](https://github.com/mattlag/Font-Flux-JS/blob/main/src/validate/quality.js#L224).
 **Regression evidence:** [quality-m1.test.js](https://github.com/mattlag/Font-Flux-JS/blob/main/test/quality-m1.test.js), [quality.test.js](https://github.com/mattlag/Font-Flux-JS/blob/main/test/quality.test.js).
 
 ### `os2.typo-linegap` {#repair-os2-typo-linegap}
@@ -390,7 +390,7 @@ Replace the negative OS/2 typographic line gap with an explicitly chosen value.
 
 **Verification invariants:** All unselected table payloads remain byte-preserved. Glyph order, outlines, instructions and all unselected names/mappings are unchanged.
 
-**Implementation:** [`<module>:245`](https://github.com/mattlag/Font-Flux-JS/blob/main/src/validate/quality.js#L245).
+**Implementation:** [`<module>:244`](https://github.com/mattlag/Font-Flux-JS/blob/main/src/validate/quality.js#L244).
 **Regression evidence:** [quality-m1.test.js](https://github.com/mattlag/Font-Flux-JS/blob/main/test/quality-m1.test.js), [quality.test.js](https://github.com/mattlag/Font-Flux-JS/blob/main/test/quality.test.js).
 
 ### `dsig.remove` {#repair-dsig-remove}
@@ -414,7 +414,7 @@ Remove DSIG so an edited output does not retain an invalid signature. This is no
 
 **Verification invariants:** All unselected table payloads remain byte-preserved. Glyph order, outlines, instructions and all unselected names/mappings are unchanged.
 
-**Implementation:** [`<module>:265`](https://github.com/mattlag/Font-Flux-JS/blob/main/src/validate/quality.js#L265).
+**Implementation:** [`<module>:264`](https://github.com/mattlag/Font-Flux-JS/blob/main/src/validate/quality.js#L264).
 **Regression evidence:** [quality-m1.test.js](https://github.com/mattlag/Font-Flux-JS/blob/main/test/quality-m1.test.js), [quality.test.js](https://github.com/mattlag/Font-Flux-JS/blob/main/test/quality.test.js).
 
 ### `name.record` {#repair-name-record}
@@ -1479,8 +1479,8 @@ These errors reject the asynchronous operation and never certify or commit a can
 - `QUALITY_WORKER_DEADLINE` — `src/validate/workflow-worker.js:37`
 - `QUALITY_WORKER_STALE_INPUT` — `src/validate/workflow-worker.js:70`
 - `QUALITY_WORKER_STALE_PLAN` — `src/validate/workflow-worker.js:77`
-- `QUALITY_WORKER_STALE_PROJECT` — `src/validate/workflow-worker.js:124`
-- `QUALITY_WORKER_STALE_SOURCE` — `src/validate/workflow-worker.js:134`
+- `QUALITY_WORKER_STALE_PROJECT` — `src/validate/workflow-worker.js:118`
+- `QUALITY_WORKER_STALE_SOURCE` — `src/validate/workflow-worker.js:128`
 
 ## Reproduce and maintain
 

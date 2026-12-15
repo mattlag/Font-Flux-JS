@@ -1,6 +1,6 @@
 // This function has no module-local dependencies: inline workers serialize the
 // same handler that the dedicated, statically bundled browser entry imports.
-export async function handleQualityWorkerMessage(message, send, loadCore) {
+export async function handleQualityWorkerMessage(message, send, loadCore, projectValue, contentFingerprint) {
 	const { operation, input, requests, serializedPlan, originalSource, options, entryURL } = message;
 	let sequence = 0;
 	const progress = (stage, status, origin = 'worker') => send({ type: 'progress', stage, status, origin, sequence: sequence++ });
@@ -24,6 +24,19 @@ export async function handleQualityWorkerMessage(message, send, loadCore) {
 		return result;
 	};
 	try {
+		let fingerprints;
+		if (operation === 'preflight') {
+			fingerprints = await run('project-fingerprint', async () => {
+				const encoded = new TextEncoder().encode(JSON.stringify(projectValue(input, message.binaryTypes)));
+				if (encoded.length > message.maxProjectBytes)
+					throw new RangeError('Detached project representation exceeds maxProjectBytes.');
+				const [projectFingerprint, originalInputFingerprint] = await Promise.all([
+					contentFingerprint(encoded),
+					originalSource ? contentFingerprint(originalSource.bytes) : null,
+				]);
+				return { projectFingerprint, originalInputFingerprint };
+			});
+		}
 		const core = await run('loading', async () => {
 			const api = await loadCore(entryURL);
 			if (!api) throw new Error('Public entry module must export FontFlux or default.');
@@ -50,6 +63,7 @@ export async function handleQualityWorkerMessage(message, send, loadCore) {
 				return new core(input, original);
 			});
 			result = await run('preflight', () => project.preflight({ ...options, originalSource }));
+			result.worker = fingerprints;
 		} else if (operation === 'plan') {
 			result = await runCore('planning', (controls) => core.planRepairs(input, requests, controls));
 		} else if (operation === 'apply') {

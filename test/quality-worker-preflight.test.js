@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
 import { FontFlux } from '../src/font_flux.js';
+import { contentFingerprint, projectSnapshotText } from '../src/validate/workflow-cache.js';
 import { preflightInWorker } from '../src/validate/workflow-worker.js';
 
 const entryURL = new URL('../src/font_flux.js', import.meta.url).href;
@@ -14,6 +15,48 @@ function font() {
 }
 
 describe('detached responsive project preflight', () => {
+	it('fingerprints the admitted project in the worker with exact canonical byte accounting', async () => {
+		const project = font().data;
+		const shared = { number: -0, date: new Date(1234), big: 1n, missing: undefined };
+		project.extra = { first: shared, second: shared, buffer: Buffer.from([10, 20]),
+			bytes: new Uint8Array([0, 1, 2, 3]).subarray(1, 3), text: '\u03a9' };
+		const bytes = new TextEncoder().encode(projectSnapshotText(project));
+		const stages = [];
+		const result = await preflightInWorker(project, {
+			entryURL, maxProjectBytes: bytes.length, onProgress: (event) => stages.push(event.stage),
+		});
+		expect(result.worker.projectFingerprint).toBe(await contentFingerprint(bytes));
+		expect(stages).toContain('project-fingerprint');
+		await expect(preflightInWorker(project, { entryURL, maxProjectBytes: bytes.length - 1 }))
+			.rejects.toThrow(/maxProjectBytes/);
+	});
+
+	it('takes the snapshot before yielding and rejects immediate edits, including binary views', async () => {
+		const project = font().data;
+		project.extra = new DataView(new ArrayBuffer(4));
+		const work = preflightInWorker(project, { entryURL });
+		project.extra.setUint32(0, 1);
+		await expect(work).rejects.toMatchObject({ code: 'QUALITY_WORKER_STALE_PROJECT' });
+	});
+
+	it('allows cancellation while fingerprinting without exporting a candidate', async () => {
+		const controller = new AbortController();
+		const work = font().preflightAsync({ signal: controller.signal, onProgress: ({ stage }) => {
+			if (stage === 'project-fingerprint') controller.abort();
+		} });
+		await expect(work).rejects.toMatchObject({ name: 'AbortError' });
+	});
+
+	it('keeps implicit wrapper data and converted outline targets identical to direct export', async () => {
+		const project = font();
+		project.data._woff = { version: 1, privateData: new Uint8Array([1, 2, 3]) };
+		for (const options of [{}, { format: 'OTF' }, { format: 'ttf' }]) {
+			const result = await project.preflightAsync(options);
+			expect(result.state, result.error).toBe('verified');
+			expect(result.buffer).toEqual(project.export(options));
+		}
+	});
+
 	it('emits the same retained payloads as direct export on both preflight paths', async () => {
 		const input = await readFile(new URL('./sample fonts/oblegg.ttf', import.meta.url));
 		const project = FontFlux.open(input);

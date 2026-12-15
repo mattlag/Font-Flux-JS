@@ -1,6 +1,6 @@
 # Preserve what the user did not edit
 
-**Start with E04.** The 14 defects reproduced at `56df983` (2.10.5) have
+**Start with E05.** The 14 defects reproduced at `56df983` (2.10.5) have
 regressions in 2.11.0. Future release labels are suggestions, not commitments.
 
 **Done means:** add a failing regression, fix the cause, verify the first emitted
@@ -46,11 +46,10 @@ reject it explicitly before returning bytes.
   [color](../test/color.test.js) batches use per-call indexes. The [benchmark](../scripts/benchmark-bulk.mjs)
   covers named and numeric kerning, insertion, COLR merging, CFF strings and
   indirect cmap segments. Never cache across calls: the arrays are live.
-- [ ] **E04 - Responsive preflight (2.13).** Inter blocked the caller for
-  1.3 seconds before the promise returned. Measure that separately from total
-  time. Reduce [snapshot copies](../src/validate/workflow-cache.js), move work
-  off-thread and serialize the already-resolved candidate once. Retain cancellation,
-  stale-input checks, detached validation and diagnosis of actual output.
+- [x] **E04 - Responsive preflight (2.11.4).** [Worker preflight](../test/quality-worker-preflight.test.js)
+  fingerprints off-thread and checks live data against the call-time snapshot.
+  Both paths [serialize the resolved candidate once](../src/validate/quality.js).
+  The [Inter benchmark](../scripts/verify-quality-workers.mjs) separates caller delay from total time.
 - [ ] **E05 - Large fonts (2.13).** Benchmark lazy CFF disassembly, typed internal
   byte storage and reuse of composite geometry separately. Compare peak RSS and
   elapsed time using `npm run test:large`; keep public JSON and rendered output stable.

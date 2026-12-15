@@ -2,7 +2,7 @@ import { abortError, positiveLimit, snapshotBytes } from './workflow-common.js';
 import { handleQualityWorkerMessage } from './workflow-worker-runtime.js';
 import {
 	contentFingerprint, fingerprintRepairPlan, inspectionCacheIdentity, lookupInspection,
-	projectSnapshotText, snapshotProject, snapshotRepairPlan, storeInspection,
+	matchesProject, projectSnapshotText, projectValue, snapshotProject, snapshotRepairPlan, storeInspection,
 } from './workflow-cache.js';
 
 export { createInspectionCache, fingerprintRepairPlan } from './workflow-cache.js';
@@ -23,7 +23,7 @@ const handle = (${handleQualityWorkerMessage.toString()});
 listen((message) => handle(message, send, async (entryURL) => {
 	const module = await import(entryURL);
 	return module.FontFlux ?? module.default;
-}));
+}, ${projectValue.toString()}, ${contentFingerprint.toString()}));
 `;
 
 function workerError(message, cause) {
@@ -103,22 +103,16 @@ export async function runQualityWorker(operation, input, options = {}) {
 	if (!['file:', 'http:', 'https:'].includes(url.protocol)) throw new TypeError('entryURL must use file, http or https.');
 	const project = operation === 'preflight' ? snapshotProject(input, { maxProjectBytes }) : null;
 	const snapshot = project ? project.data : snapshotBytes(input, options).buffer;
-	let sourceSnapshot, sourceOptionsText, projectFingerprint, originalInputFingerprint;
-	if (project) {
-		if (originalSource !== undefined) {
-			if (!originalSource || !originalSource.bytes) throw new TypeError('originalSource requires bytes and optional import options.');
-			sourceOptionsText = projectSnapshotText(originalSource.options ?? {}, { maxProjectBytes });
-			sourceSnapshot = { bytes: snapshotBytes(originalSource.bytes, options).buffer, options: structuredClone(originalSource.options ?? {}) };
-		}
-		[projectFingerprint, originalInputFingerprint] = await controlled(Promise.all([
-			contentFingerprint(new TextEncoder().encode(project.text)),
-			sourceSnapshot ? contentFingerprint(sourceSnapshot.bytes) : Promise.resolve(null),
-		]), signal, deadline, maxDurationMs);
+	let sourceSnapshot, sourceOptionsText;
+	if (project && originalSource !== undefined) {
+		if (!originalSource || !originalSource.bytes) throw new TypeError('originalSource requires bytes and optional import options.');
+		sourceOptionsText = projectSnapshotText(originalSource.options ?? {}, { maxProjectBytes });
+		sourceSnapshot = { bytes: snapshotBytes(originalSource.bytes, options).buffer, options: structuredClone(originalSource.options ?? {}) };
 	}
 	const assertCurrentInputs = () => {
 		if (!project) { assertUnchanged(input, snapshot); return; }
 		try {
-			if (projectSnapshotText(input, { maxProjectBytes }) !== project.text) throw new Error('Project contents changed.');
+			if (!matchesProject(input, snapshot, project.binaryTypes)) throw new Error('Project contents changed.');
 		} catch (cause) {
 			const error = workerError('Caller project changed during preflight; stale candidate discarded.', cause);
 			error.code = 'QUALITY_WORKER_STALE_PROJECT';
@@ -151,7 +145,13 @@ export async function runQualityWorker(operation, input, options = {}) {
 		if (inputFingerprint !== planSnapshot.plan.inputFingerprint) throw stalePlan('Reviewed plan input fingerprint does not match the current source.');
 	}
 	let payload;
-	try { payload = structuredClone({ operation, input: snapshot, requests, serializedPlan: planSnapshot?.plan, originalSource: sourceSnapshot, options: coreOptions, entryURL: url.href }); }
+	try {
+		payload = structuredClone({ operation, requests, serializedPlan: planSnapshot?.plan, options: coreOptions, entryURL: url.href });
+		payload.input = snapshot;
+		payload.originalSource = sourceSnapshot;
+		payload.maxProjectBytes = project?.limit;
+		payload.binaryTypes = project?.binaryTypes;
+	}
 	catch (error) { throw workerError('Worker options/requests must be structured-cloneable (callbacks belong in onProgress).', error); }
 	let identity, cached;
 	if (cache !== undefined) {
@@ -275,7 +275,7 @@ export async function runQualityWorker(operation, input, options = {}) {
 	assertCurrentInputs();
 	if (performance.now() >= deadline) throw deadlineError(maxDurationMs);
 	if (project)
-		return { ...result, worker: { operation: 'preflight', entryURL: url.href, projectFingerprint, originalInputFingerprint,
+		return { ...result, worker: { operation: 'preflight', entryURL: url.href, ...result.worker,
 			originalSourceProvenance: sourceSnapshot ? 'supplied-baseline-not-authenticated' : 'no-original-source' } };
 	if (operation === 'plan') {
 		const plan = snapshotRepairPlan(result, { maxPlanBytes }).plan;

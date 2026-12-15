@@ -316,12 +316,14 @@ consent authentication or cryptographic signatures.
 
 ### Project preflight and original evidence
 
-`font.preflightAsync({ originalSource?, ...options })`
-snapshots the instance's project and optional `{ bytes, options }` original-source
-baseline. Inside the worker it constructs `new FontFlux(projectData)` and calls
-`instance.preflight({ ...options, originalSource })`; it does **not** reimport
-the baseline as the editable project. Thus damaged original bytes can be
-inspected independently while a valid edited project is exported.
+`font.preflightAsync({ originalSource?, ...options })` copies the project and
+optional `{ bytes, options }` baseline before yielding. The worker exports the
+edited snapshot, not the baseline. For native imports it reopens the retained
+source to recover unchanged table payloads. A caller-declared baseline is only
+inspected, so damaged baseline bytes need not prevent a valid project export.
+
+Both preflight paths resolve the requested format and outlines once, validate a
+separate copy, serialize the unmodified candidate and inspect the emitted bytes.
 
 The public instance wrapper prioritizes its privately retained imported
 original over an optional caller baseline. Authored/restored projects may
@@ -331,9 +333,10 @@ and both project/original fingerprints in `result.worker`.
 
 BigInt, dates and binary-view project fields are snapshot-safe. Cycles,
 callbacks and shared-memory project buffers are rejected. `maxProjectBytes`
-defaults to 64 MiB of accounted canonical project representation, not an actual
-memory cap. Snapshots/fingerprints require bounded admission/copy work on the
-caller; export, diagnostics and conversion run in the worker.
+defaults to 64 MiB of canonical UTF-8 project data, not a memory cap. The caller
+still does admission, copying, worker dispatch and a final structural comparison.
+The cancellable `project-fingerprint` worker stage checks the exact encoded size
+and computes both SHA-256 fingerprints before conversion, export and diagnostics.
 Project, baseline bytes, and baseline-option mutations reject with
 `QUALITY_WORKER_STALE_PROJECT` or `QUALITY_WORKER_STALE_SOURCE`. Cancellation
 terminates even synchronous in-phase work and never returns candidate bytes.
