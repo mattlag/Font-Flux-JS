@@ -23,7 +23,16 @@ That's the simplest form — a name, a Unicode code point, a width, and an SVG p
 
 `.addGlyph()` stores a normalized copy of your glyph; the object you pass in is never mutated (its `path` field is left untouched). `FontFlux.create()` pre-populates the font with two glyphs — `.notdef` at index 0 and `space` (U+0020) at index 1 — so glyphs you add are appended after them. Because composite components can reference base glyphs by `glyphName` (see below), you normally never need to reason about these indices.
 
-You can also construct glyph objects directly as plain JSON and push them into `font.glyphs` without using `.addGlyph()`. The method is a convenience, not a requirement.
+For bulk additions, pass an array. The same [replacement rules](./api.md#addglyph-glyphoroptions) apply to each item in order, including Unicode aliases and name collisions.
+
+```js
+font.addGlyph([
+	{ name: 'thinspace', unicode: 0x2009, advanceWidth: 200 },
+	{ name: 'hairspace', unicode: 0x200a, advanceWidth: 100 },
+]);
+```
+
+Pushing plain objects directly into `font.glyphs` bypasses normalization and replacement.
 
 ## Looking up glyphs with `.getGlyph()`
 

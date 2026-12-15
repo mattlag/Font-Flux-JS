@@ -15,6 +15,7 @@ import { convertOutlines } from './convert.js';
 import { exportFont, resolveExportSource } from './export.js';
 import {
 	createGlyph,
+	createGlyphResolver,
 	decomposeGlyph,
 	getGlyph,
 	resolveGlyphId,
@@ -159,19 +160,17 @@ const DEFAULT_NOTDEF = {
 };
 
 /**
- * Produce a glyph name that is not already used by any glyph in `glyphs`.
+ * Produce a glyph name that is not already used.
  * Prefers an AGL-style code-point name (`uniXXXX` for the BMP, `uXXXXXX`
  * above it) so the result is meaningful; falls back to suffixing the glyph's
  * existing name with `.N`. Used to resolve name collisions in addGlyph without
  * discarding data.
  *
- * @param {object[]} glyphs - Existing glyphs.
+ * @param {Map|Set} used - Existing names.
  * @param {object} glyph - The incoming glyph needing a unique name.
  * @returns {string}
  */
-function uniqueGlyphName(glyphs, glyph) {
-	const used = new Set(glyphs.map((g) => g.name));
-
+function uniqueGlyphName(used, glyph) {
 	let base;
 	if (glyph.unicode != null) {
 		const hex = glyph.unicode.toString(16).toUpperCase();
@@ -187,6 +186,94 @@ function uniqueGlyphName(glyphs, glyph) {
 	let n = 1;
 	while (used.has(`${base}.${n}`)) n++;
 	return `${base}.${n}`;
+}
+
+function glyphEditIndex(glyphs) {
+	const names = new Map();
+	const codes = new Map();
+	for (const [index, glyph] of glyphs.entries()) {
+		// Ambiguous imported names or direct edits need the full ordered scan.
+		if (names.has(glyph.name)) return undefined;
+		names.set(glyph.name, index);
+		for (const code of glyph.unicodes?.length ? glyph.unicodes : [glyph.unicode]) {
+			if (code == null) continue;
+			if (codes.has(code)) return undefined;
+			codes.set(code, index);
+		}
+	}
+	return { names, codes };
+}
+
+function prepareGlyph(glyph) {
+	if (!glyph || typeof glyph !== 'object' || Array.isArray(glyph))
+		throw new TypeError('addGlyph: expected a glyph object.');
+	if (glyph.path || (glyph.name && glyph.advanceWidth && !glyph._created))
+		return createGlyph(glyph);
+	return glyph;
+}
+
+function insertGlyph(glyphs, glyph, lookup) {
+	const claimed = new Set(glyph.unicodes ?? (glyph.unicode == null ? [] : [glyph.unicode]));
+	// Replacement priority follows glyph order, not the order of incoming aliases.
+	let candidates;
+	if (lookup) {
+		const owners = new Set();
+		for (const code of claimed) {
+			const owner = lookup.codes.get(code);
+			if (owner !== undefined) owners.add(owner);
+		}
+		candidates = [...owners].sort((a, b) => a - b);
+	}
+	let replacement = -1;
+	let sameName = lookup?.names.get(glyph.name) ?? -1;
+	const count = candidates?.length ?? glyphs.length;
+	for (let i = 0; i < count; i++) {
+		const index = candidates ? candidates[i] : i;
+		const existing = glyphs[index];
+		if (existing.name === glyph.name) sameName = index;
+		if (!claimed.size) continue;
+		if (existing.unicodes?.length) {
+			const remaining = existing.unicodes.filter((code) => !claimed.has(code));
+			if (remaining.length === existing.unicodes.length) continue;
+			// Splitting an alias must leave the other mappings on the original glyph.
+			if (remaining.length) {
+				existing.unicode = remaining[0];
+				if (remaining.length > 1) existing.unicodes = remaining;
+				else delete existing.unicodes;
+				continue;
+			}
+		} else if (!claimed.has(existing.unicode)) continue;
+
+		// Keep any additional displaced glyphs available to named references.
+		if (replacement < 0) {
+			replacement = index;
+			continue;
+		}
+		const displaced = existing.name === glyph.name ? glyphs[replacement] : existing;
+		if (existing.name === glyph.name) replacement = index;
+		delete displaced.unicodes;
+		displaced.unicode = null;
+	}
+	if (sameName >= 0 && sameName !== replacement) {
+		const existing = glyphs[sameName];
+		if (replacement < 0 && (!claimed.size || (existing.unicode == null && !existing.unicodes?.length))) {
+			replacement = sameName;
+		} else {
+			const used = lookup?.names ?? new Set(glyphs.map((g) => g.name));
+			glyph = { ...glyph, name: uniqueGlyphName(used, glyph) };
+		}
+	}
+	const index = replacement < 0 ? glyphs.length : replacement;
+	if (lookup) {
+		const previous = glyphs[index];
+		if (previous) {
+			lookup.names.delete(previous.name);
+			for (const code of previous.unicodes ?? [previous.unicode]) lookup.codes.delete(code);
+		}
+		lookup.names.set(glyph.name, index);
+		for (const code of claimed) lookup.codes.set(code, index);
+	}
+	glyphs[index] = glyph;
 }
 
 // ============================================================================
@@ -687,56 +774,15 @@ export class FontFlux {
 	 *      (AGL `uniXXXX` / `uXXXXXX`) and appended instead of silently dropping
 	 *      the existing glyph.
 	 *
-	 * @param {object} glyphOrOptions - A glyph object or createGlyph() options.
+	 * @param {object|object[]} glyphOrOptions - One glyph or an ordered batch.
 	 */
 	addGlyph(glyphOrOptions) {
-		let glyph = glyphOrOptions;
-
-		// Auto-wrap in createGlyph if it looks like raw options (has name + advanceWidth
-		// but no charString/contours/components yet, OR has path which needs conversion)
-		if (glyph.path || (glyph.name && glyph.advanceWidth && !glyph._created)) {
-			glyph = createGlyph(glyph);
-		}
-
 		const glyphs = this._data.glyphs;
-
-		const claimed = new Set(glyph.unicodes ?? (glyph.unicode == null ? [] : [glyph.unicode]));
-		let replacement = -1;
-		let sameName = -1;
-		for (let index = 0; index < glyphs.length; index++) {
-			const existing = glyphs[index];
-			if (existing.name === glyph.name) sameName = index;
-			if (!claimed.size) continue;
-			if (existing.unicodes?.length) {
-				const remaining = existing.unicodes.filter((code) => !claimed.has(code));
-				if (remaining.length === existing.unicodes.length) continue;
-				// Splitting an alias must leave the other mappings on the original glyph.
-				if (remaining.length) {
-					existing.unicode = remaining[0];
-					if (remaining.length > 1) existing.unicodes = remaining;
-					else delete existing.unicodes;
-					continue;
-				}
-			} else if (!claimed.has(existing.unicode)) continue;
-
-			// Keep any additional displaced glyphs available to named references.
-			if (replacement < 0) {
-				replacement = index;
-				continue;
-			}
-			const displaced = existing.name === glyph.name ? glyphs[replacement] : existing;
-			if (existing.name === glyph.name) replacement = index;
-			delete displaced.unicodes;
-			displaced.unicode = null;
-		}
-		if (sameName >= 0 && sameName !== replacement) {
-			const existing = glyphs[sameName];
-			if (replacement < 0 && (!claimed.size || (existing.unicode == null && !existing.unicodes?.length)))
-				replacement = sameName;
-			else glyph = { ...glyph, name: uniqueGlyphName(glyphs, glyph) };
-		}
-		if (replacement >= 0) glyphs[replacement] = glyph;
-		else glyphs.push(glyph);
+		if (!Array.isArray(glyphOrOptions))
+			return insertGlyph(glyphs, prepareGlyph(glyphOrOptions));
+		const batch = Array.from(glyphOrOptions, prepareGlyph);
+		const lookup = batch.length > 1 ? glyphEditIndex(glyphs) : undefined;
+		for (const glyph of batch) insertGlyph(glyphs, glyph, lookup);
 	}
 
 	/**
@@ -756,9 +802,9 @@ export class FontFlux {
 
 		// Resolve code-point references while the glyph is still present.
 		if (this._data.kerning && glyph.name) {
+			const resolve = createGlyphResolver(glyphs);
 			this._data.kerning = this._data.kerning.filter(
-				(p) => resolveGlyphId(glyphs, p.left) !== glyph.name &&
-					resolveGlyphId(glyphs, p.right) !== glyph.name,
+				(p) => resolve(p.left) !== glyph.name && resolve(p.right) !== glyph.name,
 			);
 		}
 		glyphs.splice(idx, 1);
@@ -789,9 +835,12 @@ export class FontFlux {
 	addKerning(pairsOrInput) {
 		const newPairs = createKerning(pairsOrInput, this._data.glyphs);
 		if (!this._data.kerning) this._data.kerning = [];
-
-		const glyphs = this._data.glyphs;
-		const name = (id) => resolveGlyphId(glyphs, id) ?? id;
+		if (!this._data.kerning.length) {
+			for (const pair of newPairs) this._data.kerning.push(pair);
+			return;
+		}
+		const resolve = createGlyphResolver(this._data.glyphs);
+		const name = (id) => resolve(id) ?? id;
 		const key = (left, right) => JSON.stringify([left, right]);
 		const indices = new Map();
 		for (const [index, pair] of this._data.kerning.entries())
@@ -818,9 +867,9 @@ export class FontFlux {
 		const rightName = resolveGlyphId(glyphs, right);
 		if (!leftName || !rightName) return false;
 
+		const resolve = createGlyphResolver(glyphs);
 		const idx = this._data.kerning.findIndex(
-			(p) => resolveGlyphId(glyphs, p.left) === leftName &&
-				resolveGlyphId(glyphs, p.right) === rightName,
+			(p) => resolve(p.left) === leftName && resolve(p.right) === rightName,
 		);
 		if (idx < 0) return false;
 		this._data.kerning.splice(idx, 1);
@@ -1135,19 +1184,24 @@ export class FontFlux {
 	/**
 	 * Add color data for a glyph. Replaces existing color data for the same glyph.
 	 *
-	 * @param {object} input - Color glyph data with `name` and either `layers` or `paint`.
+	 * @param {object|object[]} input - One color glyph or an ordered batch.
 	 */
 	addColorGlyph(input) {
-		const cg = createColorGlyph(input);
-		if (!this._data.colorGlyphs) this._data.colorGlyphs = [];
-
-		const existingIdx = this._data.colorGlyphs.findIndex(
-			(c) => c.name === cg.name,
-		);
-		if (existingIdx >= 0) {
-			this._data.colorGlyphs[existingIdx] = cg;
-		} else {
-			this._data.colorGlyphs.push(cg);
+		const batch = Array.isArray(input) ? Array.from(input, createColorGlyph) : [createColorGlyph(input)];
+		if (!batch.length) return;
+		const colors = this.colorGlyphs;
+		if (batch.length === 1) {
+			const index = colors.findIndex((c) => c.name === batch[0].name);
+			colors[index < 0 ? colors.length : index] = batch[0];
+			return;
+		}
+		const indices = new Map();
+		for (const [index, color] of colors.entries())
+			if (!indices.has(color.name)) indices.set(color.name, index);
+		for (const color of batch) {
+			const index = indices.get(color.name) ?? colors.length;
+			colors[index] = color;
+			indices.set(color.name, index);
 		}
 	}
 

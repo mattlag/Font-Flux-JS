@@ -653,7 +653,7 @@ export class FontFlux {
 	getGlyph(id: GlyphId): Glyph | undefined;
 	hasGlyph(id: GlyphId): boolean;
 	getGlyphContours(id: GlyphId): Contours;
-	addGlyph(glyphOrOptions: Glyph): void;
+	addGlyph(glyphOrOptions: Glyph | readonly Glyph[]): void;
 	removeGlyph(id: GlyphId): boolean;
 	getKerning(left: GlyphId, right: GlyphId): number | undefined;
 	addKerning(input: KerningInput | KerningInput[]): void;
@@ -686,7 +686,7 @@ export class FontFlux {
 	removePalette(index: number): boolean;
 	setPaletteColor(paletteIndex: number, colorIndex: number, hex: string): void;
 	getColorGlyph(id: GlyphId): ColorGlyph | undefined;
-	addColorGlyph(input: ColorGlyph): void;
+	addColorGlyph(input: ColorGlyph | readonly ColorGlyph[]): void;
 	removeColorGlyph(id: GlyphId): boolean;
 	listColorGlyphs(): { name: string; type: string }[];
 	getFeatures(): Tables;

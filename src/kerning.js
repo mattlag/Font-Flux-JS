@@ -6,7 +6,7 @@
  * normalised `{ left, right, value }` array expected by the pipeline.
  */
 
-import { resolveGlyphId } from './glyph.js';
+import { createGlyphResolver, resolveGlyphId } from './glyph.js';
 
 /**
  * Input formats:
@@ -121,11 +121,12 @@ export function createKerning(input, glyphs) {
 	}
 
 	// Deduplicate: last definition wins (matches GPOS merge behaviour)
+	const resolve = glyphs && createGlyphResolver(glyphs);
 	const seen = new Map();
 	for (const pair of pairs) {
-		if (glyphs) {
-			pair.left = resolveGlyphId(glyphs, pair.left) ?? pair.left;
-			pair.right = resolveGlyphId(glyphs, pair.right) ?? pair.right;
+		if (resolve) {
+			pair.left = resolve(pair.left) ?? pair.left;
+			pair.right = resolve(pair.right) ?? pair.right;
 		}
 		seen.set(JSON.stringify([pair.left, pair.right]), pair);
 	}
@@ -176,10 +177,10 @@ export function getKerningValue(font, left, right) {
 
 	// Individual pairs take priority (last definition wins).
 	if (hasFlat) {
+		const resolve = createGlyphResolver(glyphs);
 		for (let i = kerning.length - 1; i >= 0; i--) {
 			const p = kerning[i];
-			if (resolveGlyphId(glyphs, p.left) === leftName &&
-				resolveGlyphId(glyphs, p.right) === rightName) return p.value;
+			if (resolve(p.left) === leftName && resolve(p.right) === rightName) return p.value;
 		}
 	}
 

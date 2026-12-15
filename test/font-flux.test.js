@@ -12,6 +12,49 @@ import { describe, expect, it } from 'vitest';
 import { FontFlux } from '../src/font_flux.js';
 
 describe('editing independent projects', () => {
+	it('applies a glyph batch in order, including alias splits and displaced names', () => {
+		const batch = FontFlux.create();
+		const sequential = FontFlux.create();
+		const glyphs = [
+			{ name: 'space', unicodes: [32, 160, 8192], advanceWidth: 250 },
+			{ name: 'nbsp', unicode: 160, advanceWidth: 300 },
+			{ name: 'A', unicode: 65, advanceWidth: 501 },
+			{ name: 'A', unicode: 66, advanceWidth: 502 },
+			{ name: 'uni0042', unicodes: [66, 65], advanceWidth: 503 },
+			{ name: 'A', unicode: 67, advanceWidth: 504 },
+			{ name: 'D', unicode: 68, advanceWidth: 505 },
+			{ name: 'D', advanceWidth: 506 },
+			{ name: 'E', unicode: 68, advanceWidth: 507, path: 'M0 0L100 0L0 100Z' },
+		];
+		const live = batch.glyphs;
+		batch.addGlyph(glyphs);
+		for (const glyph of glyphs) sequential.addGlyph(glyph);
+		expect(batch.glyphs).toBe(live);
+		expect(batch.glyphs).toEqual(sequential.glyphs);
+		expect(batch.getGlyph(65)).toBe(batch.getGlyph(66));
+		expect(batch.getGlyph(67).name).toBe('A');
+		expect(batch.getGlyph('D').unicode).toBeUndefined();
+		expect(batch.export()).toEqual(sequential.export());
+	});
+
+	it('reindexes live glyph aliases for new batches and mixed kerning identifiers', () => {
+		const font = FontFlux.create();
+		font.addGlyph([{ name: 'A', unicodes: [65, 97], advanceWidth: 600 },
+			{ name: 'V', unicode: 86, advanceWidth: 500 }]);
+		font.addKerning([{ left: 97, right: 'V', value: -1 }, { left: 'A', right: 86, value: -2 }]);
+		expect(font.kerning).toEqual([{ left: 'A', right: 'V', value: -2 }]);
+		font.getGlyph('A').unicodes.pop();
+		font.addGlyph([{ name: 'a', unicode: 97, advanceWidth: 400 },
+			{ name: 'a', unicode: 98, advanceWidth: 405 }]);
+		font.kerning.push({ left: 97, right: 86, value: -3 });
+		font.addKerning([{ left: '0x61', right: 'U+0056', value: -4 }]);
+		expect(font.kerning.at(-1)).toEqual({ left: 'a', right: 'V', value: -4 });
+		expect(font.kerning).toHaveLength(2);
+		const reopened = FontFlux.open(font.export());
+		expect(reopened.getGlyph(98).name).toBe('uni0062');
+		expect(reopened.getKerning(97, 86)).toBe(-4);
+	});
+
 	it('isolates default outline points across existing and future fonts', () => {
 		const a = FontFlux.create();
 		const b = FontFlux.create();
@@ -474,6 +517,17 @@ describe('Kerning operations', () => {
 // ============================================================================
 
 describe('Reconciliation: edits to imported fonts are honoured on export', () => {
+	it('reuses the first matching CFF string ID and appends new names in order', async () => {
+		const font = FontFlux.open(await readFile(resolve(SAMPLES_DIR, 'oblegg.otf')));
+		const strings = font.tables['CFF '].strings;
+		strings.push('reused', 'reused');
+		const first = strings.indexOf('reused');
+		font.addGlyph(['reused', 'extra'].map((name) => ({ name, advanceWidth: 450, charString: [14] })));
+		const reopened = FontFlux.open(font.export());
+		expect(reopened.tables['CFF '].fonts[0].charset.slice(-2)).toEqual([391 + first, 391 + strings.length]);
+		expect(reopened.glyphs.slice(-2).map((glyph) => glyph.name)).toEqual(['reused', 'extra']);
+	});
+
 	function payload(bytes, tag) {
 		const face = new hb.Face(new hb.Blob(new Uint8Array(bytes)));
 		return face.referenceTable(tag)?.slice();

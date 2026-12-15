@@ -1,6 +1,6 @@
 # Preserve what the user did not edit
 
-**Start with E03.** The 14 defects reproduced at `56df983` (2.10.5) have
+**Start with E04.** The 14 defects reproduced at `56df983` (2.10.5) have
 regressions in 2.11.0. Future release labels are suggestions, not commitments.
 
 **Done means:** add a failing regression, fix the cause, verify the first emitted
@@ -42,10 +42,10 @@ reject it explicitly before returning bytes.
   runs after [edit reconciliation](../src/expand.js). The matrix checks untouched
   bytes; [regressions](../test/font-flux.test.js) cover JSON, explicit clears,
   raw dependencies and [preflight parity](../test/quality-worker-preflight.test.js).
-- [ ] **E03 - Bulk edits (2.13).** Remeasure `addKerning` now that it indexes
-  pairs once per call. Doubling 8k to 16k pairs took ~304 to ~1,198 ms at
-  baseline. Profile numeric ID resolution, glyph insertion, CFF strings,
-  color lookups and indirect cmap segments before optimizing them.
+- [x] **E03 - Bulk edits (2.11.3).** [Glyph](../test/font-flux.test.js) and
+  [color](../test/color.test.js) batches use per-call indexes. The [benchmark](../scripts/benchmark-bulk.mjs)
+  covers named and numeric kerning, insertion, COLR merging, CFF strings and
+  indirect cmap segments. Never cache across calls: the arrays are live.
 - [ ] **E04 - Responsive preflight (2.13).** Inter blocked the caller for
   1.3 seconds before the promise returned. Measure that separately from total
   time. Reduce [snapshot copies](../src/validate/workflow-cache.js), move work

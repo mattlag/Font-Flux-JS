@@ -530,7 +530,7 @@ function readSubtableInto(map, subtable, translateMacRoman) {
 			break;
 
 		case 4:
-			for (const seg of subtable.segments) {
+			for (const [segmentIndex, seg] of subtable.segments.entries()) {
 				for (let c = seg.startCode; c <= seg.endCode; c++) {
 					let gid;
 					if (seg.idRangeOffset === 0) {
@@ -540,7 +540,7 @@ function readSubtableInto(map, subtable, translateMacRoman) {
 						const idx =
 							seg.idRangeOffset / 2 +
 							(c - seg.startCode) -
-							(subtable.segments.length - subtable.segments.indexOf(seg));
+							(subtable.segments.length - segmentIndex);
 						gid = subtable.glyphIdArray[idx];
 						if (gid !== undefined && gid !== 0) {
 							gid = (gid + seg.idDelta) & 0xffff;
@@ -2275,21 +2275,25 @@ export function extractColorGlyphs(tables, glyphs) {
 	}
 
 	// v1 base glyph paint records → simplified with paint tree
-	if (colr.baseGlyphPaintRecords) {
+	if (colr.baseGlyphPaintRecords?.length) {
+		const byName = new Map();
+		for (const entry of results)
+			if (!byName.has(entry.name)) byName.set(entry.name, entry);
 		for (const rec of colr.baseGlyphPaintRecords) {
 			const name = idToName.get(rec.glyphID) ?? String(rec.glyphID);
-			// Check if this glyph was already added from v0 records
-			const existingIdx = results.findIndex((r) => r.name === name);
+			const existing = byName.get(name);
 
 			// Deep clone the paint tree so we don't mutate the original table
 			const paint = structuredClone(rec.paint);
 			resolvePaintGlyphIds(paint, idToName);
 
-			if (existingIdx >= 0) {
+			if (existing) {
 				// Merge: add paint alongside existing v0 layers
-				results[existingIdx].paint = paint;
+				existing.paint = paint;
 			} else {
-				results.push({ name, paint });
+				const entry = { name, paint };
+				results.push(entry);
+				byName.set(name, entry);
 			}
 		}
 	}

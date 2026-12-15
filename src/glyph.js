@@ -185,6 +185,27 @@ export function resolveGlyphId(glyphs, id) {
 	return undefined;
 }
 
+// Build only on the first code-point reference. Live glyph arrays can change
+// between calls, so this resolver is scoped to a single edit or export.
+export function createGlyphResolver(glyphs) {
+	let byCode;
+	return (id) => {
+		const code = parseCodePoint(id);
+		if (code === undefined) return typeof id === 'string' ? id : undefined;
+		if (!byCode) {
+			byCode = new Map();
+			for (const glyph of glyphs) {
+				for (const value of glyph.unicodes ?? [glyph.unicode]) {
+					if (value != null && !byCode.has(value)) byCode.set(value, glyph.name);
+				}
+				if (glyph.codePoint != null && !byCode.has(glyph.codePoint))
+					byCode.set(glyph.codePoint, glyph.name);
+			}
+		}
+		return byCode.get(code);
+	};
+}
+
 /**
  * Parse a code point from a number or hex string.
  * Returns undefined for plain glyph name strings.

@@ -181,12 +181,14 @@ the glyph has no geometry or does not exist.
 
 ### `.addGlyph(glyphOrOptions)`
 
-Add or replace a glyph. If raw options are provided (not a finished glyph
-object), they are passed through `createGlyph()` automatically.
+Add or replace one glyph or an ordered batch. Raw options are passed through
+`createGlyph()` automatically. For many edits, pass an array rather than calling
+the method in a loop. The batch shares a temporary lookup index, so direct
+changes to `font.glyphs` are visible on the next call.
 
 | Argument         | Type     | Description                                |
 | ---------------- | -------- | ------------------------------------------ |
-| `glyphOrOptions` | `object` | A glyph object or `createGlyph()` options. |
+| `glyphOrOptions` | `object\|object[]` | Glyphs or `createGlyph()` options, in insertion order. |
 
 Replacement rules, in priority order:
 
@@ -419,11 +421,12 @@ Throws if the palette or color index is out of range.
 
 ### `.addColorGlyph(input)`
 
-Add (or replace) color data for a glyph.
+Add or replace color data for one or more glyphs. In an array, the last entry
+for a name wins without changing its position. An empty array is a no-op.
 
 | Argument | Type     | Description                                            |
 | -------- | -------- | ------------------------------------------------------ |
-| `input`  | `object` | Color data with `name` and either `layers` or `paint`. |
+| `input`  | `object\|object[]` | Color data with `name` and either `layers` or `paint`. |
 
 ### `.removeColorGlyph(id)`
 

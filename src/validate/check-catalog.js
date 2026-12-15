@@ -16430,7 +16430,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-validation-wrapper; detached clone or export resolution threw",
 		"source": {
 			"file": "src/font_flux.js",
-			"line": 1282,
+			"line": 1336,
 			"symbol": "validate"
 		},
 		"references": [
@@ -16464,7 +16464,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-validation-wrapper; detached clone or export resolution threw",
 				"source": {
 					"file": "src/font_flux.js",
-					"line": 1282,
+					"line": 1336,
 					"symbol": "validate"
 				},
 				"references": [

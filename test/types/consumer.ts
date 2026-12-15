@@ -16,6 +16,7 @@ font.addGlyph({
 	format: 'truetype',
 });
 font.addKerning({ left: 'A', right: 'A', value: -20 });
+font.addGlyph([{ name: 'B', unicode: 66, advanceWidth: 500 }]);
 font.addSubstitution({
 	type: 'single',
 	feature: 'salt',
@@ -25,6 +26,7 @@ font.addAxis({ tag: 'wght', min: 100, default: 400, max: 900 });
 font.addInstance({ name: 'Bold', coordinates: { wght: 700 } });
 font.addPalette(['#ff0000']);
 font.addColorGlyph({ name: 'A', layers: [{ glyph: 'A', paletteIndex: 0 }] });
+font.addColorGlyph([{ name: 'B', layers: [{ glyph: 'A', paletteIndex: 0 }] }]);
 const data: FontData = font.data;
 const restored = FontFlux.fromJSON(fontToJSON(data));
 const bytes: ArrayBuffer = restored.export({ format: 'woff2' });

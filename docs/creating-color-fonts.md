@@ -44,6 +44,8 @@ const buffer = font.export();
 
 The base glyph (`A`) is what gets used when color rendering isn't available. The color layers (`A.shadow`, `A.fill`) provide the colored version — they stack bottom-to-top, each drawn in the color at the specified palette index.
 
+For many base glyphs, pass the definitions as an array to `font.addColorGlyph()`. Later entries with the same name replace earlier ones in place.
+
 ## How color fonts work
 
 A color font needs two things:

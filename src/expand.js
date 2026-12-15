@@ -53,7 +53,7 @@ import {
 	resolvePaintGlyphNames,
 } from './color.js';
 import { cubicContourToPoints, isCubicContours } from './convert.js';
-import { decomposeGlyph, normalizeComponent, resolveGlyphId } from './glyph.js';
+import { createGlyphResolver, decomposeGlyph, normalizeComponent } from './glyph.js';
 import { remapLayoutGlyphs } from './layout_remap.js';
 import { getCFFGlyphContext } from './otf/cff_common.js';
 import { compileCharString } from './otf/charstring_compiler.js';
@@ -1818,11 +1818,16 @@ function buildCFFShell(font, glyphs, original) {
 				throw new Error(
 					'Appending CID CFF glyphs requires per-FD compilation support.',
 				);
+			const stringIndices = new Map();
+			for (const [index, value] of cff.strings.entries())
+				if (!stringIndices.has(value)) stringIndices.set(value, index);
 			cff.fonts[0].charset = glyphs.slice(1).map((glyph) => {
-				let index = cff.strings.indexOf(glyph.name);
-				if (index < 0) {
+				let index = stringIndices.get(glyph.name);
+				if (index === undefined) {
 					index = cff.strings.length;
-					cff.strings.push(glyph.name || '.notdef');
+					const value = glyph.name || '.notdef';
+					cff.strings.push(value);
+					if (!stringIndices.has(value)) stringIndices.set(value, index);
 				}
 				return index + 391;
 			});
@@ -2008,20 +2013,20 @@ function patchLegacyKerning(legacy, original, simplified, glyphs) {
 
 /**
  * Resolve simplified kerning pairs to glyph-index pairs.
- * @returns {{ pairs: Array<{left: number, right: number, value: number}>, nameToIndex: Map }}
+ * @returns {{ pairs: Array<{left: number, right: number, value: number}> }}
  */
 function resolveKerningPairs(kerning, glyphs) {
-	const nameToIndex = buildNameToIndex(glyphs);
+	const resolveIndex = createIndexResolver(glyphs);
 	const unique = new Map();
 	for (const pair of kerning) {
-		const left = resolveToIndex(pair.left, glyphs, nameToIndex);
-		const right = resolveToIndex(pair.right, glyphs, nameToIndex);
+		const left = resolveIndex(pair.left);
+		const right = resolveIndex(pair.right);
 		if (left === undefined || right === undefined)
 			throw new Error(`Unknown glyph reference in kerning pair ${pair.left}/${pair.right}.`);
 		unique.set(left * 65536 + right, { left, right, value: pair.value });
 	}
 	const pairs = [...unique.values()].sort((a, b) => a.left - b.left || a.right - b.right);
-	return { pairs, nameToIndex };
+	return { pairs };
 }
 
 /**
@@ -2407,11 +2412,8 @@ function patchImportedKerning(existingGPOS, simplified, original, glyphs) {
 	);
 	if (!indices.size) return null;
 	const gpos = structuredClone(existingGPOS);
-	const key = (left, right) =>
-		JSON.stringify([
-			resolveGlyphId(glyphs, left),
-			resolveGlyphId(glyphs, right),
-		]);
+	const resolve = createGlyphResolver(glyphs);
+	const key = (left, right) => JSON.stringify([resolve(left), resolve(right)]);
 	const before = new Map(
 		original.pairs.map((pair) => [key(pair.left, pair.right), pair.value]),
 	);
@@ -3250,33 +3252,11 @@ function buildMVARTable(simplified) {
 //  GSUB FROM SIMPLIFIED SUBSTITUTIONS
 // ===========================================================================
 
-/**
- * Build a glyph name → index mapping. Supports names, numeric codepoints,
- * and hex strings ('U+0041', '0x41') via resolveGlyphId.
- */
-function buildNameToIndex(glyphs) {
-	const map = new Map();
-	for (let i = 0; i < glyphs.length; i++) {
-		if (glyphs[i].name) map.set(glyphs[i].name, i);
-	}
-	return map;
-}
-
-/**
- * Resolve a glyph reference (name, codepoint, hex) to a glyph index.
- * Returns undefined if the glyph can't be found.
- */
-function resolveToIndex(ref, glyphs, nameToIndex) {
-	// Fast path: direct name lookup
-	if (typeof ref === 'string' && nameToIndex.has(ref)) {
-		return nameToIndex.get(ref);
-	}
-	// Slow path: resolveGlyphId handles U+XXXX, 0xXX, numeric
-	const name = resolveGlyphId(glyphs, ref);
-	if (name !== undefined) {
-		return nameToIndex.get(name);
-	}
-	return undefined;
+function createIndexResolver(glyphs) {
+	const byName = buildNameToGlyphIdMap(glyphs);
+	const resolveName = createGlyphResolver(glyphs);
+	// An exact layout name takes precedence even if it looks like a hex ID.
+	return (ref) => byName.get(ref) ?? byName.get(resolveName(ref));
 }
 
 /**
@@ -3315,7 +3295,7 @@ function patchImportedSubstitutions(original, projection, simplified, glyphs) {
 		return null;
 	}
 	const gsub = structuredClone(original);
-	const nameToIndex = buildNameToIndex(glyphs);
+	const resolveIndex = createIndexResolver(glyphs);
 	for (const id of ids) {
 		const oldRules = before.filter((rule) => rule.lookup?.id === id);
 		const newRules = after.filter((rule) => rule.lookup?.id === id);
@@ -3347,7 +3327,7 @@ function patchImportedSubstitutions(original, projection, simplified, glyphs) {
 				'GSUB edit requires disambiguating shared, contextual or multi-subtable rules; edit raw GSUB explicitly.',
 			);
 		gsub.lookupList.lookups[id] = newRules.length
-			? buildLookupFromRules(newRules[0].type, newRules, glyphs, nameToIndex)
+			? buildLookupFromRules(newRules[0].type, newRules, resolveIndex)
 			: {
 					...lookup,
 					lookupType: 1,
@@ -3382,7 +3362,7 @@ function buildGSUBFromSubstitutions(
 	glyphs,
 	metadata = {},
 ) {
-	const nameToIndex = buildNameToIndex(glyphs);
+	const resolveIndex = createIndexResolver(glyphs);
 	const lookups = [];
 	const featureMap = new Map(); // 'featureTag' → { lookupIndices: Set, scripts: Map }
 	const lookupIndexRemap = new Map();
@@ -3397,8 +3377,7 @@ function buildGSUBFromSubstitutions(
 		if (type === 'contextual') {
 			const built = buildContextualSubstLookup(
 				rules,
-				glyphs,
-				nameToIndex,
+				resolveIndex,
 				lookups,
 				lookupIndexRemap,
 				syntheticLookupId,
@@ -3406,7 +3385,7 @@ function buildGSUBFromSubstitutions(
 			lookup = built.lookup;
 			syntheticLookupId = built.nextSyntheticLookupId;
 		} else {
-			lookup = buildLookupFromRules(type, rules, glyphs, nameToIndex);
+			lookup = buildLookupFromRules(type, rules, resolveIndex);
 		}
 		if (!lookup) continue;
 
@@ -3767,23 +3746,23 @@ function groupSubstitutions(substitutions) {
 /**
  * Build a GSUB lookup from a group of simplified rules of the same type.
  */
-function buildLookupFromRules(type, rules, glyphs, nameToIndex) {
+function buildLookupFromRules(type, rules, resolveIndex) {
 	let lookup;
 	switch (type) {
 		case 'single':
-			lookup = buildSingleSubstLookup(rules, glyphs, nameToIndex);
+			lookup = buildSingleSubstLookup(rules, resolveIndex);
 			break;
 		case 'multiple':
-			lookup = buildMultipleSubstLookup(rules, glyphs, nameToIndex);
+			lookup = buildMultipleSubstLookup(rules, resolveIndex);
 			break;
 		case 'alternate':
-			lookup = buildAlternateSubstLookup(rules, glyphs, nameToIndex);
+			lookup = buildAlternateSubstLookup(rules, resolveIndex);
 			break;
 		case 'ligature':
-			lookup = buildLigatureSubstLookup(rules, glyphs, nameToIndex);
+			lookup = buildLigatureSubstLookup(rules, resolveIndex);
 			break;
 		case 'reverse':
-			lookup = buildReverseChainSubstLookup(rules, glyphs, nameToIndex);
+			lookup = buildReverseChainSubstLookup(rules, resolveIndex);
 			break;
 		default:
 			return null;
@@ -3803,8 +3782,7 @@ function buildLookupFromRules(type, rules, glyphs, nameToIndex) {
 
 function buildContextualSubstLookup(
 	rules,
-	glyphs,
-	nameToIndex,
+	resolveIndex,
 	lookups,
 	lookupIndexRemap,
 	syntheticLookupId,
@@ -3826,8 +3804,7 @@ function buildContextualSubstLookup(
 				const helper = buildLookupFromRules(
 					helperType,
 					helperRules,
-					glyphs,
-					nameToIndex,
+					resolveIndex,
 				);
 				if (!helper) continue;
 				lookupIndexRemap.set(helperId, lookups.length);
@@ -3840,23 +3817,11 @@ function buildContextualSubstLookup(
 		}
 		if (seqLookupRecords.length === 0) continue;
 
-		const inputCoverages = buildContextCoverages(
-			rule.input,
-			glyphs,
-			nameToIndex,
-		);
+		const inputCoverages = buildContextCoverages(rule.input, resolveIndex);
 		if (inputCoverages.some((coverage) => coverage.glyphs.length === 0))
 			continue;
-		const backtrackCoverages = buildContextCoverages(
-			rule.backtrack,
-			glyphs,
-			nameToIndex,
-		);
-		const lookaheadCoverages = buildContextCoverages(
-			rule.lookahead,
-			glyphs,
-			nameToIndex,
-		);
+		const backtrackCoverages = buildContextCoverages(rule.backtrack, resolveIndex);
+		const lookaheadCoverages = buildContextCoverages(rule.lookahead, resolveIndex);
 		if (backtrackCoverages.length || lookaheadCoverages.length) {
 			lookupType = 6;
 			subtables.push({
@@ -3890,24 +3855,24 @@ function buildContextualSubstLookup(
 	return { lookup, nextSyntheticLookupId: syntheticLookupId };
 }
 
-function buildContextCoverages(positions, glyphs, nameToIndex) {
+function buildContextCoverages(positions, resolveIndex) {
 	return (positions || []).map((position) => ({
 		format: 1,
 		glyphs: position
-			.map((reference) => resolveToIndex(reference, glyphs, nameToIndex))
+			.map(resolveIndex)
 			.filter((index) => index !== undefined)
 			.sort((a, b) => a - b),
 	}));
 }
 
 /** Build a Single Substitution lookup (type 1, format 2). */
-function buildSingleSubstLookup(rules, glyphs, nameToIndex) {
+function buildSingleSubstLookup(rules, resolveIndex) {
 	const fromGlyphs = [];
 	const toGlyphs = [];
 
 	for (const rule of rules) {
-		const fromIdx = resolveToIndex(rule.from, glyphs, nameToIndex);
-		const toIdx = resolveToIndex(rule.to, glyphs, nameToIndex);
+		const fromIdx = resolveIndex(rule.from);
+		const toIdx = resolveIndex(rule.to);
 		if (fromIdx !== undefined && toIdx !== undefined) {
 			fromGlyphs.push(fromIdx);
 			toGlyphs.push(toIdx);
@@ -3935,17 +3900,17 @@ function buildSingleSubstLookup(rules, glyphs, nameToIndex) {
 }
 
 /** Build a Multiple Substitution lookup (type 2, format 1). */
-function buildMultipleSubstLookup(rules, glyphs, nameToIndex) {
+function buildMultipleSubstLookup(rules, resolveIndex) {
 	const entries = [];
 
 	for (const rule of rules) {
-		const fromIdx = resolveToIndex(rule.from, glyphs, nameToIndex);
+		const fromIdx = resolveIndex(rule.from);
 		if (fromIdx === undefined) continue;
 
 		const toIdxs = [];
 		let valid = true;
 		for (const ref of rule.to) {
-			const idx = resolveToIndex(ref, glyphs, nameToIndex);
+			const idx = resolveIndex(ref);
 			if (idx === undefined) {
 				valid = false;
 				break;
@@ -3975,17 +3940,17 @@ function buildMultipleSubstLookup(rules, glyphs, nameToIndex) {
 }
 
 /** Build an Alternate Substitution lookup (type 3, format 1). */
-function buildAlternateSubstLookup(rules, glyphs, nameToIndex) {
+function buildAlternateSubstLookup(rules, resolveIndex) {
 	const entries = [];
 
 	for (const rule of rules) {
-		const fromIdx = resolveToIndex(rule.from, glyphs, nameToIndex);
+		const fromIdx = resolveIndex(rule.from);
 		if (fromIdx === undefined) continue;
 
 		const altIdxs = [];
 		let valid = true;
 		for (const ref of rule.alternates) {
-			const idx = resolveToIndex(ref, glyphs, nameToIndex);
+			const idx = resolveIndex(ref);
 			if (idx === undefined) {
 				valid = false;
 				break;
@@ -4015,21 +3980,21 @@ function buildAlternateSubstLookup(rules, glyphs, nameToIndex) {
 }
 
 /** Build a Ligature Substitution lookup (type 4, format 1). */
-function buildLigatureSubstLookup(rules, glyphs, nameToIndex) {
+function buildLigatureSubstLookup(rules, resolveIndex) {
 	// Group by first component glyph
 	const groups = new Map();
 
 	for (const rule of rules) {
 		if (!rule.components || rule.components.length < 2) continue;
 
-		const firstIdx = resolveToIndex(rule.components[0], glyphs, nameToIndex);
-		const ligIdx = resolveToIndex(rule.ligature, glyphs, nameToIndex);
+		const firstIdx = resolveIndex(rule.components[0]);
+		const ligIdx = resolveIndex(rule.ligature);
 		if (firstIdx === undefined || ligIdx === undefined) continue;
 
 		const restIdxs = [];
 		let valid = true;
 		for (let i = 1; i < rule.components.length; i++) {
-			const idx = resolveToIndex(rule.components[i], glyphs, nameToIndex);
+			const idx = resolveIndex(rule.components[i]);
 			if (idx === undefined) {
 				valid = false;
 				break;
@@ -4066,17 +4031,17 @@ function buildLigatureSubstLookup(rules, glyphs, nameToIndex) {
 }
 
 /** Build a Reverse Chained Contexts Single Substitution lookup (type 8). */
-function buildReverseChainSubstLookup(rules, glyphs, nameToIndex) {
+function buildReverseChainSubstLookup(rules, resolveIndex) {
 	const subtables = [];
 
 	for (const rule of rules) {
-		const fromIdx = resolveToIndex(rule.from, glyphs, nameToIndex);
-		const toIdx = resolveToIndex(rule.to, glyphs, nameToIndex);
+		const fromIdx = resolveIndex(rule.from);
+		const toIdx = resolveIndex(rule.to);
 		if (fromIdx === undefined || toIdx === undefined) continue;
 
 		const backtrackCoverages = (rule.backtrack || []).map((arr) => {
 			const gids = arr
-				.map((ref) => resolveToIndex(ref, glyphs, nameToIndex))
+				.map(resolveIndex)
 				.filter((idx) => idx !== undefined)
 				.sort((a, b) => a - b);
 			return { format: 1, glyphs: gids };
@@ -4084,7 +4049,7 @@ function buildReverseChainSubstLookup(rules, glyphs, nameToIndex) {
 
 		const lookaheadCoverages = (rule.lookahead || []).map((arr) => {
 			const gids = arr
-				.map((ref) => resolveToIndex(ref, glyphs, nameToIndex))
+				.map(resolveIndex)
 				.filter((idx) => idx !== undefined)
 				.sort((a, b) => a - b);
 			return { format: 1, glyphs: gids };

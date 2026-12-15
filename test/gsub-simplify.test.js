@@ -18,6 +18,23 @@ import { importFont } from '../src/import.js';
 const SAMPLES_DIR = resolve(import.meta.dirname, 'sample fonts');
 const SEGOE_EMOJI_PATH = resolve(SAMPLES_DIR, 'segoe-ui-emoji.ttf');
 
+it('resolves numeric aliases but gives literal substitution names priority over hex IDs', () => {
+	const font = FontFlux.create();
+	font.addGlyph([
+		{ name: 'a', unicode: 65, advanceWidth: 600 },
+		{ name: 'b', unicodes: [66, 98], advanceWidth: 400 },
+		{ name: 'U+0041', advanceWidth: 500 },
+	]);
+	font.substitutions.push(
+		{ type: 'single', feature: 'salt', from: 65, to: 98 },
+		{ type: 'single', feature: 'salt', from: 'U+0041', to: '0x42' },
+	);
+	const reopened = FontFlux.open(font.export());
+	expect(reopened.substitutions.map(({ from, to }) => [from, to])).toEqual([
+		['a', 'b'], ['U+0041', 'b'],
+	]);
+});
+
 describe('GSUB removal survives export', () => {
 	it('rejects editing a simple lookup also targeted by a contextual rule', () => {
 		const source = FontFlux.create();

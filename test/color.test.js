@@ -449,6 +449,35 @@ describe('FontFlux color API', () => {
 		expect(font.listColorGlyphs()).toEqual([{ name: 'A', type: 'layers' }]);
 	});
 
+	it('merges color batches in order and observes edits between calls', () => {
+		const font = FontFlux.create();
+		const color = (name, paletteIndex) => ({ name, layers: [{ glyph: 'layer', paletteIndex }] });
+		font.addColorGlyph([]);
+		expect(font.data.colorGlyphs).toBeUndefined();
+		font.addColorGlyph(color('base', 1));
+		const live = font.colorGlyphs;
+		font.addColorGlyph([color('other', 2), color('base', 3), color('other', 4)]);
+		expect(live).toEqual([color('base', 3), color('other', 4)]);
+		live[1].name = 'renamed';
+		font.addColorGlyph([color('other', 0), color('renamed', 5)]);
+		expect(live).toEqual([color('base', 3), color('renamed', 5), color('other', 0)]);
+		expect(() => font.addColorGlyph([color('base', 6), { name: 'invalid' }])).toThrow(/layers/);
+		expect(live[0]).toEqual(color('base', 3));
+	});
+
+	it('merges overlapping v0 and v1 records without dropping layers or duplicating base glyphs', () => {
+		const font = FontFlux.create();
+		font.addGlyph(['A', 'B', 'layer'].map((name) => ({ name, advanceWidth: 500 })));
+		font.addPalette(['#ff0000']);
+		const paint = { format: 2, paletteIndex: 0, alpha: 1 };
+		font.addColorGlyph([
+			{ name: 'A', layers: [{ glyph: 'layer', paletteIndex: 0 }] },
+			{ name: 'B', paint },
+		]);
+		font.colorGlyphs[0].paint = paint;
+		expect(FontFlux.open(font.export()).colorGlyphs).toEqual(font.colorGlyphs);
+	});
+
 	it('should replace existing color glyph on re-add', () => {
 		const font = FontFlux.create({ family: 'Color Test' });
 		font.addGlyph({

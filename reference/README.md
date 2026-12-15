@@ -42,11 +42,13 @@ for prerequisites and scope.
 
 ```sh
 npm test -- test/variable-metrics.test.js
+node scripts/benchmark-bulk.mjs
 npm run test:consumers
 npm run test:large
 ```
 
-The first is an example. Use consumers for first-export, HarfBuzz and browser
+The first is an example. The bulk benchmark reports warm medians for two input
+sizes, not CI thresholds. Use consumers for first-export, HarfBuzz and browser
 checks; use large for CJK memory/performance. CI adds `-- --ots` to the consumer
 command to compare standalone sanitizer acceptance and retained tables.
 For diagnostic changes, regenerate the [inventory](../docs/check-inventory.md)
