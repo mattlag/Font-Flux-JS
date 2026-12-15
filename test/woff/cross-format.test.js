@@ -38,6 +38,14 @@ function stripWoff(obj) {
 // ─── Smart default format ───────────────────────────────────────────────────
 
 describe('Smart default format', () => {
+	it.each([['woff', 20], ['woff2', 24]])('retains the %s font version after editing', async (format, offset) => {
+		const input = Uint8Array.from(await readFile(resolve(SAMPLES_DIR, `oblegg.${format}`))).buffer;
+		new DataView(input).setUint32(offset, 0x00030008);
+		const project = importFont(input);
+		project.font.familyName = 'Versioned';
+		expect(new DataView(exportFont(project)).getUint32(offset)).toBe(0x00030008);
+	});
+
 	it('SFNT (TTF) import → export with no format → produces SFNT', async () => {
 		const buf = (await readFile(resolve(SAMPLES_DIR, 'oblegg.ttf'))).buffer;
 		const imported = importFont(buf);

@@ -42,7 +42,13 @@ export async function handleQualityWorkerMessage(message, send, loadCore) {
 		if (operation === 'inspect') {
 			result = await run('decode-and-traversal', () => core.inspect(input, options));
 		} else if (operation === 'preflight') {
-			const project = await run('project-snapshot', () => new core(input));
+			// WeakMap payloads do not cross a worker boundary. Recreate them only
+			// for a native import, never from an optional diagnostic baseline.
+			const project = await run('project-snapshot', () => {
+				const original = options.reopenImportedFace
+					? core.open(originalSource.bytes, originalSource.options).data : undefined;
+				return new core(input, original);
+			});
 			result = await run('preflight', () => project.preflight({ ...options, originalSource }));
 		} else if (operation === 'plan') {
 			result = await runCore('planning', (controls) => core.planRepairs(input, requests, controls));

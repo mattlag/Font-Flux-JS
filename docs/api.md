@@ -699,6 +699,17 @@ Expansion preserves, rebuilds, removes, or rejects each domain according to
 the edits and supported dependencies; it is not a universal lossless override
 of simplified fields.
 
+For a binary SFNT face (including decoded WOFF/WOFF2 and collection faces),
+export compares resolved tables against a private snapshot. Unchanged tables
+can reuse their original bytes. Editing a glyph, for example, can require new
+`glyf` bytes, `loca` offsets and a matching `head` format. Export still writes
+the directory and checksums, enforces record ordering and applies container
+rules. This is not a promise of byte-identical files.
+
+Direct export does not re-sign a font. An existing `DSIG` may no longer be
+valid; preflight blocks export while that table is present. WOFF2 output
+removes it. Use [the JSON contract](./authoring-json.md) for persisted edits.
+
 ## Working with glyph outlines
 
 `FontFlux.open()` produces simplified glyph data with decoded outline contours

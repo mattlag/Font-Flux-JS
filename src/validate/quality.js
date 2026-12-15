@@ -1,6 +1,7 @@
 import { convertOutlines } from '../convert.js';
 import { computeTableChecksum, exportFont, resolveExportSource } from '../export.js';
 import { encodeUtf16BE } from '../sfnt/table_name.js';
+import { withFaceSource } from '../table_preservation.js';
 import { getCheckDescriptor } from './check-catalog.js';
 import { diagnosisIncomplete } from './coverage.js';
 import { diagnoseFont } from './diagnoseFont.js';
@@ -1275,7 +1276,7 @@ export async function preflightFont(data, options = {}, source = null) {
 				'Export would invalidate an existing DSIG. Explicit signature removal or external re-signing is required.',
 		};
 	try {
-		const candidate = structuredClone(data);
+		const candidate = withFaceSource(data, structuredClone(data));
 		const format = typeof options.format === 'string' ? options.format.toLowerCase() : options.format;
 		const target = format === 'ttf' ? convertOutlines(candidate, 'truetype')
 			: format === 'otf' ? convertOutlines(candidate, 'cff') : candidate;

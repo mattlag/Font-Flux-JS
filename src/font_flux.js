@@ -32,6 +32,7 @@ import {
 } from './otf/charstring_interpreter.js';
 import { createSubstitution, getSubstitutions } from './substitution.js';
 import { contoursToSVGPath, svgPathToContours } from './svg_path.js';
+import { hasFaceSource, releaseFaceSource, withFaceSource } from './table_preservation.js';
 import { CHECK_CATALOG } from './validate/check-catalog.js';
 import { diagnoseFont, validateJSON } from './validate/index.js';
 import { qualityProfiles } from './validate/profiles.js';
@@ -197,9 +198,9 @@ export class FontFlux {
 	 * @private — use FontFlux.open(), FontFlux.create(), or FontFlux.fromJSON().
 	 * @param {object} data - The internal simplified font data object.
 	 */
-	constructor(data) {
+	constructor(data, sourceProject) {
 		/** @type {object} Internal simplified font data. */
-		this._data = data;
+		this._data = withFaceSource(sourceProject, data);
 	}
 
 	// ========================================================================
@@ -1296,8 +1297,10 @@ export class FontFlux {
 	}
 
 	async preflightAsync(options) {
+		const original = originalSources.get(this);
 		return qualityWorkflows.preflightInWorker(this._data, {
-			...workerOptions(options), originalSource: originalSources.get(this) ?? options?.originalSource,
+			...workerOptions(options), originalSource: original ?? options?.originalSource,
+			reopenImportedFace: !!original && hasFaceSource(this._data),
 		});
 	}
 
@@ -1311,6 +1314,7 @@ export class FontFlux {
 		delete this._data._header;
 		delete this._data.tables;
 		delete this._data._woff;
+		releaseFaceSource(this._data);
 		return this;
 	}
 }

@@ -23,9 +23,8 @@ import {
 // ===========================================================================
 
 /**
- * Tables that are fully decomposed into top-level simplified fields.
- * These are NOT passed through to the `tables` property because their
- * data is already represented in font info, glyphs, kerning, etc.
+ * Tables with top-level editable projections. Parsed originals remain in
+ * `tables` for comparison and preservation of fields the projections omit.
  */
 export const DECOMPOSED_TABLES = new Set([
 	'head',
@@ -212,7 +211,7 @@ export function extractSubstitutionMetadata(gsub) {
 /**
  * Name ID -> simplified property key mapping.
  */
-const NAME_ID_MAP = {
+export const NAME_ID_MAP = {
 	0: 'copyright',
 	1: 'familyName',
 	2: 'styleName',
@@ -268,7 +267,7 @@ function getBestName(nameTable, nameID) {
 /**
  * Extract font identity and metrics from multiple raw tables.
  */
-function extractFontInfo(tables) {
+export function extractFontInfo(tables) {
 	const nameTable = tables.name;
 	const head = tables.head;
 	const hhea = tables.hhea;
@@ -1340,7 +1339,7 @@ function simulateKernFormat1(
 /**
  * Extract variation axes from fvar, resolving nameIDs to strings.
  */
-function extractAxes(tables) {
+export function extractAxes(tables) {
 	const fvar = tables.fvar;
 	if (!fvar || fvar._raw || !fvar.axes) return [];
 
@@ -1357,7 +1356,7 @@ function extractAxes(tables) {
 /**
  * Extract named instances from fvar, resolving nameIDs to strings.
  */
-function extractInstances(tables) {
+export function extractInstances(tables) {
 	const fvar = tables.fvar;
 	if (!fvar || fvar._raw || !fvar.instances) return [];
 
@@ -1547,7 +1546,7 @@ export function extractAxisStyles(tables) {
  * Resolves the ItemVariationStore indirection into direct region→delta mappings.
  * Returns null if there is no MVAR table or no variation data.
  */
-function extractMetricVariations(tables) {
+export function extractMetricVariations(tables) {
 	const mvar = tables.MVAR;
 	const fvar = tables.fvar;
 	if (!mvar || mvar._raw || !mvar.itemVariationStore) return null;

@@ -52,6 +52,7 @@ import { parseVhea } from './sfnt/table_vhea.js';
 import { parseVmtx } from './sfnt/table_vmtx.js';
 import { parseVVAR } from './sfnt/table_VVAR.js';
 import { buildSimplified } from './simplify.js';
+import { retainFace, retainWrapperVersion } from './table_preservation.js';
 import { DEFAULT_STRUCTURE_LIMITS } from './structure_limits.js';
 import { parseCvar } from './ttf/table_cvar.js';
 import { parseCvt } from './ttf/table_cvt.js';
@@ -204,6 +205,7 @@ export function importFont(buffer, options = {}) {
 			const { sfnt, metadata, privateData } = unwrapWOFF1(buffer, options);
 			const result = importFont(sfnt, options);
 			result._woff = { version: 1 };
+			retainWrapperVersion(result, buffer, 20);
 			if (metadata) result._woff.metadata = metadata;
 			if (privateData) result._woff.privateData = privateData;
 			return result;
@@ -212,6 +214,7 @@ export function importFont(buffer, options = {}) {
 			const { sfnt, metadata, privateData } = unwrapWOFF2(buffer, options);
 			const result = importFont(sfnt, options);
 			result._woff = { version: 2 };
+			retainWrapperVersion(result, buffer, 24);
 			if (metadata) result._woff.metadata = metadata;
 			if (privateData) result._woff.privateData = privateData;
 			return result;
@@ -248,8 +251,8 @@ export function importFont(buffer, options = {}) {
 		return importPFA(buffer, options);
 	}
 
-	const raw = importFontTables(buffer, options);
-	return buildSimplified(raw, options);
+	const { header, tables, directory } = readFace(buffer, options);
+	return retainFace(buildSimplified({ header, tables }, options), buffer, directory);
 }
 
 function importLimits(buffer, options) {
@@ -297,8 +300,11 @@ export function importFontTables(buffer, options = {}) {
 	if (!(buffer instanceof ArrayBuffer)) {
 		throw new TypeError('importFontTables expects an ArrayBuffer');
 	}
-	options = importLimits(buffer, options);
+	const { header, tables } = readFace(buffer, importLimits(buffer, options));
+	return { header, tables };
+}
 
+function readFace(buffer, options) {
 	const reader = new DataReader(new Uint8Array(buffer));
 	const header = readFontHeader(reader);
 	if (header.numTables > options.maxTables)
@@ -306,7 +312,7 @@ export function importFontTables(buffer, options = {}) {
 	const tableDirectory = readTableDirectory(reader, header.numTables);
 	const tables = extractTableData(buffer, tableDirectory, options);
 
-	return { header, tables };
+	return { header, tables, directory: tableDirectory };
 }
 
 function importCollection(buffer, options) {
@@ -358,7 +364,7 @@ function importCollection(buffer, options) {
 		);
 		const tables = extractTableData(buffer, normalizedTableDirectory, options);
 		const raw = { header, tables };
-		return buildSimplified(raw, options);
+		return retainFace(buildSimplified(raw, options), buffer, normalizedTableDirectory);
 	});
 
 	const collection = {

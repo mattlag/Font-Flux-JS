@@ -1,5 +1,5 @@
 /*!
-* Font Flux JS v2.11.1
+* Font Flux JS v2.11.2
 * Copyright (c) 2026 Matt LaGrandeur
 * Licensed under GPL-3.0-only. See LICENSE for details.
 */
@@ -480,8 +480,8 @@ function x(e, t, n, r, i, a, o, s, c = 0) {
 		x: o,
 		y: s
 	}];
-	let _ = (e + n) / 2, v = (t + r) / 2, y = (n + i) / 2, b = (r + a) / 2, S = (i + o) / 2, C = (a + s) / 2, w = (_ + y) / 2, T = (v + b) / 2, E = (y + S) / 2, D = (b + C) / 2, O = (w + E) / 2, ee = (T + D) / 2, te = x(e, t, _, v, w, T, O, ee, c + 1), ne = x(O, ee, E, D, S, C, o, s, c + 1);
-	return te.concat(ne);
+	let _ = (e + n) / 2, v = (t + r) / 2, y = (n + i) / 2, b = (r + a) / 2, S = (i + o) / 2, C = (a + s) / 2, w = (_ + y) / 2, T = (v + b) / 2, E = (y + S) / 2, D = (b + C) / 2, O = (w + E) / 2, k = (T + D) / 2, ee = x(e, t, _, v, w, T, O, k, c + 1), te = x(O, k, E, D, S, C, o, s, c + 1);
+	return ee.concat(te);
 }
 function S(e) {
 	let t = Math.round(e * 100) / 100;
@@ -543,7 +543,7 @@ function O(e) {
 		yScale: e.scaleXY.y ?? 1
 	} : null;
 }
-function ee(e, t) {
+function k(e, t) {
 	let n = e.glyphIndex;
 	if (e.glyphName != null) {
 		let r = t ? t.get(e.glyphName) : void 0;
@@ -563,7 +563,7 @@ function ee(e, t) {
 	}, c = O(e);
 	return c && (s.transform = c), s;
 }
-function te(e) {
+function ee(e) {
 	let t = 1, n = 0, r = 0, i = 1, a = O(e);
 	a && (typeof a.scale == "number" ? (t = a.scale, i = a.scale) : (typeof a.xScale == "number" && (t = a.xScale), typeof a.yScale == "number" && (i = a.yScale), typeof a.scale01 == "number" && (n = a.scale01), typeof a.scale10 == "number" && (r = a.scale10)));
 	let o = 0, s = 0;
@@ -576,7 +576,7 @@ function te(e) {
 		dy: s
 	};
 }
-function ne(e, t, n = 0) {
+function te(e, t, n = 0) {
 	if (!t) return [];
 	if (!t.components || t.components.length === 0) return Array.isArray(t.contours) ? t.contours.map((e) => e.slice()) : [];
 	if (n > 64 || !Array.isArray(e)) throw Error("Composite cycle or excessive component depth.");
@@ -584,9 +584,9 @@ function ne(e, t, n = 0) {
 	for (let i of t.components) {
 		let t = e[i.glyphIndex];
 		if (!t && i.glyphName != null && (t = e.find((e) => e && e.name === i.glyphName)), !t) throw Error("Composite references an unknown glyph.");
-		let a = ne(e, t, n + 1);
+		let a = te(e, t, n + 1);
 		if (a.length === 0) continue;
-		let { a: o, b: s, c, d: l } = te(i), { dx: u, dy: d } = te(i);
+		let { a: o, b: s, c, d: l } = ee(i), { dx: u, dy: d } = ee(i);
 		if (i.flags?.argsAreXYValues === !1) {
 			let e = r.flat()[i.argument1], t = a.flat()[i.argument2];
 			if (!e || !t) throw Error("Composite point attachment references an unknown point.");
@@ -604,7 +604,7 @@ function ne(e, t, n = 0) {
 }
 //#endregion
 //#region src/otf/cff_common.js
-function k(e, t, n = !0) {
+function ne(e, t, n = !0) {
 	let r = e[t];
 	if (r >= 32 && r <= 246) return {
 		value: r - 139,
@@ -758,7 +758,7 @@ function se(e, t = 0, n = e.length) {
 				operands: [...i]
 			}), i.length = 0;
 		} else {
-			let t = k(e, a, !0);
+			let t = ne(e, a, !0);
 			t === null ? a += 1 : (i.push(t.value), a += t.bytesConsumed);
 		}
 	}
@@ -2566,7 +2566,7 @@ function Wt(e) {
 		glyphs: t.map((e) => {
 			let n = { ...e };
 			delete n.instructions, delete n.components;
-			let r = ne(t, e).map(Gt).filter((e) => e.length > 0);
+			let r = te(t, e).map(Gt).filter((e) => e.length > 0);
 			return n.contours = r, n.charString = d(r, Number.isFinite(e.advanceWidth) ? e.advanceWidth : void 0), n;
 		}),
 		tables: Yt(e.tables, zt),
@@ -4604,7 +4604,10 @@ function cr(e, t, n) {
 }
 //#endregion
 //#region src/sfnt/table_cmap.js
-function lr(e) {
+function lr(e, t, n) {
+	return e.platformID - t.platformID || e.encodingID - t.encodingID || (n[e.subtableIndex]?.language || 0) - (n[t.subtableIndex]?.language || 0);
+}
+function ur(e) {
 	let t = new N(e), n = t.uint16(), r = t.uint16(), i = [], a = /* @__PURE__ */ new Set();
 	for (let e = 0; e < r; e++) {
 		let e = t.uint16(), n = t.uint16(), r = t.offset32();
@@ -4614,7 +4617,7 @@ function lr(e) {
 			subtableOffset: r
 		});
 	}
-	let o = [...a].sort((e, t) => e - t), s = o.map((e) => ur(t, e)), c = new Map(o.map((e, t) => [e, t]));
+	let o = [...a].sort((e, t) => e - t), s = o.map((e) => dr(t, e)), c = new Map(o.map((e, t) => [e, t]));
 	return {
 		version: n,
 		encodingRecords: i.map((e) => ({
@@ -4625,30 +4628,30 @@ function lr(e) {
 		subtables: s
 	};
 }
-function ur(e, t) {
+function dr(e, t) {
 	e.seek(t);
 	let n = e.uint16();
 	switch (n) {
-		case 0: return dr(e);
-		case 2: return fr(e, t);
-		case 4: return pr(e, t);
-		case 6: return mr(e);
-		case 8: return br(e);
-		case 10: return xr(e);
-		case 12: return hr(e);
-		case 13: return gr(e);
-		case 14: return _r(e, t);
-		default: return Sr(e, t, n);
+		case 0: return fr(e);
+		case 2: return pr(e, t);
+		case 4: return mr(e, t);
+		case 6: return hr(e);
+		case 8: return xr(e);
+		case 10: return Sr(e);
+		case 12: return gr(e);
+		case 13: return _r(e);
+		case 14: return vr(e, t);
+		default: return Cr(e, t, n);
 	}
 }
-function dr(e) {
+function fr(e) {
 	return e.skip(2), {
 		format: 0,
 		language: e.uint16(),
 		glyphIdArray: e.array("uint8", 256)
 	};
 }
-function fr(e, t) {
+function pr(e, t) {
 	let n = e.uint16(), r = e.uint16(), i = e.array("uint16", 256), a = 0;
 	for (let e = 0; e < 256; e++) i[e] > a && (a = i[e]);
 	let o = a / 8 + 1, s = [];
@@ -4667,7 +4670,7 @@ function fr(e, t) {
 		glyphIdArray: e.array("uint16", l)
 	};
 }
-function pr(e, t) {
+function mr(e, t) {
 	let n = e.uint16(), r = e.uint16(), i = e.uint16() / 2;
 	if (n < 16 + i * 8 || n % 2 != 0 || t + n > e.length) throw RangeError(`cmap format 4 length ${n} is invalid for ${i} segments or exceeds the cmap table.`);
 	e.skip(6);
@@ -4687,7 +4690,7 @@ function pr(e, t) {
 		glyphIdArray: u
 	};
 }
-function mr(e) {
+function hr(e) {
 	e.skip(2);
 	let t = e.uint16(), n = e.uint16(), r = e.uint16();
 	return {
@@ -4697,7 +4700,7 @@ function mr(e) {
 		glyphIdArray: e.array("uint16", r)
 	};
 }
-function hr(e) {
+function gr(e) {
 	e.skip(2), e.skip(4);
 	let t = e.uint32(), n = e.uint32(), r = [];
 	for (let t = 0; t < n; t++) r.push({
@@ -4711,7 +4714,7 @@ function hr(e) {
 		groups: r
 	};
 }
-function gr(e) {
+function _r(e) {
 	e.skip(2), e.skip(4);
 	let t = e.uint32(), n = e.uint32(), r = [];
 	for (let t = 0; t < n; t++) r.push({
@@ -4725,19 +4728,19 @@ function gr(e) {
 		groups: r
 	};
 }
-function _r(e, t) {
+function vr(e, t) {
 	e.skip(4);
 	let n = e.uint32(), r = [];
 	for (let i = 0; i < n; i++) {
 		let n = e.uint24(), i = e.offset32(), a = e.offset32(), o = null;
 		if (i !== 0) {
 			let n = e.position;
-			o = vr(e, t + i), e.seek(n);
+			o = yr(e, t + i), e.seek(n);
 		}
 		let s = null;
 		if (a !== 0) {
 			let n = e.position;
-			s = yr(e, t + a), e.seek(n);
+			s = br(e, t + a), e.seek(n);
 		}
 		r.push({
 			varSelector: n,
@@ -4750,7 +4753,7 @@ function _r(e, t) {
 		varSelectorRecords: r
 	};
 }
-function vr(e, t) {
+function yr(e, t) {
 	e.seek(t);
 	let n = e.uint32(), r = [];
 	for (let t = 0; t < n; t++) r.push({
@@ -4759,7 +4762,7 @@ function vr(e, t) {
 	});
 	return r;
 }
-function yr(e, t) {
+function br(e, t) {
 	e.seek(t);
 	let n = e.uint32(), r = [];
 	for (let t = 0; t < n; t++) r.push({
@@ -4768,7 +4771,7 @@ function yr(e, t) {
 	});
 	return r;
 }
-function br(e) {
+function xr(e) {
 	e.skip(2), e.skip(4);
 	let t = e.uint32(), n = e.bytes(8192), r = e.uint32(), i = [];
 	for (let t = 0; t < r; t++) i.push({
@@ -4783,7 +4786,7 @@ function br(e) {
 		groups: i
 	};
 }
-function xr(e) {
+function Sr(e) {
 	e.skip(2), e.skip(4);
 	let t = e.uint32(), n = e.uint32(), r = e.uint32();
 	return {
@@ -4793,18 +4796,15 @@ function xr(e) {
 		glyphIdArray: e.array("uint16", r)
 	};
 }
-function Sr(e, t, n) {
+function Cr(e, t, n) {
 	let r;
 	return n >= 8 ? (e.skip(2), r = e.uint32()) : r = e.uint16(), e.seek(t), {
 		format: n,
 		_raw: e.bytes(r)
 	};
 }
-function Cr(e) {
-	let { version: t, encodingRecords: n, subtables: r } = e, i = n.map((e, t) => ({
-		rec: e,
-		originalIndex: t
-	})).sort((e, t) => e.rec.platformID === t.rec.platformID ? e.rec.encodingID === t.rec.encodingID ? ((r[e.rec.subtableIndex] || {}).language || 0) - ((r[t.rec.subtableIndex] || {}).language || 0) : e.rec.encodingID - t.rec.encodingID : e.rec.platformID - t.rec.platformID).map(({ rec: e }) => e), a = r.map(wr), o = 4 + i.length * 8, s = [], c = o;
+function wr(e) {
+	let { version: t, encodingRecords: n, subtables: r } = e, i = [...n].sort((e, t) => lr(e, t, r)), a = r.map(Tr), o = 4 + i.length * 8, s = [], c = o;
 	for (let e of a) s.push(c), c += e.length;
 	let l = new F(c);
 	l.uint16(t), l.uint16(i.length);
@@ -4812,35 +4812,35 @@ function Cr(e) {
 	for (let e = 0; e < a.length; e++) l.seek(s[e]), l.rawBytes(a[e]);
 	return l.toArray();
 }
-function wr(e) {
+function Tr(e) {
 	switch (e.format) {
-		case 0: return Tr(e);
-		case 2: return Er(e);
-		case 4: return Or(e);
-		case 6: return kr(e);
-		case 8: return Ar(e);
-		case 10: return jr(e);
-		case 12: return Mr(e);
-		case 13: return Nr(e);
-		case 14: return Pr(e);
+		case 0: return Er(e);
+		case 2: return Dr(e);
+		case 4: return kr(e);
+		case 6: return Ar(e);
+		case 8: return jr(e);
+		case 10: return Mr(e);
+		case 12: return Nr(e);
+		case 13: return Pr(e);
+		case 14: return Fr(e);
 		default: return e._raw;
 	}
 }
-function Tr(e) {
+function Er(e) {
 	let t = new F(262);
 	return t.uint16(0), t.uint16(262), t.uint16(e.language), t.array("uint8", e.glyphIdArray), t.toArray();
 }
-function Er(e) {
+function Dr(e) {
 	let { language: t, subHeaderKeys: n, subHeaders: r, glyphIdArray: i } = e, a = 518 + r.length * 8 + i.length * 2, o = new F(a);
 	o.uint16(2), o.uint16(a), o.uint16(t), o.array("uint16", n);
 	for (let e of r) o.uint16(e.firstCode), o.uint16(e.entryCount), o.int16(e.idDelta), o.uint16(e.idRangeOffset);
 	return o.array("uint16", i), o.toArray();
 }
-function Dr(e) {
+function Or(e) {
 	return 16 + e.segments.length * 8 + e.glyphIdArray.length * 2;
 }
-function Or(e) {
-	let { language: t, segments: n, glyphIdArray: r } = e, i = n.length, a = i * 2, o = Dr(e);
+function kr(e) {
+	let { language: t, segments: n, glyphIdArray: r } = e, i = n.length, a = i * 2, o = Or(e);
 	if (o > 65535) throw RangeError(`cmap format 4 length ${o} exceeds the uint16 limit of 65535 bytes.`);
 	let s = Math.floor(Math.log2(i)), c = 2 ** s * 2, l = a - c, u = new F(o);
 	u.uint16(4), u.uint16(o), u.uint16(t), u.uint16(a), u.uint16(c), u.uint16(s), u.uint16(l);
@@ -4851,36 +4851,36 @@ function Or(e) {
 	for (let e of n) u.uint16(e.idRangeOffset);
 	return u.array("uint16", r), u.toArray();
 }
-function kr(e) {
+function Ar(e) {
 	let { language: t, firstCode: n, glyphIdArray: r } = e, i = r.length, a = 10 + i * 2, o = new F(a);
 	return o.uint16(6), o.uint16(a), o.uint16(t), o.uint16(n), o.uint16(i), o.array("uint16", r), o.toArray();
 }
-function Ar(e) {
+function jr(e) {
 	let { language: t, is32: n, groups: r } = e, i = 8208 + r.length * 12, a = new F(i);
 	a.uint16(8), a.uint16(0), a.uint32(i), a.uint32(t), a.rawBytes(n), a.uint32(r.length);
 	for (let e of r) a.uint32(e.startCharCode), a.uint32(e.endCharCode), a.uint32(e.startGlyphID);
 	return a.toArray();
 }
-function jr(e) {
+function Mr(e) {
 	let { language: t, startCharCode: n, glyphIdArray: r } = e, i = 20 + r.length * 2, a = new F(i);
 	return a.uint16(10), a.uint16(0), a.uint32(i), a.uint32(t), a.uint32(n), a.uint32(r.length), a.array("uint16", r), a.toArray();
 }
-function Mr(e) {
+function Nr(e) {
 	let t = e.groups.length, n = 16 + t * 12, r = new F(n);
 	r.uint16(12), r.uint16(0), r.uint32(n), r.uint32(e.language), r.uint32(t);
 	for (let t of e.groups) r.uint32(t.startCharCode), r.uint32(t.endCharCode), r.uint32(t.startGlyphID);
 	return r.toArray();
 }
-function Nr(e) {
+function Pr(e) {
 	let t = e.groups.length, n = 16 + t * 12, r = new F(n);
 	r.uint16(13), r.uint16(0), r.uint32(n), r.uint32(e.language), r.uint32(t);
 	for (let t of e.groups) r.uint32(t.startCharCode), r.uint32(t.endCharCode), r.uint32(t.glyphID);
 	return r.toArray();
 }
-function Pr(e) {
+function Fr(e) {
 	let { varSelectorRecords: t } = e, n = t.map((e) => ({
-		defaultUVSBytes: e.defaultUVS ? Fr(e.defaultUVS) : null,
-		nonDefaultUVSBytes: e.nonDefaultUVS ? Ir(e.nonDefaultUVS) : null
+		defaultUVSBytes: e.defaultUVS ? Ir(e.defaultUVS) : null,
+		nonDefaultUVSBytes: e.nonDefaultUVS ? Lr(e.nonDefaultUVS) : null
 	})), r = 10 + t.length * 11, i = n.map((e) => {
 		let t = 0;
 		e.defaultUVSBytes && (t = r, r += e.defaultUVSBytes.length);
@@ -4895,25 +4895,406 @@ function Pr(e) {
 	for (let e = 0; e < n.length; e++) n[e].defaultUVSBytes && o.rawBytes(n[e].defaultUVSBytes), n[e].nonDefaultUVSBytes && o.rawBytes(n[e].nonDefaultUVSBytes);
 	return o.toArray();
 }
-function Fr(e) {
+function Ir(e) {
 	let t = new F(4 + e.length * 4);
 	t.uint32(e.length);
 	for (let n of e) t.uint24(n.startUnicodeValue), t.uint8(n.additionalCount);
 	return t.toArray();
 }
-function Ir(e) {
+function Lr(e) {
 	let t = new F(4 + e.length * 5);
 	t.uint32(e.length);
 	for (let n of e) t.uint24(n.unicodeValue), t.uint16(n.glyphID);
 	return t.toArray();
 }
 //#endregion
+//#region src/sfnt/table_name.js
+var Rr = [
+	196,
+	197,
+	199,
+	201,
+	209,
+	214,
+	220,
+	225,
+	224,
+	226,
+	228,
+	227,
+	229,
+	231,
+	233,
+	232,
+	234,
+	235,
+	237,
+	236,
+	238,
+	239,
+	241,
+	243,
+	242,
+	244,
+	246,
+	245,
+	250,
+	249,
+	251,
+	252,
+	8224,
+	176,
+	162,
+	163,
+	167,
+	8226,
+	182,
+	223,
+	174,
+	169,
+	8482,
+	180,
+	168,
+	8800,
+	198,
+	216,
+	8734,
+	177,
+	8804,
+	8805,
+	165,
+	181,
+	8706,
+	8721,
+	8719,
+	960,
+	8747,
+	170,
+	186,
+	937,
+	230,
+	248,
+	191,
+	161,
+	172,
+	8730,
+	402,
+	8776,
+	8710,
+	171,
+	187,
+	8230,
+	160,
+	192,
+	195,
+	213,
+	338,
+	339,
+	8211,
+	8212,
+	8220,
+	8221,
+	8216,
+	8217,
+	247,
+	9674,
+	255,
+	376,
+	8260,
+	8364,
+	8249,
+	8250,
+	64257,
+	64258,
+	8225,
+	183,
+	8218,
+	8222,
+	8240,
+	194,
+	202,
+	193,
+	203,
+	200,
+	205,
+	206,
+	207,
+	204,
+	211,
+	212,
+	63743,
+	210,
+	218,
+	219,
+	217,
+	305,
+	710,
+	732,
+	175,
+	728,
+	729,
+	730,
+	184,
+	733,
+	731,
+	711
+], zr = /* @__PURE__ */ new Map();
+for (let e = 0; e < 128; e++) zr.set(e, e);
+for (let e = 0; e < Rr.length; e++) zr.set(Rr[e], 128 + e);
+function Br(e, t, n) {
+	return t === 0 || t === 3 ? Hr(e) : t === 1 && n === 0 ? Wr(e) : e.length % 2 == 0 ? Hr(e) : "0x:" + e.map((e) => e.toString(16).padStart(2, "0")).join("");
+}
+function Vr(e, t, n) {
+	if (e.startsWith("0x:")) {
+		let t = e.slice(3), n = [];
+		for (let e = 0; e < t.length; e += 2) n.push(parseInt(t.slice(e, e + 2), 16));
+		return n;
+	}
+	return t === 0 || t === 3 ? Ur(e) : t === 1 && n === 0 ? Gr(e) : Ur(e);
+}
+function Hr(e) {
+	let t = [];
+	for (let n = 0; n + 1 < e.length; n += 2) {
+		let r = e[n] << 8 | e[n + 1];
+		t.push(r);
+	}
+	return String.fromCharCode(...t);
+}
+function Ur(e) {
+	let t = [];
+	for (let n = 0; n < e.length; n++) {
+		let r = e.charCodeAt(n);
+		t.push(r >> 8 & 255, r & 255);
+	}
+	return t;
+}
+function Wr(e) {
+	return e.map((e) => e < 128 ? String.fromCharCode(e) : String.fromCharCode(Rr[e - 128])).join("");
+}
+function Gr(e) {
+	let t = [];
+	for (let n = 0; n < e.length; n++) {
+		let r = e.charCodeAt(n), i = zr.get(r);
+		t.push(i === void 0 ? 63 : i);
+	}
+	return t;
+}
+function Kr(e) {
+	let t = new N(e), n = t.uint16(), r = t.uint16(), i = t.uint16(), a = [];
+	for (let e = 0; e < r; e++) a.push({
+		platformID: t.uint16(),
+		encodingID: t.uint16(),
+		languageID: t.uint16(),
+		nameID: t.uint16(),
+		length: t.uint16(),
+		stringOffset: t.uint16()
+	});
+	let o = [];
+	if (n === 1) {
+		let n = t.uint16();
+		for (let r = 0; r < n; r++) {
+			let n = t.uint16(), r = t.uint16(), a = e.slice(i + r, i + r + n);
+			o.push({ tag: Hr(a) });
+		}
+	}
+	let s = {
+		version: n,
+		names: a.map((t) => {
+			let n = e.slice(i + t.stringOffset, i + t.stringOffset + t.length);
+			return {
+				platformID: t.platformID,
+				encodingID: t.encodingID,
+				languageID: t.languageID,
+				nameID: t.nameID,
+				value: Br(n, t.platformID, t.encodingID)
+			};
+		})
+	};
+	return n === 1 && o.length > 0 && (s.langTagRecords = o), s;
+}
+function qr(e, t) {
+	return e.platformID - t.platformID || e.encodingID - t.encodingID || e.languageID - t.languageID || e.nameID - t.nameID;
+}
+function Jr(e) {
+	let { version: t, names: n, langTagRecords: r = [] } = e, i = [...n].sort(qr).map((e) => ({
+		platformID: e.platformID,
+		encodingID: e.encodingID,
+		languageID: e.languageID,
+		nameID: e.nameID,
+		bytes: Vr(e.value, e.platformID, e.encodingID)
+	})), a = r.map((e) => Ur(e.tag)), o = t === 1 ? (t === 1 ? 2 : 0) + r.length * 4 : 0, s = 6 + i.length * 12 + o, c = [], l = 0, u = /* @__PURE__ */ new Map();
+	function d(e) {
+		let t = e.join(",");
+		if (u.has(t)) return u.get(t);
+		let n = l;
+		return u.set(t, n), c.push(e), l += e.length, n;
+	}
+	let f = i.map((e) => ({
+		...e,
+		stringOffset: d(e.bytes),
+		stringLength: e.bytes.length
+	})), p = a.map((e) => ({
+		stringOffset: d(e),
+		stringLength: e.length
+	})), m = new F(s + l);
+	m.uint16(t), m.uint16(i.length), m.uint16(s);
+	for (let e of f) m.uint16(e.platformID).uint16(e.encodingID).uint16(e.languageID).uint16(e.nameID).uint16(e.stringLength).uint16(e.stringOffset);
+	if (t === 1) {
+		m.uint16(p.length);
+		for (let e of p) m.uint16(e.stringLength).uint16(e.stringOffset);
+	}
+	for (let e of c) m.rawBytes(e);
+	return m.toArray();
+}
+//#endregion
+//#region src/ttf/table_loca.js
+function Yr(e, t) {
+	let n = t.head.indexToLocFormat, r = t.maxp.numGlyphs + 1, i = new N(e), a = [];
+	if (n === 0) for (let e = 0; e < r; e++) a.push(i.uint16() * 2);
+	else for (let e = 0; e < r; e++) a.push(i.uint32());
+	return { offsets: a };
+}
+function Xr(e) {
+	let { offsets: t } = e;
+	if (t.every((e) => e % 2 == 0 && e / 2 <= 65535)) {
+		let e = new F(t.length * 2);
+		for (let n of t) e.uint16(n / 2);
+		return e.toArray();
+	}
+	let n = new F(t.length * 4);
+	for (let e of t) n.uint32(e);
+	return n.toArray();
+}
+//#endregion
+//#region src/table_preservation.js
+var Zr = /* @__PURE__ */ new WeakMap();
+function Qr(e, t) {
+	if (e === "head") {
+		let { _checksum: e, checksumAdjustment: n, created: r, modified: i, ...a } = t;
+		return JSON.stringify([
+			a,
+			String(r),
+			String(i)
+		]);
+	}
+	if (t._checksum === void 0) return JSON.stringify(t);
+	let { _checksum: n, ...r } = t;
+	return JSON.stringify(r);
+}
+function $r(e, t, n) {
+	let r = /* @__PURE__ */ new Map();
+	for (let { tag: i, offset: a, length: o } of n) {
+		let n = e.tables[i];
+		n._raw || i === "name" && n.names.some((e, t, n) => t && qr(n[t - 1], e) > 0) || i === "cmap" && n.encodingRecords.some((e, t, r) => t && lr(r[t - 1], e, n.subtables) > 0) || r.set(i, {
+			bytes: new Uint8Array(t, a, o).slice(),
+			snapshot: Qr(i, n)
+		});
+	}
+	return Zr.set(e, { tables: r }), e;
+}
+function ei(e, t, n) {
+	let r = Zr.get(e);
+	r && (r.wrapperVersion = new DataView(t).getUint32(n));
+}
+function ti(e, t, n) {
+	let r = Zr.get(e)?.wrapperVersion;
+	return r !== void 0 && new DataView(t).setUint32(n, r), t;
+}
+function ni(e, t) {
+	let n = Zr.get(e);
+	return n && Zr.set(t, n), t;
+}
+function ri(e) {
+	return Zr.has(e);
+}
+function ii(e) {
+	Zr.delete(e);
+}
+function ai(e) {
+	let t = /* @__PURE__ */ new Map(), n = Zr.get(e);
+	if (!n) return t;
+	for (let [r, i] of Object.entries(e.tables)) {
+		let e = n.tables.get(r);
+		e && !i._raw && Qr(r, i) === e.snapshot && t.set(r, e.bytes);
+	}
+	return t;
+}
+var oi = [
+	["glyf", "loca"],
+	["CBDT", "CBLC"],
+	["EBDT", "EBLC"],
+	["bdat", "bloc"]
+];
+function si(e) {
+	for (let [t, n] of oi) if (!!e[t]?._raw != !!e[n]?._raw) throw Error(`Raw ${t} and ${n} overrides must be supplied together.`);
+}
+function ci(e, t) {
+	if (e.loca?._raw && e.glyf?._raw && !e.head._raw) {
+		let n = e.loca._raw.length / (t + 1);
+		if (n !== 2 && n !== 4) throw Error("Raw loca length must match the glyph count.");
+		e.head.indexToLocFormat = n === 2 ? 0 : 1;
+		let { offsets: r } = Yr(e.loca._raw, {
+			head: e.head,
+			maxp: { numGlyphs: t }
+		});
+		if (r.some((t, n) => t > e.glyf._raw.length || t < r[n - 1])) throw Error("Raw loca offsets must be ordered and within glyf.");
+	}
+	for (let [n, r, i] of [[
+		"hmtx",
+		"hhea",
+		"numberOfHMetrics"
+	], [
+		"vmtx",
+		"vhea",
+		"numOfLongVerMetrics"
+	]]) {
+		if (!e[n]?._raw || e[r]?._raw) continue;
+		let a = e[n]._raw.length / 2 - t;
+		if (!e[r] || !Number.isInteger(a) || a < 1 || a > t) throw Error(`Raw ${n} requires ${r} and a valid metric count.`);
+		e[r] = {
+			...e[r],
+			[i]: a
+		};
+	}
+}
+function li(e, t) {
+	return e === t || JSON.stringify(e) === JSON.stringify(t);
+}
+function ui(e, t) {
+	let n = ze({ name: t.name });
+	return Object.values(Le).every((t) => e[t] === n[t]);
+}
+function di(e, t) {
+	let n = t?.vMetrics;
+	return n?.length && t.topSideBearings && n.length + (t.topSideBearings?.length ?? 0) === e.length && e.every((e, r) => e.advanceHeight === (n[r] ?? n.at(-1)).advanceHeight && e.topSideBearing === (n[r]?.topSideBearing ?? t.topSideBearings[r - n.length]));
+}
+function fi(e, t, n) {
+	let r = e.tables;
+	if (!r) return;
+	let i = /* @__PURE__ */ new Set();
+	for (let [t, n] of [
+		["colorGlyphs", "COLR"],
+		["palettes", "CPAL"],
+		["substitutions", "GSUB"],
+		["gasp", "gasp"],
+		["cvt", "cvt "],
+		["fpgm", "fpgm"],
+		["prep", "prep"]
+	]) Array.isArray(e[t]) && i.add(n);
+	e.axes?.length === 0 && (i.add("fvar"), i.add("avar")), !n && (e.kerning || e.kerningClasses || e._options?.kerningFormat) && i.add("kern");
+	for (let [e, n] of Object.entries(r)) if (n._raw !== void 0) {
+		if (!(n._raw instanceof Uint8Array) && (!Array.isArray(n._raw) || n._raw.some((e) => !Number.isInteger(e) || e < 0 || e > 255))) throw Error(`Invalid raw bytes for ${e}.`);
+		t[e] = n._raw instanceof Uint8Array ? { _raw: Array.from(n._raw) } : n;
+	} else !t[e] && !i.has(e) && (t[e] = n);
+	si(t), ci(t, e.glyphs.length);
+}
+//#endregion
 //#region src/validate/tables.js
-var Lr = /* @__PURE__ */ "BASE.CBDT.CBLC.COLR.CPAL.DSIG.EBDT.EBLC.EBSC.GDEF.GPOS.GSUB.HVAR.JSTF.LTSH.MATH.MERG.MVAR.OS/2.PCLT.STAT.SVG .VDMX.VVAR.avar.cmap.fvar.hdmx.head.hhea.hmtx.kern.maxp.meta.name.post.sbix.vhea.vmtx".split("."), Rr = [
+var pi = /* @__PURE__ */ "BASE.CBDT.CBLC.COLR.CPAL.DSIG.EBDT.EBLC.EBSC.GDEF.GPOS.GSUB.HVAR.JSTF.LTSH.MATH.MERG.MVAR.OS/2.PCLT.STAT.SVG .VDMX.VVAR.avar.cmap.fvar.hdmx.head.hhea.hmtx.kern.maxp.meta.name.post.sbix.vhea.vmtx".split("."), mi = [
 	"CFF ",
 	"CFF2",
 	"VORG"
-], zr = [
+], hi = [
 	"cvar",
 	"cvt ",
 	"fpgm",
@@ -4922,16 +5303,16 @@ var Lr = /* @__PURE__ */ "BASE.CBDT.CBLC.COLR.CPAL.DSIG.EBDT.EBLC.EBSC.GDEF.GPOS
 	"gvar",
 	"loca",
 	"prep"
-], Br = [
+], gi = [
 	"bdat",
 	"bloc",
 	"ltag"
-], Vr = /* @__PURE__ */ new Set([
-	...Lr,
-	...Rr,
-	...zr,
-	...Br
-]), Hr = [
+], _i = /* @__PURE__ */ new Set([
+	...pi,
+	...mi,
+	...hi,
+	...gi
+]), vi = [
 	"cmap",
 	"head",
 	"hhea",
@@ -4945,10 +5326,10 @@ var Lr = /* @__PURE__ */ "BASE.CBDT.CBLC.COLR.CPAL.DSIG.EBDT.EBLC.EBSC.GDEF.GPOS
 function I(e) {
 	return typeof e == "object" && !!e && !Array.isArray(e);
 }
-function Ur(e) {
+function yi(e) {
 	return Number.isInteger(e) && e >= 0 && e <= 4294967295;
 }
-function Wr(e) {
+function bi(e) {
 	return Array.isArray(e?._raw);
 }
 function L(e, t, n, r, i) {
@@ -4959,7 +5340,7 @@ function L(e, t, n, r, i) {
 		path: i
 	});
 }
-function Gr(e) {
+function xi(e) {
 	let t = e > 0 ? 2 ** Math.floor(Math.log2(e)) : 0, n = t * 16;
 	return {
 		searchRange: n,
@@ -4967,10 +5348,10 @@ function Gr(e) {
 		rangeShift: e * 16 - n
 	};
 }
-function Kr(e) {
+function Si(e) {
 	return I(e) && (e["CFF "] || e.CFF2) ? 1330926671 : 65536;
 }
-function qr(e) {
+function Ci(e) {
 	let t = e.filter((e) => e.severity === "error"), n = e.filter((e) => e.severity === "warning"), r = e.filter((e) => e.severity === "info");
 	return {
 		valid: t.length === 0,
@@ -4986,11 +5367,11 @@ function qr(e) {
 		}
 	};
 }
-function Jr(e) {
+function wi(e) {
 	let t = [], n = (e, n, r) => L(t, "error", e, n, r), r = (e, t, r, i) => {
 		e !== void 0 && (!Number.isInteger(e) || e < t || e > r) && n("NUMBER_OUT_OF_RANGE", `${i} must be an integer from ${t} to ${r}.`, i);
 	};
-	if (!I(e?.font) || !Array.isArray(e?.glyphs)) return n("SIMPLIFIED_SHAPE_INVALID", "Simplified fonts require a font object and a glyphs array.", "$"), qr(t);
+	if (!I(e?.font) || !Array.isArray(e?.glyphs)) return n("SIMPLIFIED_SHAPE_INVALID", "Simplified fonts require a font object and a glyphs array.", "$"), Ci(t);
 	r(e.font.unitsPerEm, 16, 16384, "$.font.unitsPerEm");
 	let i = /* @__PURE__ */ new WeakSet(), a = 0, o = (e, t, r = 0) => {
 		if (++a > 1e7 || r > 64) return n("COMPLEXITY_LIMIT", "Nested authoring data exceeds the complexity limit.", t), !1;
@@ -5005,7 +5386,7 @@ function Jr(e) {
 		"kerning",
 		"kerningClasses",
 		"colorGlyphs"
-	]) if (!o(e[n], `$.${n}`)) return qr(t);
+	]) if (!o(e[n], `$.${n}`)) return Ci(t);
 	let s = (e, t, r = !1) => {
 		e !== void 0 && (!Array.isArray(e) || r && e.some((e) => !I(e))) && n("ARRAY_SHAPE_INVALID", `${t} must be an array${r ? " of objects" : ""}.`, t);
 	};
@@ -5029,7 +5410,7 @@ function Jr(e) {
 	}
 	for (let [t, n] of (Array.isArray(e.kerningClasses) ? e.kerningClasses : []).entries()) n && s(n.pairs, `$.kerningClasses[${t}].pairs`, !0);
 	for (let [t, n] of (Array.isArray(e.colorGlyphs) ? e.colorGlyphs : []).entries()) n && s(n.layers, `$.colorGlyphs[${t}].layers`, !0);
-	if (t.length) return qr(t);
+	if (t.length) return Ci(t);
 	(e.glyphs.length < 1 || e.glyphs.length > 65535) && n("GLYPH_COUNT_INVALID", "Glyph count must be between 1 and 65535.", "$.glyphs");
 	let c = /* @__PURE__ */ new Set(), l = /* @__PURE__ */ new Map();
 	for (let [i, a] of e.glyphs.entries()) {
@@ -5175,34 +5556,34 @@ function Jr(e) {
 			(!r || !Number.isFinite(a) || a < r.min || a > r.max) && n("INSTANCE_COORDINATES_INVALID", `Instance coordinate ${t} must reference an axis and lie within its range.`, i);
 		}
 	}
-	return qr(t);
+	return Ci(t);
 }
-function Yr(e, t, n, r) {
+function Ti(e, t, n, r) {
 	let i = e.header;
 	if (!I(i)) {
 		if (I(e._header)) e.header = { ...e._header }, i = e.header, L(r, "info", "HEADER_PROMOTED", "No \"header\" found; promoted \"_header\" for export compatibility.", n);
 		else {
-			let a = Kr(e.tables);
+			let a = Si(e.tables);
 			e.header = {
 				sfVersion: a,
 				numTables: t,
-				...Gr(t)
+				...xi(t)
 			}, i = e.header, L(r, "info", "HEADER_SYNTHESIZED", `No header found; synthesized one (sfVersion=0x${a.toString(16).toUpperCase().padStart(8, "0")}, ${t} tables).`, n);
 			return;
 		}
 	}
-	if (!Ur(i.sfVersion)) {
-		let t = Kr(e.tables);
+	if (!yi(i.sfVersion)) {
+		let t = Si(e.tables);
 		i.sfVersion = t, L(r, "info", "HEADER_SFVERSION_INFERRED", `header.sfVersion was missing or invalid; set to 0x${t.toString(16).toUpperCase().padStart(8, "0")} based on outline tables.`, `${n}.sfVersion`);
 	}
 	if (i.numTables !== void 0 && (!Number.isInteger(i.numTables) || i.numTables < 0) && L(r, "error", "HEADER_NUMTABLES_INVALID", "header.numTables must be a non-negative integer when provided.", `${n}.numTables`), i.numTables !== t) {
 		let e = i.numTables;
 		i.numTables = t, L(r, "info", "HEADER_NUMTABLES_CORRECTED", e === void 0 ? `header.numTables was missing; set to ${t}.` : `header.numTables corrected from ${e} to ${t}.`, `${n}.numTables`);
 	}
-	let a = Gr(t);
+	let a = xi(t);
 	(i.searchRange !== a.searchRange || i.entrySelector !== a.entrySelector || i.rangeShift !== a.rangeShift) && (i.searchRange = a.searchRange, i.entrySelector = a.entrySelector, i.rangeShift = a.rangeShift, L(r, "info", "HEADER_FIELDS_CORRECTED", `Header directory fields auto-corrected for ${t} tables (searchRange=${a.searchRange}, entrySelector=${a.entrySelector}, rangeShift=${a.rangeShift}).`, n));
 }
-function Xr(e, t, n) {
+function Ei(e, t, n) {
 	if (!Array.isArray(e)) {
 		L(n, "error", "TABLE_RAW_INVALID_TYPE", "_raw must be an array of byte values.", t);
 		return;
@@ -5215,7 +5596,7 @@ function Xr(e, t, n) {
 		}
 	}
 }
-function Zr(e, t, n) {
+function Di(e, t, n) {
 	if (!I(e)) return L(n, "error", "TABLES_MISSING", "Font tables are required and must be an object keyed by 4-char table tag.", t), [];
 	let r = Object.keys(e);
 	r.length === 0 && L(n, "error", "TABLES_EMPTY", "Font tables object is empty; at least core required tables are needed.", t);
@@ -5226,11 +5607,11 @@ function Zr(e, t, n) {
 			L(n, "error", "TABLE_DATA_INVALID", `Table "${i}" must be an object.`, a);
 			continue;
 		}
-		r._checksum !== void 0 && !Ur(r._checksum) && L(n, "error", "TABLE_CHECKSUM_INVALID", `Table "${i}" _checksum must be uint32 when provided.`, `${a}._checksum`), r._raw !== void 0 && Xr(r._raw, `${a}._raw`, n);
-		let o = Vr.has(i), s = Wr(r);
+		r._checksum !== void 0 && !yi(r._checksum) && L(n, "error", "TABLE_CHECKSUM_INVALID", `Table "${i}" _checksum must be uint32 when provided.`, `${a}._checksum`), r._raw !== void 0 && Ei(r._raw, `${a}._raw`, n);
+		let o = _i.has(i), s = bi(r);
 		if (!s && i === "cmap" && Array.isArray(r.subtables)) {
 			for (let [e, t] of r.subtables.entries()) if (t?.format === 4 && Array.isArray(t.segments) && Array.isArray(t.glyphIdArray)) {
-				let r = Dr(t);
+				let r = Or(t);
 				r > 65535 && L(n, "error", "CMAP_FORMAT4_LENGTH_INVALID", `cmap format 4 length ${r} exceeds the uint16 limit of 65535 bytes.`, `${a}.subtables[${e}]`);
 			}
 		}
@@ -5238,8 +5619,8 @@ function Zr(e, t, n) {
 	}
 	return r;
 }
-function Qr(e, t, n) {
-	let r = (t) => e[t] !== void 0, i = (t) => r(t) && !Wr(e[t]), a = (e, a, o = "requires") => {
+function Oi(e, t, n) {
+	let r = (t) => e[t] !== void 0, i = (t) => r(t) && !bi(e[t]), a = (e, a, o = "requires") => {
 		if (i(e)) for (let i of a) r(i) || L(n, "error", "TABLE_DEPENDENCY_MISSING", `Parsed table "${e}" ${o} table "${i}".`, `${t}.${e}`);
 	};
 	a("hmtx", ["hhea", "maxp"]), a("loca", ["head", "maxp"]), a("glyf", [
@@ -5248,56 +5629,56 @@ function Qr(e, t, n) {
 		"maxp"
 	]), a("vmtx", ["vhea", "maxp"]), i("gvar") && !r("fvar") && L(n, "warning", "VARIABLE_TABLE_DEPENDENCY", "Parsed table \"gvar\" usually expects \"fvar\" to describe variation axes.", `${t}.gvar`), i("cvar") && !r("fvar") && L(n, "warning", "VARIABLE_TABLE_DEPENDENCY", "Parsed table \"cvar\" usually expects \"fvar\" to describe variation axes.", `${t}.cvar`);
 }
-function $r(e, t, n) {
+function ki(e, t, n) {
 	let r = (t) => e[t] !== void 0;
-	for (let e of Hr) r(e) || L(n, "error", "REQUIRED_TABLE_MISSING", `Required core table "${e}" is missing.`, t);
+	for (let e of vi) r(e) || L(n, "error", "REQUIRED_TABLE_MISSING", `Required core table "${e}" is missing.`, t);
 	r("OS/2") || L(n, "warning", "RECOMMENDED_TABLE_MISSING", "Recommended table \"OS/2\" is missing.", t);
 	let i = r("glyf") || r("loca"), a = r("CFF ") || r("CFF2");
 	!i && !a && L(n, "error", "OUTLINE_MISSING", "No outline tables found. Include TrueType (glyf+loca) or CFF (CFF / CFF2) outlines.", t), i && (r("glyf") || L(n, "error", "TRUETYPE_OUTLINE_INCOMPLETE", "TrueType outline requires table \"glyf\".", t), r("loca") || L(n, "error", "TRUETYPE_OUTLINE_INCOMPLETE", "TrueType outline requires table \"loca\".", t)), i && a && L(n, "warning", "MULTIPLE_OUTLINE_TYPES", "Both TrueType and CFF outline tables are present; most fonts use one outline model.", t);
 }
-function ei(e, t, n) {
+function Ai(e, t, n) {
 	if (!I(e)) {
 		L(n, "error", "FONTDATA_INVALID", "Font data must be an object.", t);
 		return;
 	}
-	Yr(e, Zr(e.tables, `${t}.tables`, n).length, `${t}.header`, n), I(e.tables) && ($r(e.tables, `${t}.tables`, n), Qr(e.tables, `${t}.tables`, n));
+	Ti(e, Di(e.tables, `${t}.tables`, n).length, `${t}.header`, n), I(e.tables) && (ki(e.tables, `${t}.tables`, n), Oi(e.tables, `${t}.tables`, n));
 }
-function ti(e, t, n) {
+function ji(e, t, n) {
 	let r = e.collection, i = e.fonts;
 	if (I(r) || L(n, "error", "COLLECTION_META_INVALID", "collection must be an object for TTC/OTC inputs.", `${t}.collection`), !Array.isArray(i) || i.length === 0) {
 		L(n, "error", "COLLECTION_FONTS_INVALID", "fonts must be a non-empty array for TTC/OTC inputs.", `${t}.fonts`);
 		return;
 	}
 	I(r) && r.numFonts !== void 0 && r.numFonts !== i.length && (r.numFonts = i.length, L(n, "info", "COLLECTION_NUMFONTS_CORRECTED", `collection.numFonts corrected to ${i.length} to match fonts array.`, `${t}.collection.numFonts`));
-	for (let e = 0; e < i.length; e++) ei(i[e], `${t}.fonts[${e}]`, n);
+	for (let e = 0; e < i.length; e++) Ai(i[e], `${t}.fonts[${e}]`, n);
 }
-function ni(e) {
+function Mi(e) {
 	let t = [];
-	return I(e) ? (e.collection !== void 0 || e.fonts !== void 0 ? ti(e, "$", t) : ei(e, "$", t), qr(t)) : (L(t, "error", "INPUT_INVALID", "validateJSON expects a font JSON object.", "$"), qr(t));
+	return I(e) ? (e.collection !== void 0 || e.fonts !== void 0 ? ji(e, "$", t) : Ai(e, "$", t), Ci(t)) : (L(t, "error", "INPUT_INVALID", "validateJSON expects a font JSON object.", "$"), Ci(t));
 }
 //#endregion
 //#region src/expand.js
-function ri(e) {
-	let t = Jr(e);
+function Ni(e) {
+	let t = wi(e);
 	if (!t.valid) throw Error(t.errors.map((e) => e.message).join("\n"));
-	let { font: n } = e, { glyphs: r } = e, i = e.tables, a = !1, o = !1;
-	if (i?.glyf && e._header) {
+	let { font: n } = e, { glyphs: r } = e, i = e.tables, a = !1, o = !0, s = !0, c = !1;
+	if (i?.glyf?.glyphs && e._header) {
 		a = i.glyf.glyphs.length === r.length;
 		for (let [e, t] of r.entries()) {
 			let n = i.glyf.glyphs[e];
-			if (!n) {
+			if (li(n?.instructions || [], t.instructions || []) || (o = !1), !!n?.overlapSimple != !!t.overlapSimple && (s = !1), !n) {
 				(t.contours?.length || t.components?.length) && (a = !1);
 				continue;
 			}
 			let r = JSON.stringify(n.contours || []) !== JSON.stringify(t.contours || []) || JSON.stringify(n.components || []) !== JSON.stringify(t.components || []);
 			if (r && (a = !1), r && i.gvar) throw Error("Editing imported variable outlines requires remapping retained gvar point data.");
-			let o = (n.contours || []).map((e) => e.map((e) => e.onCurve)), s = (t.contours || []).map((e) => e.map((e) => e.onCurve));
-			if (n.instructions?.length && JSON.stringify(o) !== JSON.stringify(s) && t.instructions?.length) throw Error("Changing hinted point topology requires explicitly replacing the glyph instructions.");
+			let c = (n.contours || []).map((e) => e.map((e) => e.onCurve)), l = (t.contours || []).map((e) => e.map((e) => e.onCurve));
+			if (n.instructions?.length && JSON.stringify(c) !== JSON.stringify(l) && t.instructions?.length) throw Error("Changing hinted point topology requires explicitly replacing the glyph instructions.");
 		}
 	}
 	if (i?.maxp && e._header) {
 		let t = e._sourceGlyphNames || Ke(i, i.maxp.numGlyphs), n = t.length !== r.length || t.some((e, t) => e !== r[t]?.name);
-		if (o = !n, n) {
+		if (c = !n, n) {
 			if (new Set(t).size !== t.length) throw Error("Glyph topology changes require unique original glyph names for reference remapping.");
 			let n = /* @__PURE__ */ new Set([
 				"COLR",
@@ -5385,19 +5766,22 @@ function ri(e) {
 			"avar"
 		].some((e) => i[e])) throw Error("Changing imported axis layout requires remapping retained variation data; axis order, ranges and count must be preserved.");
 	}
-	let s = !!e.tables?.CFF2, c = r.some((e) => e.components && e.components.length > 0), l = 0, u = 0;
-	for (let e of r) e.charString ? l++ : e.contours && e.contours.length > 0 && !Jt(e.contours) && u++;
-	let d = !c && l > 0 && l >= u, f = ui(r, d || s), p = !d && !s ? Ci(r) : null, m = d && !s ? Di(n, r, i?.["CFF "]) : null, h = ii(r, n, p), g = {};
-	if (g.head = ci(n, h), g.hhea = li(n, h, r.length), g.maxp = f, !d && !s && e.tables?.maxp) for (let t of [
-		"maxZones",
-		"maxTwilightPoints",
-		"maxStorage",
-		"maxFunctionDefs",
-		"maxInstructionDefs",
-		"maxStackElements"
-	]) g.maxp[t] = Math.max(g.maxp[t], e.tables.maxp[t] || 0);
-	g["OS/2"] = di(n, h);
-	let _ = {
+	let l = !!e.tables?.CFF2, u = r.some((e) => e.components && e.components.length > 0), d = 0, f = 0;
+	for (let e of r) e.charString ? d++ : e.contours && e.contours.length > 0 && !Jt(e.contours) && f++;
+	let p = !u && d > 0 && d >= f, m = Bi(r, p || l), h = i?.CBDT && i.CBLC && !i.glyf && !p && !l && c && !u && r.every((e) => !e.contours?.length && !e.instructions?.length), g = a && o && s && c, _ = !p && !l ? g ? i.glyf : $i(r) : null, v = p && !l ? ra(n, r, i?.["CFF "]) : null, y = Pi(r, n, _), b = {};
+	if (b.head = Ri(n, y), b.hhea = zi(n, y, r.length), b.maxp = m, !p && !l && e.tables?.maxp) {
+		for (let t of [
+			"maxZones",
+			"maxTwilightPoints",
+			"maxStorage",
+			"maxFunctionDefs",
+			"maxInstructionDefs",
+			"maxStackElements"
+		]) b.maxp[t] = Math.max(b.maxp[t], e.tables.maxp[t] || 0);
+		(g || h) && li(e.fpgm, i.fpgm?.instructions) && li(e.prep, i.prep?.instructions) && (b.maxp = i.maxp);
+	}
+	b["OS/2"] = Vi(n, y);
+	let x = {
 		head: [
 			"fontRevision",
 			"flags",
@@ -5441,30 +5825,30 @@ function ri(e) {
 		["ascender", "sTypoAscender"],
 		["descender", "sTypoDescender"],
 		["lineGap", "sTypoLineGap"]
-	]) n[e] === i?.hhea?.[e] && _["OS/2"].push(t);
-	let v = i?.["CFF "]?.fonts?.[0]?.charStrings, y = m && v?.length === r.length && m.fonts[0].charStrings.every((e, t) => e.length === v[t].length && e.every((e, n) => e === v[t][n])), b = a || y || s;
-	b && (_["OS/2"].push("sxHeight", "sCapHeight", "usWinAscent", "usWinDescent"), _.head.push("xMin", "yMin", "xMax", "yMax"));
-	let x = i?.hmtx, S = x?.hMetrics, C = S?.length && S.length + (x.leftSideBearings?.length ?? 0) === r.length && r.every((e, t) => e.advanceWidth === (S[t] ?? S.at(-1)).advanceWidth);
-	C && (_["OS/2"].push("xAvgCharWidth"), _.hhea.push("advanceWidthMax"));
-	let w = C && r.every((e, t) => e.leftSideBearing === (S[t]?.lsb ?? x.leftSideBearings[t - S.length]));
-	(s || b && w) && _.hhea.push("minLeftSideBearing", "minRightSideBearing", "xMaxExtent");
-	for (let [t, n] of Object.entries(_)) {
+	]) n[e] === i?.hhea?.[e] && x["OS/2"].push(t);
+	for (let e of ["created", "modified"]) n[e] === mt(i?.head?.[e]) && x.head.push(e);
+	let S = i?.["CFF "]?.fonts?.[0]?.charStrings, C = v && S?.length === r.length && v.fonts[0].charStrings.every((e, t) => e.length === S[t].length && e.every((e, n) => e === S[t][n])), w = a || C || l || h;
+	w && (x["OS/2"].push("sxHeight", "sCapHeight", "usWinAscent", "usWinDescent"), x.head.push("xMin", "yMin", "xMax", "yMax"));
+	let T = i?.hmtx, E = T?.hMetrics, D = E?.length && E.length + (T.leftSideBearings?.length ?? 0) === r.length && r.every((e, t) => e.advanceWidth === (E[t] ?? E.at(-1)).advanceWidth);
+	D && (x["OS/2"].push("xAvgCharWidth"), x.hhea.push("advanceWidthMax"));
+	let O = D && T.leftSideBearings && r.every((e, t) => e.leftSideBearing === (E[t]?.lsb ?? T.leftSideBearings[t - E.length]));
+	(l || w && O) && x.hhea.push("minLeftSideBearing", "minRightSideBearing", "xMaxExtent");
+	for (let [t, n] of Object.entries(x)) {
 		let r = e.tables?.[t];
-		if (!(!r || r._raw)) for (let e of n) r[e] !== void 0 && (g[t][e] = r[e]);
+		if (!(!r || r._raw)) for (let e of n) r[e] !== void 0 && (b[t][e] = r[e]);
 	}
-	if (g.name = fi(n), e.tables?.name?.names) {
-		let t = !!(e.axes && e.axes.length > 0);
-		g.name = pi(g.name, e.tables.name, t);
-	}
-	g.post = gi(n, r, d || o && i.post?.version === 196608), g.cmap = _i(r);
-	let T = e.tables?.cmap;
-	if (T && !T._raw) {
-		let e = We(T), t = We(g.cmap);
+	let k = i?.fvar && li(e.axes, ot(i)), ee = i?.fvar?._raw || k && li(e.instances || [], st(i)), te = i?.STAT && li(e.axisStyles, dt(i)), ne = e.axes?.length && (!ee || e.axisStyles && !te), re = e._header && i?.name?.names && !ne && ui(n, i);
+	b.name = re ? i.name : Hi(n), !re && e.tables?.name?.names && (b.name = Ui(b.name, e.tables.name)), b.post = Ki(n, r, p || c && i.post?.version === 196608);
+	let A = i?.post?.isFixedPitch;
+	A !== void 0 && n.isFixedPitch === (A !== 0) && (b.post.isFixedPitch = A), b.cmap = qi(r);
+	let ie = e.tables?.cmap;
+	if (ie && !ie._raw) {
+		let e = We(ie), t = We(b.cmap);
 		if (e.size === t.size && [...e].every(([e, n]) => {
 			let r = t.get(e);
 			return r?.length === n.length && n.every((e) => r.includes(e));
 		})) {
-			g.cmap = T;
+			b.cmap = ie;
 			for (let e of [
 				"ulUnicodeRange1",
 				"ulUnicodeRange2",
@@ -5472,28 +5856,28 @@ function ri(e) {
 				"ulUnicodeRange4"
 			]) {
 				let t = i["OS/2"]?.[e];
-				t !== void 0 && (g["OS/2"][e] = t);
+				t !== void 0 && (b["OS/2"][e] = t);
 			}
 		} else {
 			let e = /* @__PURE__ */ new Map();
-			for (let t of T.encodingRecords || []) {
-				let n = T.subtables[t.subtableIndex];
-				(t.platformID === 0 || t.platformID === 3 && [1, 10].includes(t.encodingID)) && n.format !== 14 || (e.has(t.subtableIndex) || (e.set(t.subtableIndex, g.cmap.subtables.length), g.cmap.subtables.push(n)), g.cmap.encodingRecords.push({
+			for (let t of ie.encodingRecords || []) {
+				let n = ie.subtables[t.subtableIndex];
+				(t.platformID === 0 || t.platformID === 3 && [1, 10].includes(t.encodingID)) && n.format !== 14 || (e.has(t.subtableIndex) || (e.set(t.subtableIndex, b.cmap.subtables.length), b.cmap.subtables.push(n)), b.cmap.encodingRecords.push({
 					...t,
 					subtableIndex: e.get(t.subtableIndex)
 				}));
 			}
 		}
 	}
-	if (g.hmtx = bi(r), s) {
+	if (b.hmtx = O ? T : Xi(r), O && (b.hhea.numberOfHMetrics = E.length), l) {
 		if (r.length !== e.tables.maxp?.numGlyphs || r.some((e) => e.contours?.length || e.components?.length || e.charString)) throw Error("CFF2 outline or glyph-count editing is not supported; preserve the imported glyph topology.");
-		g.CFF2 = e.tables.CFF2;
-	} else d ? g["CFF "] = m : (g.glyf = p, g.loca = { offsets: [] });
+		b.CFF2 = e.tables.CFF2;
+	} else p ? b["CFF "] = v : (b.glyf = _, b.loca = g && i.loca ? i.loca : { offsets: [] }, g && i.head && (b.head.indexToLocFormat = i.head.indexToLocFormat));
 	if (r.some((e) => e.advanceHeight !== void 0)) {
-		g.vhea = xi(r);
-		let e = i?.vhea;
+		b.vhea = Zi(r);
+		let e = i?.vhea, t = di(r, i?.vmtx);
 		if (e && !e._raw) {
-			let t = [
+			let n = [
 				"version",
 				"vertTypoAscender",
 				"vertTypoDescender",
@@ -5502,62 +5886,62 @@ function ri(e) {
 				"caretSlopeRun",
 				"caretOffset"
 			];
-			s && t.push("minTopSideBearing", "minBottomSideBearing", "yMaxExtent");
-			for (let n of t) e[n] !== void 0 && (g.vhea[n] = e[n]);
+			(l || w && t) && n.push("minTopSideBearing", "minBottomSideBearing", "yMaxExtent");
+			for (let t of n) e[t] !== void 0 && (b.vhea[t] = e[t]);
 		}
-		g.vmtx = Si(r);
+		t ? (b.vmtx = i.vmtx, b.vhea.numOfLongVerMetrics = b.vmtx.vMetrics.length) : b.vmtx = Qi(r);
 	}
-	let E = e._options?.kerningFormat || "gpos", D = e.tables && Je(e.tables, r), O = D && !e._options?.kerningFormat && JSON.stringify(D.pairs) === JSON.stringify(e.kerning || []) && JSON.stringify(D.classes || []) === JSON.stringify(e.kerningClasses || []), ee = e.kerning && e.kerning.length > 0, te = Array.isArray(e.kerningClasses) && e.kerningClasses.some((e) => e && Array.isArray(e.pairs) && e.pairs.length > 0), ne = !ee && !te && (Array.isArray(e.kerning) || Array.isArray(e.kerningClasses));
-	if (ne && !O && e.features?.GPOS) {
-		g.GPOS = structuredClone(e.features.GPOS);
-		for (let e of g.GPOS.featureList?.featureRecords || []) e.featureTag === "kern" && (e.feature.lookupListIndices = []);
+	let ae = e._options?.kerningFormat || "gpos", oe = e.tables && Je(e.tables, r), se = oe && !e._options?.kerningFormat && JSON.stringify(oe.pairs) === JSON.stringify(e.kerning || []) && JSON.stringify(oe.classes || []) === JSON.stringify(e.kerningClasses || []), ce = e.kerning && e.kerning.length > 0, le = Array.isArray(e.kerningClasses) && e.kerningClasses.some((e) => e && Array.isArray(e.pairs) && e.pairs.length > 0);
+	if (!ce && !le && (Array.isArray(e.kerning) || Array.isArray(e.kerningClasses)) && !se && e.features?.GPOS) {
+		b.GPOS = structuredClone(e.features.GPOS);
+		for (let e of b.GPOS.featureList?.featureRecords || []) e.featureTag === "kern" && (e.feature.lookupListIndices = []);
 	}
-	if (!O && (ee || te)) {
-		let t = E === "gpos" || E === "gpos+kern", n = i?.kern, a = n && !e._options?.kerningFormat;
+	if (!se && (ce || le)) {
+		let t = !i?.GPOS?._raw && (ae === "gpos" || ae === "gpos+kern"), n = i?.kern, a = n && !e._options?.kerningFormat;
 		if (t) {
-			let t = e.features?.GPOS, n = t?.scriptList?.scriptRecords && t?.featureList?.featureRecords && t?.lookupList?.lookups, i, a = n && D ? Vi(t, e, D, r) : null;
+			let t = e.features?.GPOS, n = t?.scriptList?.scriptRecords && t?.featureList?.featureRecords && t?.lookupList?.lookups, i, a = n && oe ? _a(t, e, oe, r) : null;
 			if (a) i = a;
-			else if (te) {
-				let a = Yi(e.kerningClasses, e.kerning || [], r);
-				a.length > 0 ? i = n && Xi(t, a) || zi(a) : n && (i = t);
-			} else i = n ? Hi(t, e.kerning, r) : Ri(e.kerning, r);
-			i && (g.GPOS = i);
+			else if (le) {
+				let a = Ta(e.kerningClasses, e.kerning || [], r);
+				a.length > 0 ? i = n && Ea(t, a) || ha(a) : n && (i = t);
+			} else i = n ? va(t, e.kerning, r) : ma(e.kerning, r);
+			i && (b.GPOS = i);
 		}
 		if (a) {
-			let t = ji(n, D, e, r);
-			t && (g.kern = t);
-		} else if (E !== "gpos") {
+			let t = sa(n, oe, e, r);
+			t && (b.kern = t);
+		} else if (ae !== "gpos") {
 			let t = e.kerning || [];
-			te && (t = Ji(e.kerningClasses, r).concat(t));
-			let n = Ni(t, r, E);
-			n && (g.kern = n);
+			le && (t = wa(e.kerningClasses, r).concat(t));
+			let n = la(t, r, ae);
+			n && (b.kern = n);
 		}
 	}
 	if (e.axes && e.axes.length > 0) {
-		if (g.fvar = Zi(e, g.name), i?.avar?.majorVersion === 2 || i?.avar?.v2Bytes) {
+		if (b.fvar = ee ? i.fvar : Da(e, b.name), i?.avar?.majorVersion === 2 || i?.avar?.v2Bytes) {
 			if (or(i.avar), JSON.stringify(ut(i)) !== JSON.stringify(e.axisMapping ?? null)) throw Error("avar v2 requires unchanged axis mapping.");
-			g.avar = i.avar;
-		} else e.axisMapping && (g.avar = ta(e));
-		e.axisStyles ? g.STAT = i?.STAT && JSON.stringify(dt(i)) === JSON.stringify(e.axisStyles) ? i.STAT : ea(e, g.name) : e.tables?.STAT || (g.STAT = $i(e, g.name)), e.metricVariations && (g.MVAR = na(e));
+			b.avar = i.avar;
+		} else e.axisMapping && (b.avar = k && i.avar && li(e.axisMapping, ut(i)) ? i.avar : ja(e));
+		e.axisStyles ? b.STAT = te ? i.STAT : Aa(e, b.name) : !i?.STAT && !k && (b.STAT = ka(e, b.name)), e.metricVariations && (b.MVAR = k && i.MVAR && li(e.metricVariations, ft(i)) ? i.MVAR : Ma(e));
 	}
-	e.gasp && (g.gasp = {
+	e.gasp?.length && (b.gasp = {
 		version: 1,
 		gaspRanges: e.gasp.map((e) => ({
 			rangeMaxPPEM: e.maxPPEM,
 			rangeGaspBehavior: e.behavior
 		}))
-	}), e.cvt && (g["cvt "] = { values: e.cvt }), e.fpgm && (g.fpgm = { instructions: e.fpgm }), e.prep && (g.prep = { instructions: e.prep }), e.features && (e.features.GPOS && !g.GPOS && (g.GPOS = e.features.GPOS), e.features.GDEF && (g.GDEF = e.features.GDEF));
-	let k = i?.GSUB && _t(i.GSUB, r);
-	if (k && JSON.stringify(k.substitutions) === JSON.stringify(e.substitutions || []) && JSON.stringify(k.rawLookups) === JSON.stringify(e._rawGSUBLookups || []) && JSON.stringify(Ie(i.GSUB)) === JSON.stringify(e.substitutionMetadata) ? g.GSUB = i.GSUB : e.substitutions && e.substitutions.length > 0 ? g.GSUB = k && aa(i.GSUB, k, e, r) || oa(e.substitutions, e._rawGSUBLookups || [], r, e.substitutionMetadata) : e._rawGSUBLookups && e._rawGSUBLookups.length > 0 && (g.GSUB = k && aa(i.GSUB, k, e, r) || sa(e._rawGSUBLookups, e.substitutionMetadata)), e.features?.GSUB && !g.GSUB && (g.GSUB = e.features.GSUB), e.palettes && e.palettes.length > 0 && (g.CPAL = i?.CPAL && JSON.stringify(Pt(i)) === JSON.stringify(e.palettes) ? i.CPAL : Sa(e.palettes)), e.colorGlyphs && e.colorGlyphs.length > 0 && (g.COLR = i?.COLR && JSON.stringify(Ft(i, r)) === JSON.stringify(e.colorGlyphs) ? i.COLR : Ca(e.colorGlyphs, r, i?.COLR)), e.tables) for (let [t, n] of Object.entries(e.tables)) t === "COLR" && Array.isArray(e.colorGlyphs) || t === "CPAL" && Array.isArray(e.palettes) || ["fvar", "avar"].includes(t) && Array.isArray(e.axes) && e.axes.length === 0 || t === "GSUB" && Array.isArray(e.substitutions) || t === "kern" && (ne || !O) || g[t] || (g[t] = n);
-	let re;
-	if (e._header) re = {
+	}, li(b.gasp.gaspRanges, i?.gasp?.gaspRanges) && (b.gasp = i.gasp)), e.cvt?.length && (b["cvt "] = { values: e.cvt }), e.fpgm?.length && (b.fpgm = { instructions: e.fpgm }), e.prep?.length && (b.prep = { instructions: e.prep }), e.features && (e.features.GPOS && !b.GPOS && (b.GPOS = e.features.GPOS), e.features.GDEF && (b.GDEF = e.features.GDEF));
+	let ue = i?.GSUB && !i.GSUB._raw && _t(i.GSUB, r), de = ue && JSON.stringify(ue.substitutions) === JSON.stringify(e.substitutions || []) && JSON.stringify(ue.rawLookups) === JSON.stringify(e._rawGSUBLookups || []) && JSON.stringify(Ie(i.GSUB)) === JSON.stringify(e.substitutionMetadata);
+	i?.GSUB?._raw || de ? b.GSUB = i.GSUB : e.substitutions && e.substitutions.length > 0 ? b.GSUB = ue && Fa(i.GSUB, ue, e, r) || Ia(e.substitutions, e._rawGSUBLookups || [], r, e.substitutionMetadata) : e._rawGSUBLookups && e._rawGSUBLookups.length > 0 && (b.GSUB = ue && Fa(i.GSUB, ue, e, r) || La(e._rawGSUBLookups, e.substitutionMetadata)), e.features?.GSUB && !b.GSUB && (b.GSUB = e.features.GSUB), e.palettes && e.palettes.length > 0 && (b.CPAL = i?.CPAL && JSON.stringify(Pt(i)) === JSON.stringify(e.palettes) ? i.CPAL : Qa(e.palettes)), e.colorGlyphs && e.colorGlyphs.length > 0 && (b.COLR = i?.COLR && JSON.stringify(Ft(i, r)) === JSON.stringify(e.colorGlyphs) ? i.COLR : $a(e.colorGlyphs, r, i?.COLR)), fi(e, b, se);
+	let fe;
+	if (e._header) fe = {
 		...e._header,
-		numTables: Object.keys(g).length
+		numTables: Object.keys(b).length
 	};
 	else {
-		let e = Object.keys(g).length, t = Math.floor(Math.log2(e)), n = 2 ** t * 16, r = e * 16 - n;
-		re = {
-			sfVersion: d || s ? 1330926671 : 65536,
+		let e = Object.keys(b).length, t = Math.floor(Math.log2(e)), n = 2 ** t * 16, r = e * 16 - n;
+		fe = {
+			sfVersion: p || l ? 1330926671 : 65536,
 			numTables: e,
 			searchRange: n,
 			entrySelector: t,
@@ -5565,16 +5949,16 @@ function ri(e) {
 		};
 	}
 	return {
-		header: re,
-		tables: g
+		header: fe,
+		tables: b
 	};
 }
-function ii(e, t, n) {
+function Pi(e, t, n) {
 	let r = Infinity, i = Infinity, a = -Infinity, o = -Infinity, s = 0, c = 0, l = 0, u = Infinity, d = Infinity, f = -Infinity, p = Infinity, m = 0, h = /* @__PURE__ */ new Set();
 	for (let [t, g] of e.entries()) {
 		let e = g.advanceWidth || 0;
 		c += e, e !== 0 && l++, e > s && (s = e);
-		let _ = n ? n.glyphs[t] : ai(g);
+		let _ = n ? n.glyphs[t] : Fi(g);
 		if (_) {
 			_.xMin < r && (r = _.xMin), _.yMin < i && (i = _.yMin), _.xMax > a && (a = _.xMax), _.yMax > o && (o = _.yMax);
 			let t = g.leftSideBearing ?? 0, n = e - (t + (_.xMax - _.xMin)), s = t + (_.xMax - _.xMin);
@@ -5584,7 +5968,7 @@ function ii(e, t, n) {
 		for (let e of v) e < p && (p = e), e > m && (m = e), h.add(e);
 	}
 	r === Infinity && (r = 0), i === Infinity && (i = 0), a === -Infinity && (a = 0), o === -Infinity && (o = 0), u === Infinity && (u = 0), d === Infinity && (d = 0), f === -Infinity && (f = 0), p === Infinity && (p = 0), m === 0 && (m = 0);
-	let g = oi(e, "xyvw", t.ascender ? Math.round(t.ascender / 2) : 0), _ = oi(e, "HIKLEFJMNTZBDPRAGOQSUVWXY", o);
+	let g = Ii(e, "xyvw", t.ascender ? Math.round(t.ascender / 2) : 0), _ = Ii(e, "HIKLEFJMNTZBDPRAGOQSUVWXY", o);
 	return {
 		xMin: r,
 		yMin: i,
@@ -5602,7 +5986,7 @@ function ii(e, t, n) {
 		unicodeRanges: h
 	};
 }
-function ai(e) {
+function Fi(e) {
 	if (e.contours && e.contours.length > 0) {
 		let t = Infinity, n = Infinity, r = -Infinity, i = -Infinity, a = !1;
 		for (let o of e.contours) for (let e of o) {
@@ -5622,27 +6006,27 @@ function ai(e) {
 	}
 	return null;
 }
-function oi(e, t, n) {
+function Ii(e, t, n) {
 	for (let n of t) {
 		let t = n.charCodeAt(0), r = e.find((e) => (e.unicodes || (e.unicode ? [e.unicode] : [])).includes(t));
 		if (r) {
-			let e = ai(r);
+			let e = Fi(r);
 			if (e) return e.yMax;
 		}
 	}
 	return n || 0;
 }
-function si(e) {
+function Li(e) {
 	return {
 		isBold: e.isBold === void 0 ? (e.weightClass || 400) === 700 : !!e.isBold,
 		isItalic: e.isItalic === void 0 ? (e.italicAngle || 0) !== 0 : !!e.isItalic
 	};
 }
-function ci(e, t) {
+function Ri(e, t) {
 	let n;
 	if (e.macStyle !== void 0) n = e.macStyle;
 	else {
-		let { isBold: t, isItalic: r } = si(e);
+		let { isBold: t, isItalic: r } = Li(e);
 		n = 0, t && (n |= 1), r && (n |= 2);
 	}
 	return {
@@ -5666,7 +6050,7 @@ function ci(e, t) {
 		glyphDataFormat: 0
 	};
 }
-function li(e, t, n) {
+function zi(e, t, n) {
 	return {
 		majorVersion: 1,
 		minorVersion: 0,
@@ -5688,7 +6072,7 @@ function li(e, t, n) {
 		numberOfHMetrics: n
 	};
 }
-function ui(e, t) {
+function Bi(e, t) {
 	if (t) return {
 		version: 20480,
 		numGlyphs: e.length
@@ -5741,10 +6125,10 @@ function ui(e, t) {
 		maxComponentDepth: s
 	};
 }
-function di(e, t) {
+function Vi(e, t) {
 	let n = e.fsSelection;
 	if (n === void 0) {
-		let { isBold: t, isItalic: r } = si(e);
+		let { isBold: t, isItalic: r } = Li(e);
 		n = 0, t && (n |= 32), r && (n |= 1), !t && !r && (n |= 64), n |= 128;
 	}
 	let r = en(t.unicodeRanges), i = t.unicodeRanges.has(32);
@@ -5799,15 +6183,15 @@ function di(e, t) {
 		usMaxContext: 0
 	};
 }
-function fi(e) {
+function Hi(e) {
 	let t = [], n = {
 		0: e.copyright || "",
 		1: e.familyName || "",
 		2: e.styleName || "",
-		3: e.uniqueID || mi(e),
+		3: e.uniqueID || Wi(e),
 		4: e.fullName || `${e.familyName || ""} ${e.styleName || ""}`.trim(),
 		5: e.version || "Version 1.000",
-		6: e.postScriptName || hi(e),
+		6: e.postScriptName || Gi(e),
 		7: e.trademark || "",
 		8: e.manufacturer || "",
 		9: e.designer || "",
@@ -5846,31 +6230,31 @@ function fi(e) {
 		names: t
 	};
 }
-function pi(e, t, n) {
+function Ui(e, t) {
 	if (!t?.names?.length) return e;
-	let r = (e) => `${e.platformID},${e.encodingID},${e.languageID},${e.nameID}`, i = new Set(e.names.map(r)), a = e.names.slice();
-	for (let e of t.names) i.has(r(e)) || (a.push({
+	let n = (e) => `${e.platformID},${e.encodingID},${e.languageID},${e.nameID}`, r = new Set(e.names.map(n)), i = e.names.slice();
+	for (let e of t.names) r.has(n(e)) || (i.push({
 		platformID: e.platformID,
 		encodingID: e.encodingID,
 		languageID: e.languageID,
 		nameID: e.nameID,
 		value: e.value
-	}), i.add(r(e)));
-	let o = {
+	}), r.add(n(e)));
+	let a = {
 		version: e.version,
-		names: a
+		names: i
 	};
-	return t.version === 1 && t.langTagRecords?.length && (o.version = 1, o.langTagRecords = t.langTagRecords.map((e) => ({ ...e }))), o;
+	return t.version === 1 && t.langTagRecords?.length && (a.version = 1, a.langTagRecords = t.langTagRecords.map((e) => ({ ...e }))), a;
 }
-function mi(e) {
+function Wi(e) {
 	let t = e.fullName || `${e.familyName || ""} ${e.styleName || ""}`.trim();
 	return e.manufacturer ? `${e.manufacturer}: ${t}` : t;
 }
-function hi(e) {
+function Gi(e) {
 	let t = (e) => (e || "").replace(/[^\x21-\x7e]/g, "").replace(/[[\](){}<>/%]/g, "");
 	return `${t(e.familyName)}-${t(e.styleName) || "Regular"}`.slice(0, 63);
 }
-function gi(e, t, n = !1) {
+function Ki(e, t, n = !1) {
 	let r = {
 		italicAngle: e.italicAngle || 0,
 		underlinePosition: e.underlinePosition ?? Math.round(-(e.unitsPerEm || 1e3) * .1),
@@ -5890,7 +6274,7 @@ function gi(e, t, n = !1) {
 		glyphNames: t.map((e) => String(e.name ?? ".notdef"))
 	};
 }
-function _i(e) {
+function qi(e) {
 	let t = /* @__PURE__ */ new Map(), n = !1;
 	for (let r = 0; r < e.length; r++) {
 		let i = e[r], a = i.unicodes || (i.unicode == null ? [] : [i.unicode]);
@@ -5898,7 +6282,7 @@ function _i(e) {
 	}
 	let r = [...t.entries()].sort((e, t) => e[0] - t[0]), i = [], a = [];
 	if (n) {
-		let e = vi(r);
+		let e = Ji(r);
 		i.push({
 			format: 12,
 			language: 0,
@@ -5915,7 +6299,7 @@ function _i(e) {
 	}
 	let o = r.filter(([e]) => e <= 65535);
 	if (o.length > 0 || i.length === 0) {
-		let { segments: e, glyphIdArray: t } = yi(o), n = i.length;
+		let { segments: e, glyphIdArray: t } = Yi(o), n = i.length;
 		i.push({
 			format: 4,
 			language: 0,
@@ -5937,7 +6321,7 @@ function _i(e) {
 		subtables: i
 	};
 }
-function vi(e) {
+function Ji(e) {
 	if (e.length === 0) return [];
 	let t = [], n = e[0][0], r = e[0][1], i = n, a = r;
 	for (let o = 1; o < e.length; o++) {
@@ -5954,7 +6338,7 @@ function vi(e) {
 		startGlyphID: r
 	}), t;
 }
-function yi(e) {
+function Yi(e) {
 	let t = [], n = [], r = e[e.length - 1], i = r?.[0] === 65535, a = {
 		startCode: 65535,
 		endCode: 65535,
@@ -5985,7 +6369,7 @@ function yi(e) {
 		glyphIdArray: n
 	};
 }
-function bi(e) {
+function Xi(e) {
 	return {
 		hMetrics: e.map((e) => ({
 			advanceWidth: e.advanceWidth || 0,
@@ -5994,12 +6378,12 @@ function bi(e) {
 		leftSideBearings: []
 	};
 }
-function xi(e) {
+function Zi(e) {
 	let t = 0, n = Infinity, r = Infinity, i = -Infinity;
 	for (let a of e) {
 		let e = a.advanceHeight || 0;
 		e > t && (t = e);
-		let o = ai(a);
+		let o = Fi(a);
 		if (o) {
 			let t = a.topSideBearing ?? 0, s = o.yMax - o.yMin, c = e - (t + s), l = t + s;
 			t < n && (n = t), c < r && (r = c), l > i && (i = l);
@@ -6025,7 +6409,7 @@ function xi(e) {
 		numOfLongVerMetrics: e.length
 	};
 }
-function Si(e) {
+function Qi(e) {
 	return {
 		vMetrics: e.map((e) => ({
 			advanceHeight: e.advanceHeight || 0,
@@ -6034,7 +6418,7 @@ function Si(e) {
 		topSideBearings: []
 	};
 }
-function Ci(e) {
+function $i(e) {
 	let t = /* @__PURE__ */ new Map();
 	for (let n = 0; n < e.length; n++) {
 		let r = e[n] && e[n].name;
@@ -6042,7 +6426,7 @@ function Ci(e) {
 	}
 	let n = e.map((e) => {
 		if (e.contours && e.contours.length > 0) {
-			let t = Jt(e.contours) ? e.contours.map(Ut) : e.contours, n = ai({ contours: t });
+			let t = Jt(e.contours) ? e.contours.map(Ut) : e.contours, n = Fi({ contours: t });
 			return {
 				type: "simple",
 				xMin: n ? n.xMin : 0,
@@ -6060,18 +6444,18 @@ function Ci(e) {
 			yMin: 0,
 			xMax: 0,
 			yMax: 0,
-			components: e.components.map((e) => ee(e, t)),
+			components: e.components.map((e) => k(e, t)),
 			instructions: e.instructions || []
 		} : null;
 	});
 	for (let e of n) {
 		if (e?.type !== "composite") continue;
-		let t = ai({ contours: ne(n, e) });
+		let t = Fi({ contours: te(n, e) });
 		t && Object.assign(e, t);
 	}
 	return { glyphs: n };
 }
-function wi(e) {
+function ea(e) {
 	let t = Math.round(e);
 	if (t >= -107 && t <= 107) return [t + 139];
 	if (t >= 108 && t <= 1131) {
@@ -6089,10 +6473,10 @@ function wi(e) {
 		n & 255
 	];
 }
-function Ti(e, t, n = {}) {
+function ta(e, t, n = {}) {
 	if (!Number.isFinite(t)) return e;
 	let { globalSubrs: r = [], localSubrs: i = [], nominalWidthX: a = 0, defaultWidthX: o = 0 } = n;
-	if (!Ei(e)) return e;
+	if (!na(e)) return e;
 	let s = null;
 	try {
 		s = je(e, r, i);
@@ -6100,12 +6484,12 @@ function Ti(e, t, n = {}) {
 		return e;
 	}
 	if (s.width !== null && s.width !== void 0 || !s.contours || s.contours.length === 0 || t === o) return e;
-	let c = wi(t - a), l = Array(c.length + e.length);
+	let c = ea(t - a), l = Array(c.length + e.length);
 	for (let e = 0; e < c.length; e++) l[e] = c[e];
 	for (let t = 0; t < e.length; t++) l[c.length + t] = e[t];
 	return l;
 }
-function Ei(e) {
+function na(e) {
 	if (!e || e.length === 0) return !1;
 	let t = 0;
 	for (; t < e.length;) {
@@ -6131,7 +6515,7 @@ function Ei(e) {
 	}
 	return !1;
 }
-function Di(e, t, n) {
+function ra(e, t, n) {
 	if (n?.fonts?.[0] && n.fonts[0].charStrings.length <= t.length) {
 		let r = structuredClone(n), i = n.fonts[0];
 		if (!i.topDict?.FontMatrix && e.unitsPerEm !== 1e3 && !i.fdArray?.length) {
@@ -6163,18 +6547,18 @@ function Di(e, t, n) {
 				if (i.fdArray?.length || i.topDict?.ROS) throw Error("Editing CID CFF outlines requires per-FD compilation support.");
 				return d(e.contours || [], (e.advanceWidth || 0) - r.nominalWidthX);
 			}
-			return Ti(e.charString || i.charStrings[t], e.advanceWidth, r);
+			return ta(e.charString || i.charStrings[t], e.advanceWidth, r);
 		}), r;
 	}
-	let r = e.postScriptName || hi(e), i = t.slice(1).map((e) => e.name || ".notdef"), a = t.map((e) => {
+	let r = e.postScriptName || Gi(e), i = t.slice(1).map((e) => e.name || ".notdef"), a = t.map((e) => {
 		let t = Number.isFinite(e.advanceWidth) ? e.advanceWidth : void 0;
-		return e.charString && e.charString.length > 0 ? Ti(e.charString, t) : d(e.contours || [], t);
+		return e.charString && e.charString.length > 0 ? ta(e.charString, t) : d(e.contours || [], t);
 	}), o = [];
 	function s(e) {
 		let t = 391 + o.length;
 		return o.push(e), t;
 	}
-	let c = e.fullName || `${e.familyName || ""} ${e.styleName || ""}`.trim(), l = e.familyName || "", u = Oi(e.weightClass), f = i.map((e) => s(e)), p = e.unitsPerEm || 1e3, m = {
+	let c = e.fullName || `${e.familyName || ""} ${e.styleName || ""}`.trim(), l = e.familyName || "", u = ia(e.weightClass), f = i.map((e) => s(e)), p = e.unitsPerEm || 1e3, m = {
 		FullName: s(c),
 		FamilyName: s(l),
 		Weight: s(u),
@@ -6212,13 +6596,13 @@ function Di(e, t, n) {
 		}]
 	};
 }
-function Oi(e) {
+function ia(e) {
 	return !e || e <= 400 ? "Regular" : e <= 500 ? "Medium" : e <= 600 ? "SemiBold" : e <= 700 ? "Bold" : e <= 800 ? "ExtraBold" : "Black";
 }
-function ki(e, t) {
-	return Ai(Mi(e, t).pairs, !1);
+function aa(e, t) {
+	return oa(ca(e, t).pairs, !1);
 }
-function Ai(e, t) {
+function oa(e, t) {
 	if (e.length === 0) return null;
 	let n = e.length;
 	if (!t && 14 + n * 6 > 65535 || n >= 16384) throw Error("Too many pairs for a single kern Format 0 subtable; use GPOS.");
@@ -6244,21 +6628,21 @@ function Ai(e, t) {
 		}]
 	};
 }
-function ji(e, t, n, r) {
+function sa(e, t, n, r) {
 	let i = e.formatVariant === "apple", a = e.subtables?.[0];
 	if (e.subtables?.length !== 1 || a.format !== 0 || a.coverage !== +!i || !a.pairs || JSON.stringify(t.classes || []) !== JSON.stringify(n.kerningClasses || [])) throw Error("Editing complex legacy kerning requires an explicit kerningFormat.");
-	let o = (e) => e.left * 65536 + e.right, s = new Map(a.pairs.map((e) => [o(e), e])), c = new Map(Mi(t.pairs, r).pairs.map((e) => [o(e), e.value]));
-	for (let e of Mi(n.kerning || [], r).pairs) {
+	let o = (e) => e.left * 65536 + e.right, s = new Map(a.pairs.map((e) => [o(e), e])), c = new Map(ca(t.pairs, r).pairs.map((e) => [o(e), e.value]));
+	for (let e of ca(n.kerning || [], r).pairs) {
 		let t = o(e);
 		c.get(t) !== e.value && s.set(t, e), c.delete(t);
 	}
 	for (let e of c.keys()) s.delete(e);
-	return Ai([...s.values()].sort((e, t) => o(e) - o(t)), i);
+	return oa([...s.values()].sort((e, t) => o(e) - o(t)), i);
 }
-function Mi(e, t) {
-	let n = ra(t), r = /* @__PURE__ */ new Map();
+function ca(e, t) {
+	let n = Na(t), r = /* @__PURE__ */ new Map();
 	for (let i of e) {
-		let e = ia(i.left, t, n), a = ia(i.right, t, n);
+		let e = Pa(i.left, t, n), a = Pa(i.right, t, n);
 		if (e === void 0 || a === void 0) throw Error(`Unknown glyph reference in kerning pair ${i.left}/${i.right}.`);
 		r.set(e * 65536 + a, {
 			left: e,
@@ -6271,20 +6655,20 @@ function Mi(e, t) {
 		nameToIndex: n
 	};
 }
-function Ni(e, t, n) {
+function la(e, t, n) {
 	switch (n) {
 		case "kern-ot-f0":
-		case "gpos+kern": return ki(e, t);
-		case "kern-ot-f2": return Pi(e, t);
-		case "kern-apple-f0": return Fi(e, t);
-		case "kern-apple-f3": return Ii(e, t);
-		default: return ki(e, t);
+		case "gpos+kern": return aa(e, t);
+		case "kern-ot-f2": return ua(e, t);
+		case "kern-apple-f0": return da(e, t);
+		case "kern-apple-f3": return fa(e, t);
+		default: return aa(e, t);
 	}
 }
-function Pi(e, t) {
-	let { pairs: n } = Mi(e, t);
+function ua(e, t) {
+	let { pairs: n } = ca(e, t);
 	if (n.length === 0) return null;
-	let { leftClasses: r, rightClasses: i, valueMatrix: a, leftGlyphToClass: o, rightGlyphToClass: s } = Li(n), c = r.length, l = i.length, u = l * 2, d = Array.from(o.keys()).sort((e, t) => e - t), f = Array.from(s.keys()).sort((e, t) => e - t), p = d.length > 0 ? d[0] : 0, m = d.length > 0 ? d[d.length - 1] - p + 1 : 0, h = f.length > 0 ? f[0] : 0, g = f.length > 0 ? f[f.length - 1] - h + 1 : 0, _ = 4 + m * 2, v = 4 + g * 2;
+	let { leftClasses: r, rightClasses: i, valueMatrix: a, leftGlyphToClass: o, rightGlyphToClass: s } = pa(n), c = r.length, l = i.length, u = l * 2, d = Array.from(o.keys()).sort((e, t) => e - t), f = Array.from(s.keys()).sort((e, t) => e - t), p = d.length > 0 ? d[0] : 0, m = d.length > 0 ? d[d.length - 1] - p + 1 : 0, h = f.length > 0 ? f[0] : 0, g = f.length > 0 ? f[f.length - 1] - h + 1 : 0, _ = 4 + m * 2, v = 4 + g * 2;
 	c * l * 2;
 	let y = 8 + _, b = y + v, x = [];
 	for (let e = 0; e < m; e++) {
@@ -6324,16 +6708,16 @@ function Pi(e, t) {
 		}]
 	};
 }
-function Fi(e, t) {
-	return Ai(Mi(e, t).pairs, !0);
+function da(e, t) {
+	return oa(ca(e, t).pairs, !0);
 }
-function Ii(e, t) {
-	let { pairs: n } = Mi(e, t);
+function fa(e, t) {
+	let { pairs: n } = ca(e, t);
 	if (n.length === 0) return null;
-	let { leftClasses: r, rightClasses: i, valueMatrix: a, leftGlyphToClass: o, rightGlyphToClass: s } = Li(n), c = r.length, l = i.length, u = /* @__PURE__ */ new Set();
+	let { leftClasses: r, rightClasses: i, valueMatrix: a, leftGlyphToClass: o, rightGlyphToClass: s } = pa(n), c = r.length, l = i.length, u = /* @__PURE__ */ new Set();
 	u.add(0);
 	for (let e of a) for (let t of e) u.add(t);
-	if (c > 255 || l > 255 || u.size > 255) return Fi(e, t);
+	if (c > 255 || l > 255 || u.size > 255) return da(e, t);
 	let d = Array.from(u).sort((e, t) => e - t), f = /* @__PURE__ */ new Map();
 	for (let e = 0; e < d.length; e++) f.set(d[e], e);
 	let p = t.length, m = Array(p).fill(0), h = Array(p).fill(0);
@@ -6364,7 +6748,7 @@ function Ii(e, t) {
 		}]
 	};
 }
-function Li(e) {
+function pa(e) {
 	let t = /* @__PURE__ */ new Map(), n = /* @__PURE__ */ new Set();
 	for (let { left: r, right: i, value: a } of e) t.has(r) || t.set(r, /* @__PURE__ */ new Map()), t.get(r).set(i, a), n.add(i);
 	let r = /* @__PURE__ */ new Map();
@@ -6397,11 +6781,11 @@ function Li(e) {
 		rightGlyphToClass: u
 	};
 }
-function Ri(e, t) {
-	let { pairs: n } = Mi(e, t);
-	return n.length === 0 ? null : zi([Ui(n)]);
+function ma(e, t) {
+	let { pairs: n } = ca(e, t);
+	return n.length === 0 ? null : ha([ya(n)]);
 }
-function zi(e) {
+function ha(e) {
 	return !e || e.length === 0 ? null : {
 		majorVersion: 1,
 		minorVersion: 0,
@@ -6426,7 +6810,7 @@ function zi(e) {
 		lookupList: { lookups: e }
 	};
 }
-function Bi(e) {
+function ga(e) {
 	let t = /* @__PURE__ */ new Set(), n = /* @__PURE__ */ new WeakSet(), r = 0, i = (e, a = 0) => {
 		if (++r > 1e7 || a > 64) throw Error("Layout dependency traversal exceeds the complexity limit.");
 		if (!(!e || typeof e != "object") && !n.has(e)) {
@@ -6436,8 +6820,8 @@ function Bi(e) {
 	};
 	return i(e), t;
 }
-function Vi(e, t, n, r) {
-	let i = Bi(e.lookupList), a = e.featureList.featureRecords, o = new Set(a.filter((e) => e.featureTag === "kern").flatMap((e) => e.feature.lookupListIndices));
+function _a(e, t, n, r) {
+	let i = ga(e.lookupList), a = e.featureList.featureRecords, o = new Set(a.filter((e) => e.featureTag === "kern").flatMap((e) => e.feature.lookupListIndices));
 	if (!o.size) return null;
 	let s = structuredClone(e), c = (e, t) => JSON.stringify([T(r, e), T(r, t)]), l = new Map(n.pairs.map((e) => [c(e.left, e.right), e.value])), u = new Map((t.kerning || []).map((e) => [c(e.left, e.right), e.value])), d = new Set([...l.keys(), ...u.keys()].filter((e) => l.get(e) !== u.get(e))), f = JSON.stringify(n.classes || []) !== JSON.stringify(t.kerningClasses || []), p = /* @__PURE__ */ new Set(), m = a.filter((e) => e.featureTag === "kern").length > 1 || !!s.featureVariations;
 	for (let e of o) {
@@ -6466,10 +6850,10 @@ function Vi(e, t, n, r) {
 	if (m) throw Error("Kerning edit requires unsupported reconstruction of retained class, variable, flagged or shared positioning; edit raw GPOS explicitly.");
 	return null;
 }
-function Hi(e, t, n) {
-	return Xi(e, [Ui(Mi(t, n).pairs)]);
+function va(e, t, n) {
+	return Ea(e, [ya(ca(t, n).pairs)]);
 }
-function Ui(e) {
+function ya(e) {
 	let t = /* @__PURE__ */ new Map();
 	for (let { left: n, right: r, value: i } of e) t.has(n) || t.set(n, []), t.get(n).push({
 		secondGlyph: r,
@@ -6495,7 +6879,7 @@ function Ui(e) {
 		}]
 	};
 }
-function Wi(e) {
+function ba(e) {
 	let t = Array.from(e.entries()).sort((e, t) => e[0] - t[0]), n = [];
 	for (let [e, r] of t) {
 		let t = n[n.length - 1];
@@ -6510,7 +6894,7 @@ function Wi(e) {
 		ranges: n
 	};
 }
-function Gi(e) {
+function xa(e) {
 	let t = [];
 	for (let n = 0; n < e.length; n++) {
 		let r = e[n], i = t[t.length - 1];
@@ -6525,7 +6909,7 @@ function Gi(e) {
 		ranges: t
 	};
 }
-function Ki(e, t, n) {
+function Sa(e, t, n) {
 	if (typeof e == "string" && e.startsWith("@")) {
 		let r = t[e.slice(1)];
 		if (!r) return [];
@@ -6539,14 +6923,14 @@ function Ki(e, t, n) {
 	let r = n.get(e);
 	return r === void 0 ? [] : [r];
 }
-function qi(e, t) {
+function Ca(e, t) {
 	let n = /* @__PURE__ */ new Map();
 	for (let e = 0; e < t.length; e++) t[e].name && n.set(t[e].name, e);
 	let { leftClasses: r = {}, rightClasses: i = {}, pairs: a = [] } = e, o = /* @__PURE__ */ new Map(), s = /* @__PURE__ */ new Map(), c = [null], l = [null];
 	function u(e, t, r, i) {
 		if (r.has(e)) return r.get(e);
 		let a = i.length;
-		return i.push(Ki(e, t, n)), r.set(e, a), a;
+		return i.push(Sa(e, t, n)), r.set(e, a), a;
 	}
 	let d = [];
 	for (let e of a) {
@@ -6585,18 +6969,18 @@ function qi(e, t) {
 		lookupFlag: 0,
 		subtables: [{
 			format: 2,
-			coverage: Gi(Array.from(m.keys()).sort((e, t) => e - t)),
+			coverage: xa(Array.from(m.keys()).sort((e, t) => e - t)),
 			valueFormat1: 4,
 			valueFormat2: 0,
-			classDef1: Wi(m),
-			classDef2: Wi(h),
+			classDef1: ba(m),
+			classDef2: ba(h),
 			class1Count: f,
 			class2Count: p,
 			class1Records: g
 		}]
 	};
 }
-function Ji(e, t) {
+function wa(e, t) {
 	if (!Array.isArray(e)) return [];
 	let n = /* @__PURE__ */ new Set();
 	for (let e of t) e.name && n.add(e.name);
@@ -6623,19 +7007,19 @@ function Ji(e, t) {
 	}
 	return i;
 }
-function Yi(e, t, n) {
+function Ta(e, t, n) {
 	let r = [], i = t ? [...t] : [], a = Array.isArray(e) ? e : [];
 	for (let e of a) {
 		if (!e || !Array.isArray(e.pairs) || e.pairs.length === 0) continue;
-		let t = qi(e, n);
-		t ? r.push(t) : i = Ji([e], n).concat(i);
+		let t = Ca(e, n);
+		t ? r.push(t) : i = wa([e], n).concat(i);
 	}
 	if (i.length > 0) {
-		let { pairs: e } = Mi(i, n), t = Ui(e);
+		let { pairs: e } = ca(i, n), t = ya(e);
 		if (!r.length) return [t];
 		r[0].subtables.unshift(t.subtables[0]);
 		for (let t of r.slice(1)) {
-			let n = Ui(e.map((e) => ({
+			let n = ya(e.map((e) => ({
 				...e,
 				value: 0
 			})));
@@ -6644,7 +7028,7 @@ function Yi(e, t, n) {
 	}
 	return r;
 }
-function Xi(e, t) {
+function Ea(e, t) {
 	if (!t || t.length === 0) return null;
 	let n = JSON.parse(JSON.stringify(e));
 	if (!n.scriptList?.scriptRecords || !n.featureList?.featureRecords || !n.lookupList?.lookups) return null;
@@ -6670,10 +7054,10 @@ function Xi(e, t) {
 	}
 	return n;
 }
-function Zi(e, t) {
+function Da(e, t) {
 	let { axes: n, instances: r = [] } = e, i = e.tables?.fvar, a = Math.max(255, ...t.names.map((e) => e.nameID)) + 1, o = n.map((e) => {
 		let n = i?.axes.find((t) => t.axisTag === e.tag), r = n?.axisNameID ?? a++;
-		return Qi(t, r, e.name || e.tag), {
+		return Oa(t, r, e.name || e.tag), {
 			axisTag: e.tag,
 			minValue: e.min,
 			defaultValue: e.default,
@@ -6683,7 +7067,7 @@ function Zi(e, t) {
 		};
 	}), s = r.map((e, r) => {
 		let o = i?.instances[r], s = o?.subfamilyNameID ?? a++;
-		Qi(t, s, e.name);
+		Oa(t, s, e.name);
 		let c = n.map((t) => e.coordinates[t.tag] ?? t.default), l = {
 			subfamilyNameID: s,
 			flags: o?.flags || 0,
@@ -6691,7 +7075,7 @@ function Zi(e, t) {
 		};
 		if (e.postScriptName) {
 			let n = o?.postScriptNameID === 65535 ? a++ : o?.postScriptNameID ?? a++;
-			Qi(t, n, e.postScriptName), l.postScriptNameID = n;
+			Oa(t, n, e.postScriptName), l.postScriptNameID = n;
 		}
 		return l;
 	});
@@ -6705,7 +7089,7 @@ function Zi(e, t) {
 		instances: s
 	};
 }
-function Qi(e, t, n) {
+function Oa(e, t, n) {
 	if (!n) return;
 	let r = [
 		{
@@ -6735,12 +7119,12 @@ function Qi(e, t, n) {
 		r ? r.value = n : e.names.push(i);
 	}
 }
-function $i(e, t) {
+function ka(e, t) {
 	let { axes: n } = e, r = 256;
 	for (let e of t.names) e.nameID >= r && (r = e.nameID + 1);
 	let i = n.map((e) => {
 		let n = r++;
-		return Qi(t, n, e.name || e.tag), {
+		return Oa(t, n, e.name || e.tag), {
 			axisTag: e.tag,
 			axisNameID: n,
 			axisOrdering: 0
@@ -6748,7 +7132,7 @@ function $i(e, t) {
 	}), a = [];
 	for (let e = 0; e < n.length; e++) {
 		let i = n[e], o = r++;
-		Qi(t, o, i.name || i.tag), a.push({
+		Oa(t, o, i.name || i.tag), a.push({
 			format: 1,
 			axisIndex: e,
 			flags: 2,
@@ -6757,7 +7141,7 @@ function $i(e, t) {
 		});
 	}
 	let o = r++;
-	return Qi(t, o, "Regular"), {
+	return Oa(t, o, "Regular"), {
 		majorVersion: 1,
 		minorVersion: 1,
 		designAxes: i,
@@ -6765,12 +7149,12 @@ function $i(e, t) {
 		elidedFallbackNameID: o
 	};
 }
-function ea(e, t) {
+function Aa(e, t) {
 	let { axes: n, axisStyles: r } = e, i = 256;
 	for (let e of t.names) e.nameID >= i && (i = e.nameID + 1);
 	let a = n.map((e) => {
 		let n = i++;
-		return Qi(t, n, e.name || e.tag), {
+		return Oa(t, n, e.name || e.tag), {
 			axisTag: e.tag,
 			axisNameID: n,
 			axisOrdering: 0
@@ -6780,7 +7164,7 @@ function ea(e, t) {
 	let s = [];
 	if (r.values) for (let e of r.values) {
 		let n = i++;
-		if (Qi(t, n, e.name || ""), e._raw) s.push({
+		if (Oa(t, n, e.name || ""), e._raw) s.push({
 			...e._raw,
 			valueNameID: n
 		});
@@ -6820,7 +7204,7 @@ function ea(e, t) {
 		});
 	}
 	let c = i++;
-	return Qi(t, c, r.elidedFallbackName || "Regular"), {
+	return Oa(t, c, r.elidedFallbackName || "Regular"), {
 		majorVersion: 1,
 		minorVersion: 1,
 		designAxes: a,
@@ -6828,7 +7212,7 @@ function ea(e, t) {
 		elidedFallbackNameID: c
 	};
 }
-function ta(e) {
+function ja(e) {
 	let { axes: t, axisMapping: n } = e;
 	return {
 		majorVersion: 1,
@@ -6862,7 +7246,7 @@ function ta(e) {
 		})
 	};
 }
-function na(e) {
+function Ma(e) {
 	let { axes: t, metricVariations: n } = e, { regions: r, metrics: i } = n, a = {};
 	for (let e = 0; e < t.length; e++) a[t[e].tag] = e;
 	let o = r.map((e) => {
@@ -6942,18 +7326,18 @@ function na(e) {
 		}
 	};
 }
-function ra(e) {
+function Na(e) {
 	let t = /* @__PURE__ */ new Map();
 	for (let n = 0; n < e.length; n++) e[n].name && t.set(e[n].name, n);
 	return t;
 }
-function ia(e, t, n) {
+function Pa(e, t, n) {
 	if (typeof e == "string" && n.has(e)) return n.get(e);
 	let r = T(t, e);
 	if (r !== void 0) return n.get(r);
 }
-function aa(e, t, n, r) {
-	let i = t.substitutions, a = n.substitutions || [], o = Bi(e.lookupList), s = (e, t) => JSON.stringify(e) === JSON.stringify(t), c = new Set(i.map((e) => e.lookup?.id)), l = !s(Ie(e), n.substitutionMetadata), u = a.some((e) => !c.has(e.lookup?.id));
+function Fa(e, t, n, r) {
+	let i = t.substitutions, a = n.substitutions || [], o = ga(e.lookupList), s = (e, t) => JSON.stringify(e) === JSON.stringify(t), c = new Set(i.map((e) => e.lookup?.id)), l = !s(Ie(e), n.substitutionMetadata), u = a.some((e) => !c.has(e.lookup?.id));
 	if (l || u) {
 		if (e.featureVariations || e.lookupList.lookups.some((e) => ![
 			1,
@@ -6964,7 +7348,7 @@ function aa(e, t, n, r) {
 		].includes(e.lookupType)) || e.featureList.featureRecords.some((e) => e.feature.featureParams)) throw Error("Adding GSUB lookups or changing metadata requires explicit raw layout editing for this imported font.");
 		return null;
 	}
-	let d = structuredClone(e), f = ra(r);
+	let d = structuredClone(e), f = Na(r);
 	for (let t of c) {
 		let n = i.filter((e) => e.lookup?.id === t), c = a.filter((e) => e.lookup?.id === t);
 		if (s(n, c)) continue;
@@ -6977,7 +7361,7 @@ function aa(e, t, n, r) {
 			e.lookup
 		])))];
 		if (!l || o.has(t) || l.subtables.length !== 1 || n.some((e) => e.type === "contextual") || u(n).length !== 1 || c.length && !s(u(n), u(c))) throw Error("GSUB edit requires disambiguating shared, contextual or multi-subtable rules; edit raw GSUB explicitly.");
-		d.lookupList.lookups[t] = c.length ? da(c[0].type, c, r, f) : {
+		d.lookupList.lookups[t] = c.length ? Va(c[0].type, c, r, f) : {
 			...l,
 			lookupType: 1,
 			subtables: [{
@@ -7001,14 +7385,14 @@ function aa(e, t, n, r) {
 	for (let e of m) d.lookupList.lookups[e.index] = structuredClone(e.lookup);
 	return d;
 }
-function oa(e, t, n, r = {}) {
-	let i = ra(n), a = [], o = /* @__PURE__ */ new Map(), s = /* @__PURE__ */ new Map(), c = ua(e), l = -1;
+function Ia(e, t, n, r = {}) {
+	let i = Na(n), a = [], o = /* @__PURE__ */ new Map(), s = /* @__PURE__ */ new Map(), c = Ba(e), l = -1;
 	for (let [e, t] of c) {
 		let [r, c] = e.split("\0"), u;
 		if (r === "contextual") {
-			let e = fa(t, n, i, a, s, l);
+			let e = Ha(t, n, i, a, s, l);
 			u = e.lookup, l = e.nextSyntheticLookupId;
-		} else u = da(r, t, n, i);
+		} else u = Va(r, t, n, i);
 		if (!u) continue;
 		let d = a.length;
 		a.push(u);
@@ -7044,7 +7428,7 @@ function oa(e, t, n, r = {}) {
 			n.scripts.has(r) || n.scripts.set(r, /* @__PURE__ */ new Set()), n.scripts.get(r).add(i);
 		}
 	}
-	s.size > 0 && ya(a, s);
+	s.size > 0 && Ya(a, s);
 	let u = [], d = /* @__PURE__ */ new Map();
 	for (let [e, t] of o) d.set(e, u.length), u.push({
 		featureTag: e,
@@ -7068,7 +7452,7 @@ function oa(e, t, n, r = {}) {
 		for (let [a, o] of t) {
 			let t = {
 				lookupOrderOffset: 0,
-				requiredFeatureIndex: ca(r, e, a, d),
+				requiredFeatureIndex: Ra(r, e, a, d),
 				featureIndices: Array.from(o).sort((e, t) => e - t)
 			};
 			a === null ? i = t : n.push({
@@ -7081,7 +7465,7 @@ function oa(e, t, n, r = {}) {
 			for (let [, e] of t) for (let t of e) n.add(t);
 			i = {
 				lookupOrderOffset: 0,
-				requiredFeatureIndex: ca(r, e, null, d),
+				requiredFeatureIndex: Ra(r, e, null, d),
 				featureIndices: Array.from(n).sort((e, t) => e - t)
 			};
 		}
@@ -7093,7 +7477,7 @@ function oa(e, t, n, r = {}) {
 			}
 		});
 	}
-	let m = la(r, d, s), h = {
+	let m = za(r, d, s), h = {
 		majorVersion: r.majorVersion ?? 1,
 		minorVersion: m ? Math.max(r.minorVersion ?? 0, 1) : 0,
 		scriptList: { scriptRecords: p },
@@ -7102,7 +7486,7 @@ function oa(e, t, n, r = {}) {
 	};
 	return m && (h.featureVariations = m), h;
 }
-function sa(e, t = {}) {
+function La(e, t = {}) {
 	let n = [], r = /* @__PURE__ */ new Map(), i = /* @__PURE__ */ new Map();
 	for (let t of e) {
 		i.set(t.index, n.length), n.push(structuredClone(t.lookup));
@@ -7118,7 +7502,7 @@ function sa(e, t = {}) {
 			i.scripts.has(a) || i.scripts.set(a, /* @__PURE__ */ new Set()), i.scripts.get(a).add(o);
 		}
 	}
-	i.size > 0 && ya(n, i);
+	i.size > 0 && Ya(n, i);
 	let a = [], o = /* @__PURE__ */ new Map();
 	for (let [e, t] of r) o.set(e, a.length), a.push({
 		featureTag: e,
@@ -7142,7 +7526,7 @@ function sa(e, t = {}) {
 		for (let [a, s] of n) {
 			let n = {
 				lookupOrderOffset: 0,
-				requiredFeatureIndex: ca(t, e, a, o),
+				requiredFeatureIndex: Ra(t, e, a, o),
 				featureIndices: Array.from(s).sort((e, t) => e - t)
 			};
 			a === null ? r = n : i.push({
@@ -7155,7 +7539,7 @@ function sa(e, t = {}) {
 			for (let [, e] of n) for (let t of e) i.add(t);
 			r = {
 				lookupOrderOffset: 0,
-				requiredFeatureIndex: ca(t, e, null, o),
+				requiredFeatureIndex: Ra(t, e, null, o),
 				featureIndices: Array.from(i).sort((e, t) => e - t)
 			};
 		}
@@ -7167,7 +7551,7 @@ function sa(e, t = {}) {
 			}
 		});
 	}
-	let l = la(t, o, i), u = {
+	let l = za(t, o, i), u = {
 		majorVersion: t.majorVersion ?? 1,
 		minorVersion: l ? Math.max(t.minorVersion ?? 0, 1) : 0,
 		scriptList: { scriptRecords: c },
@@ -7176,11 +7560,11 @@ function sa(e, t = {}) {
 	};
 	return l && (u.featureVariations = l), u;
 }
-function ca(e, t, n, r) {
+function Ra(e, t, n, r) {
 	let i = (e.requiredFeatures || []).find((e) => e.script === t && e.language === n);
 	return i ? r.get(i.feature) ?? 65535 : 65535;
 }
-function la(e, t, n) {
+function za(e, t, n) {
 	if (!e.featureVariations) return null;
 	let r = structuredClone(e.featureVariations);
 	for (let i of r.featureVariationRecords || []) for (let r of i.featureTableSubstitution?.substitutions || []) {
@@ -7189,7 +7573,7 @@ function la(e, t, n) {
 	}
 	return r;
 }
-function ua(e) {
+function Ba(e) {
 	let t = /* @__PURE__ */ new Map();
 	for (let n of e) {
 		let e = n.lookup || {}, r = e.id === void 0 ? `auto:${e.flags || 0}:${e.markFilteringSet ?? ""}:${+!!e.useExtension}` : `id:${e.id}`, i = `${n.type}\0${n.feature}\0${r}`;
@@ -7197,23 +7581,23 @@ function ua(e) {
 	}
 	return t;
 }
-function da(e, t, n, r) {
+function Va(e, t, n, r) {
 	let i;
 	switch (e) {
 		case "single":
-			i = ma(t, n, r);
+			i = Wa(t, n, r);
 			break;
 		case "multiple":
-			i = ha(t, n, r);
+			i = Ga(t, n, r);
 			break;
 		case "alternate":
-			i = ga(t, n, r);
+			i = Ka(t, n, r);
 			break;
 		case "ligature":
-			i = _a(t, n, r);
+			i = qa(t, n, r);
 			break;
 		case "reverse":
-			i = va(t, n, r);
+			i = Ja(t, n, r);
 			break;
 		default: return null;
 	}
@@ -7221,14 +7605,14 @@ function da(e, t, n, r) {
 	let a = t[0]?.lookup;
 	return a && (i.lookupFlag = a.flags || 0, a.markFilteringSet !== void 0 && (i.markFilteringSet = a.markFilteringSet, i.lookupFlag |= 16), a.useExtension && (i.useExtension = !0)), i;
 }
-function fa(e, t, n, r, i, a) {
+function Ha(e, t, n, r, i, a) {
 	let o = [], s = 5;
 	for (let c of e) {
 		let e = [];
 		for (let o of c.actions || []) {
 			let s = o.lookup?.id;
 			if (s === void 0 && (s = a--), !i.has(s)) {
-				let e = o.substitutions || [], a = e[0]?.type, c = da(a, e.map((e) => ({
+				let e = o.substitutions || [], a = e[0]?.type, c = Va(a, e.map((e) => ({
 					...e,
 					lookup: o.lookup
 				})), t, n);
@@ -7241,9 +7625,9 @@ function fa(e, t, n, r, i, a) {
 			});
 		}
 		if (e.length === 0) continue;
-		let l = pa(c.input, t, n);
+		let l = Ua(c.input, t, n);
 		if (l.some((e) => e.glyphs.length === 0)) continue;
-		let u = pa(c.backtrack, t, n), d = pa(c.lookahead, t, n);
+		let u = Ua(c.backtrack, t, n), d = Ua(c.lookahead, t, n);
 		u.length || d.length ? (s = 6, o.push({
 			format: 3,
 			backtrackCoverages: u,
@@ -7270,16 +7654,16 @@ function fa(e, t, n, r, i, a) {
 		nextSyntheticLookupId: a
 	};
 }
-function pa(e, t, n) {
+function Ua(e, t, n) {
 	return (e || []).map((e) => ({
 		format: 1,
-		glyphs: e.map((e) => ia(e, t, n)).filter((e) => e !== void 0).sort((e, t) => e - t)
+		glyphs: e.map((e) => Pa(e, t, n)).filter((e) => e !== void 0).sort((e, t) => e - t)
 	}));
 }
-function ma(e, t, n) {
+function Wa(e, t, n) {
 	let r = [], i = [];
 	for (let a of e) {
-		let e = ia(a.from, t, n), o = ia(a.to, t, n);
+		let e = Pa(a.from, t, n), o = Pa(a.to, t, n);
 		e !== void 0 && o !== void 0 && (r.push(e), i.push(o));
 	}
 	if (r.length === 0) return null;
@@ -7300,14 +7684,14 @@ function ma(e, t, n) {
 		}]
 	};
 }
-function ha(e, t, n) {
+function Ga(e, t, n) {
 	let r = [];
 	for (let i of e) {
-		let e = ia(i.from, t, n);
+		let e = Pa(i.from, t, n);
 		if (e === void 0) continue;
 		let a = [], o = !0;
 		for (let e of i.to) {
-			let r = ia(e, t, n);
+			let r = Pa(e, t, n);
 			if (r === void 0) {
 				o = !1;
 				break;
@@ -7332,14 +7716,14 @@ function ha(e, t, n) {
 		}]
 	});
 }
-function ga(e, t, n) {
+function Ka(e, t, n) {
 	let r = [];
 	for (let i of e) {
-		let e = ia(i.from, t, n);
+		let e = Pa(i.from, t, n);
 		if (e === void 0) continue;
 		let a = [], o = !0;
 		for (let e of i.alternates) {
-			let r = ia(e, t, n);
+			let r = Pa(e, t, n);
 			if (r === void 0) {
 				o = !1;
 				break;
@@ -7364,15 +7748,15 @@ function ga(e, t, n) {
 		}]
 	});
 }
-function _a(e, t, n) {
+function qa(e, t, n) {
 	let r = /* @__PURE__ */ new Map();
 	for (let i of e) {
 		if (!i.components || i.components.length < 2) continue;
-		let e = ia(i.components[0], t, n), a = ia(i.ligature, t, n);
+		let e = Pa(i.components[0], t, n), a = Pa(i.ligature, t, n);
 		if (e === void 0 || a === void 0) continue;
 		let o = [], s = !0;
 		for (let e = 1; e < i.components.length; e++) {
-			let r = ia(i.components[e], t, n);
+			let r = Pa(i.components[e], t, n);
 			if (r === void 0) {
 				s = !1;
 				break;
@@ -7400,17 +7784,17 @@ function _a(e, t, n) {
 		}]
 	};
 }
-function va(e, t, n) {
+function Ja(e, t, n) {
 	let r = [];
 	for (let i of e) {
-		let e = ia(i.from, t, n), a = ia(i.to, t, n);
+		let e = Pa(i.from, t, n), a = Pa(i.to, t, n);
 		if (e === void 0 || a === void 0) continue;
 		let o = (i.backtrack || []).map((e) => ({
 			format: 1,
-			glyphs: e.map((e) => ia(e, t, n)).filter((e) => e !== void 0).sort((e, t) => e - t)
+			glyphs: e.map((e) => Pa(e, t, n)).filter((e) => e !== void 0).sort((e, t) => e - t)
 		})), s = (i.lookahead || []).map((e) => ({
 			format: 1,
-			glyphs: e.map((e) => ia(e, t, n)).filter((e) => e !== void 0).sort((e, t) => e - t)
+			glyphs: e.map((e) => Pa(e, t, n)).filter((e) => e !== void 0).sort((e, t) => e - t)
 		}));
 		r.push({
 			format: 1,
@@ -7429,37 +7813,37 @@ function va(e, t, n) {
 		subtables: r
 	};
 }
-function ya(e, t) {
-	for (let n of e) if (!(!n || !n.subtables) && (n.lookupType === 5 || n.lookupType === 6)) for (let e of n.subtables) ba(e, t);
+function Ya(e, t) {
+	for (let n of e) if (!(!n || !n.subtables) && (n.lookupType === 5 || n.lookupType === 6)) for (let e of n.subtables) Xa(e, t);
 }
-function ba(e, t) {
+function Xa(e, t) {
 	if (e.seqRuleSets) {
-		for (let n of e.seqRuleSets) if (n) for (let e of n) xa(e.seqLookupRecords, t);
+		for (let n of e.seqRuleSets) if (n) for (let e of n) Za(e.seqLookupRecords, t);
 	}
 	if (e.classSeqRuleSets) {
-		for (let n of e.classSeqRuleSets) if (n) for (let e of n) xa(e.seqLookupRecords, t);
+		for (let n of e.classSeqRuleSets) if (n) for (let e of n) Za(e.seqLookupRecords, t);
 	}
-	if (e.seqLookupRecords && xa(e.seqLookupRecords, t), e.chainedSeqRuleSets) {
-		for (let n of e.chainedSeqRuleSets) if (n) for (let e of n) xa(e.seqLookupRecords, t);
+	if (e.seqLookupRecords && Za(e.seqLookupRecords, t), e.chainedSeqRuleSets) {
+		for (let n of e.chainedSeqRuleSets) if (n) for (let e of n) Za(e.seqLookupRecords, t);
 	}
 	if (e.chainedClassSeqRuleSets) {
-		for (let n of e.chainedClassSeqRuleSets) if (n) for (let e of n) xa(e.seqLookupRecords, t);
+		for (let n of e.chainedClassSeqRuleSets) if (n) for (let e of n) Za(e.seqLookupRecords, t);
 	}
 }
-function xa(e, t) {
+function Za(e, t) {
 	if (e) for (let n of e) {
 		let e = t.get(n.lookupListIndex);
 		e !== void 0 && (n.lookupListIndex = e);
 	}
 }
-function Sa(t) {
+function Qa(t) {
 	return !t || t.length === 0 ? null : {
 		version: 0,
 		numPaletteEntries: t[0].length,
 		palettes: t.map((t) => t.map((t) => e(t)))
 	};
 }
-function Ca(e, t, n) {
+function $a(e, t, n) {
 	if (!e || e.length === 0) return null;
 	let r = o(t), i = (e) => r.get(e) ?? 0, a = e.some((e) => e.paint), s = e.filter((e) => e.layers), l = [], u = [], d = s.map((e) => ({
 		...e,
@@ -7507,15 +7891,15 @@ function Ca(e, t, n) {
 }
 //#endregion
 //#region src/otf/table_CFF.js
-var wa = /* @__PURE__ */ new Set([
+var eo = /* @__PURE__ */ new Set([
 	15,
 	16,
 	17,
 	18,
 	3108,
 	3109
-]), Ta = /* @__PURE__ */ new Set([19]);
-function Ea(e, t) {
+]), to = /* @__PURE__ */ new Set([19]);
+function no(e, t) {
 	let n = [];
 	for (let { operator: r, operands: i } of e) {
 		let e = t.has(r);
@@ -7524,30 +7908,30 @@ function Ea(e, t) {
 	}
 	return n;
 }
-function Da(e) {
+function ro(e) {
 	let t = [];
 	for (let n = 0; n < e.length; n++) t.push(e.charCodeAt(n));
 	return t;
 }
-function Oa(e) {
+function io(e) {
 	return String.fromCharCode(...e);
 }
-function ka(e, t) {
+function ao(e, t) {
 	let n = new Uint8Array(e), r = n[0], i = n[1], a = n[2], o = ce(n, a);
 	a += o.totalBytes;
-	let s = o.items.map(Oa), c = ce(n, a);
+	let s = o.items.map(io), c = ce(n, a);
 	a += c.totalBytes;
 	let l = ce(n, a);
 	return a += l.totalBytes, {
 		majorVersion: r,
 		minorVersion: i,
 		names: s,
-		strings: l.items.map(Oa),
+		strings: l.items.map(io),
 		globalSubrs: ce(n, a).items.map((e) => Array.from(e)),
-		fonts: c.items.map((e) => Aa(n, e))
+		fonts: c.items.map((e) => oo(n, e))
 	};
 }
-function Aa(e, t) {
+function oo(e, t) {
 	let n = xe(se(t, 0, t.length), pe), r = n.CharStrings, i = n.charset ?? 0, a = n.Encoding ?? 0, o = n.Private;
 	delete n.CharStrings, delete n.charset, delete n.Encoding, delete n.Private;
 	let s = n.FDArray, c = n.FDSelect;
@@ -7582,15 +7966,15 @@ function Aa(e, t) {
 	};
 	return h && (v.isCIDFont = !0, g && (v.fdArray = g), _ && (v.fdSelect = _)), v;
 }
-function ja(e) {
+function so(e) {
 	let { majorVersion: t = 1, minorVersion: n = 0, names: r = [], strings: i = [], globalSubrs: a = [], fonts: o = [] } = e, s = [
 		t,
 		n,
 		4,
 		4
-	], c = de(r.map(Da)), l = de(i.map(Da)), u = de(a.map((e) => new Uint8Array(e))), d = o.map((e) => Ma(e)), f = de(o.map((e, t) => Na(e, d[t], 0))), p = s.length + c.length + f.length + l.length + u.length, m = de(o.map((e, t) => {
-		d[t] = Ma(e, p);
-		let n = Na(e, d[t], p);
+	], c = de(r.map(ro)), l = de(i.map(ro)), u = de(a.map((e) => new Uint8Array(e))), d = o.map((e) => co(e)), f = de(o.map((e, t) => lo(e, d[t], 0))), p = s.length + c.length + f.length + l.length + u.length, m = de(o.map((e, t) => {
+		d[t] = co(e, p);
+		let n = lo(e, d[t], p);
 		return p += d[t].totalSize, n;
 	}));
 	if (m.length !== f.length) throw Error("CFF Top DICT INDEX size mismatch — this should not happen with forced int32 offsets");
@@ -7604,7 +7988,7 @@ function ja(e) {
 	for (let e of d) for (let t of e.sections) for (let e = 0; e < t.length; e++) h.push(t[e]);
 	return h;
 }
-function Ma(e, t = 0) {
+function co(e, t = 0) {
 	let n = [], r = {}, i = 0, a = de((e.charStrings || []).map((e) => !e || e.length === 0 ? new Uint8Array([14]) : new Uint8Array(e)));
 	r.charStrings = i, n.push(a), i += a.length;
 	let o = e.charset;
@@ -7616,18 +8000,18 @@ function Ma(e, t = 0) {
 	let s = e.encoding;
 	if (typeof s == "string") r.encoding = s === "Standard" ? 0 : 1, r.encodingIsPredefined = !0;
 	else if (s && typeof s == "object") {
-		let e = Pa(s);
+		let e = uo(s);
 		r.encoding = i, r.encodingIsPredefined = !1, n.push(e), i += e.length;
 	} else r.encoding = 0, r.encodingIsPredefined = !0;
 	let c = Se(e.privateDict || {}, ge), l = null;
 	if (e.localSubrs && e.localSubrs.length > 0 && (l = de(e.localSubrs.map((e) => new Uint8Array(e)))), l) {
-		let e = Ea(c, Ta).length + 6;
+		let e = no(c, to).length + 6;
 		c.push({
 			operator: ge.Subrs,
 			operands: [e]
 		});
 	}
-	let u = Ea(c, Ta);
+	let u = no(c, to);
 	if (r.privateOffset = i, r.privateSize = u.length, n.push(u), i += u.length, l && (n.push(l), i += l.length), e.isCIDFont) {
 		if (e.fdSelect) {
 			let t = Te(e.fdSelect);
@@ -7637,19 +8021,19 @@ function Ma(e, t = 0) {
 			let a = de(e.fdArray.map((e) => {
 				let r = Se(e.privateDict || {}, ge), a = e.localSubrs?.length ? de(e.localSubrs.map((e) => new Uint8Array(e))) : null;
 				if (a) {
-					let e = Ea(r, Ta).length + 6;
+					let e = no(r, to).length + 6;
 					r.push({
 						operator: ge.Subrs,
 						operands: [e]
 					});
 				}
-				let o = Ea(r, Ta), s = i + t;
+				let o = no(r, to), s = i + t;
 				n.push(o), i += o.length, a && (n.push(a), i += a.length);
 				let c = Se(e.fontDict || {}, me);
 				return c.push({
 					operator: me.Private,
 					operands: [o.length, s]
-				}), Ea(c, wa);
+				}), no(c, eo);
 			}));
 			r.fdArray = i, n.push(a), i += a.length;
 		}
@@ -7660,7 +8044,7 @@ function Ma(e, t = 0) {
 		offsets: r
 	};
 }
-function Na(e, t, n) {
+function lo(e, t, n) {
 	let r = t.offsets, i = Se(e.topDict || {}, me);
 	return i.push({
 		operator: me.CharStrings,
@@ -7686,9 +8070,9 @@ function Na(e, t, n) {
 	}), r.fdSelect !== void 0 && i.push({
 		operator: me.FDSelect,
 		operands: [n + r.fdSelect]
-	})), Ea(i, wa);
+	})), no(i, eo);
 }
-function Pa(e) {
+function uo(e) {
 	let { format: t = 0, codes: n = [], hasSupplement: r = !1 } = e, i = [], a = t | (r ? 128 : 0);
 	if (t === 0) {
 		i.push(a), i.push(n.length);
@@ -7707,17 +8091,17 @@ function Pa(e) {
 }
 //#endregion
 //#region src/otf/table_CFF2.js
-function Fa(e) {
+function fo(e) {
 	let t = dn(e), n = t.length, r = new Uint8Array(2 + n);
 	return r[0] = n >> 8 & 255, r[1] = n & 255, r.set(new Uint8Array(t), 2), r;
 }
-var Ia = Object.fromEntries(Object.entries(ye).map(([e, t]) => [t, Number(e)])), La = Object.fromEntries(Object.entries(be).map(([e, t]) => [t, Number(e)])), Ra = /* @__PURE__ */ new Set([
+var po = Object.fromEntries(Object.entries(ye).map(([e, t]) => [t, Number(e)])), mo = Object.fromEntries(Object.entries(be).map(([e, t]) => [t, Number(e)])), ho = /* @__PURE__ */ new Set([
 	17,
 	24,
 	3108,
 	3109
-]), za = /* @__PURE__ */ new Set([18]), Ba = /* @__PURE__ */ new Set([19]);
-function Va(e, t) {
+]), go = /* @__PURE__ */ new Set([18]), _o = /* @__PURE__ */ new Set([19]);
+function vo(e, t) {
 	let n = [];
 	for (let { operator: r, operands: i } of e) {
 		let e = t.has(r);
@@ -7726,7 +8110,7 @@ function Va(e, t) {
 	}
 	return n;
 }
-function Ha(e, t) {
+function yo(e, t) {
 	let n = new Uint8Array(e), r = n[0], i = n[1], a = n[2], o = n[3] << 8 | n[4], s = a, c = s + o, l = xe(se(n, s, c), _e), u = l.CharStrings, d = l.VariationStore, f = l.FDArray, p = l.FDSelect;
 	delete l.CharStrings, delete l.VariationStore, delete l.FDArray, delete l.FDSelect;
 	let m = le(n, c).items.map((e) => Array.from(e)), h = [];
@@ -7766,8 +8150,8 @@ function Ha(e, t) {
 		variationStore: y
 	};
 }
-function Ua(e) {
-	let { majorVersion: t = 2, minorVersion: n = 0, topDict: r = {}, globalSubrs: i = [], charStrings: a = [], fontDicts: o = [], fdSelect: s = null, variationStore: c = null } = e, l = fe(i.map((e) => new Uint8Array(e))), u = fe(a.map((e) => new Uint8Array(e))), d = s ? Te(s) : null, f = c ? Fa(c) : null, p = Wa(r, {
+function bo(e) {
+	let { majorVersion: t = 2, minorVersion: n = 0, topDict: r = {}, globalSubrs: i = [], charStrings: a = [], fontDicts: o = [], fdSelect: s = null, variationStore: c = null } = e, l = fe(i.map((e) => new Uint8Array(e))), u = fe(a.map((e) => new Uint8Array(e))), d = s ? Te(s) : null, f = c ? fo(c) : null, p = xo(r, {
 		charStrings: 0,
 		fdArray: o.length > 0 ? 0 : void 0,
 		fdSelect: s ? 0 : void 0,
@@ -7779,7 +8163,7 @@ function Ua(e) {
 	let _;
 	f && (_ = m, m += f.length);
 	let v = o.map((e) => {
-		let t = Se(e.privateDict || {}, La);
+		let t = Se(e.privateDict || {}, mo);
 		if (e.privateDictEntries?.length) {
 			let n = xe(e.privateDictEntries, be);
 			if (JSON.stringify(n) !== JSON.stringify(e.privateDict || {})) throw Error("Editing imported CFF2 private dictionaries requires ordered blend-program compilation.");
@@ -7787,13 +8171,13 @@ function Ua(e) {
 		}
 		let n = null;
 		if (e.localSubrs && e.localSubrs.length > 0 && (n = fe(e.localSubrs.map((e) => new Uint8Array(e)))), n) {
-			let e = Va(t, Ba).length + 6;
+			let e = vo(t, _o).length + 6;
 			t.push({
 				operator: 19,
 				operands: [e]
 			});
 		}
-		let r = Va(t, Ba);
+		let r = vo(t, _o);
 		return {
 			privBytes: r,
 			localSubrBytes: n,
@@ -7807,15 +8191,15 @@ function Ua(e) {
 	let b = null, x;
 	o.length > 0 && (b = fe(o.map((e, t) => {
 		let n = Se(e.fontDict || {}, {
-			...Ia,
+			...po,
 			...ve
 		});
 		return n.push({
 			operator: 18,
 			operands: [y[t].size, y[t].offset]
-		}), Va(n, za);
+		}), vo(n, go);
 	})), x = m, m += b.length);
-	let S = Wa(r, {
+	let S = xo(r, {
 		charStrings: h,
 		fdArray: x,
 		fdSelect: g,
@@ -7841,7 +8225,7 @@ function Ua(e) {
 	if (b) for (let e = 0; e < b.length; e++) C.push(b[e]);
 	return C;
 }
-function Wa(e, t) {
+function xo(e, t) {
 	let n = Se(e, ve);
 	return t.charStrings !== void 0 && n.push({
 		operator: ve.CharStrings,
@@ -7855,12 +8239,12 @@ function Wa(e, t) {
 	}), t.variationStore !== void 0 && n.push({
 		operator: ve.VariationStore,
 		operands: [t.variationStore]
-	}), Va(n, Ra);
+	}), vo(n, ho);
 }
 //#endregion
 //#region src/otf/table_VORG.js
-var Ga = 8, Ka = 4;
-function qa(e) {
+var So = 8, Co = 4;
+function wo(e) {
 	let t = new N(e), n = t.uint16(), r = t.uint16(), i = t.int16(), a = t.uint16(), o = [];
 	for (let e = 0; e < a; e++) o.push({
 		glyphIndex: t.uint16(),
@@ -7874,13 +8258,13 @@ function qa(e) {
 		vertOriginYMetrics: o
 	};
 }
-function Ja(e) {
+function To(e) {
 	let t = e.majorVersion ?? 1, n = e.minorVersion ?? 0, r = e.defaultVertOriginY ?? 0, i = e.vertOriginYMetrics ?? [], a = e.numVertOriginYMetrics ?? i.length, o = i.slice(0, a);
 	for (; o.length < a;) o.push({
 		glyphIndex: 0,
 		vertOriginY: r
 	});
-	let s = new F(Ga + a * Ka);
+	let s = new F(So + a * Co);
 	s.uint16(t), s.uint16(n), s.int16(r), s.uint16(a);
 	for (let e of o) s.uint16(e.glyphIndex ?? 0), s.int16(e.vertOriginY ?? r);
 	return s.toArray();
@@ -7926,7 +8310,7 @@ function z(e) {
 	}
 	throw Error(`Unknown Coverage format: ${e.format}`);
 }
-function Ya(e, t) {
+function Eo(e, t) {
 	e.seek(t);
 	let n = e.uint16();
 	if (n === 1) {
@@ -7953,7 +8337,7 @@ function Ya(e, t) {
 	}
 	throw Error(`Unknown ClassDef format: ${n}`);
 }
-function Xa(e) {
+function Do(e) {
 	if (e.format === 1) {
 		let t = new F(6 + e.classValues.length * 2);
 		return t.uint16(1), t.uint16(e.startGlyphID), t.uint16(e.classValues.length), t.array("uint16", e.classValues), t.toArray();
@@ -7966,7 +8350,7 @@ function Xa(e) {
 	}
 	throw Error(`Unknown ClassDef format: ${e.format}`);
 }
-function Za(e, t) {
+function Oo(e, t) {
 	e.seek(t);
 	let n = e.uint16(), r = e.uint16(), i = e.uint16();
 	if (i === 32768) return {
@@ -7996,7 +8380,7 @@ function Za(e, t) {
 		deltaValues: m
 	};
 }
-function Qa(e) {
+function ko(e) {
 	if (e.format === 32768) {
 		let t = new F(6);
 		return t.uint16(e.deltaSetOuterIndex), t.uint16(e.deltaSetInnerIndex), t.uint16(32768), t.toArray();
@@ -8018,7 +8402,7 @@ function Qa(e) {
 	}
 	return l.toArray();
 }
-function $a(e, t) {
+function Ao(e, t) {
 	e.seek(t);
 	let n = e.uint16();
 	P(e, n);
@@ -8029,10 +8413,10 @@ function $a(e, t) {
 	});
 	return { scriptRecords: r.map((n) => ({
 		scriptTag: n.scriptTag,
-		script: eo(e, t + n.scriptOffset)
+		script: jo(e, t + n.scriptOffset)
 	})) };
 }
-function eo(e, t) {
+function jo(e, t) {
 	e.seek(t);
 	let n = e.uint16(), r = e.uint16();
 	P(e, r);
@@ -8042,14 +8426,14 @@ function eo(e, t) {
 		langSysOffset: e.uint16()
 	});
 	return {
-		defaultLangSys: n === 0 ? null : to(e, t + n),
+		defaultLangSys: n === 0 ? null : Mo(e, t + n),
 		langSysRecords: i.map((n) => ({
 			langSysTag: n.langSysTag,
-			langSys: to(e, t + n.langSysOffset)
+			langSys: Mo(e, t + n.langSysOffset)
 		}))
 	};
 }
-function to(e, t) {
+function Mo(e, t) {
 	e.seek(t);
 	let n = e.uint16(), r = e.uint16(), i = e.uint16();
 	return {
@@ -8058,8 +8442,8 @@ function to(e, t) {
 		featureIndices: e.array("uint16", i)
 	};
 }
-function no(e) {
-	let { scriptRecords: t } = e, n = t.map((e) => ro(e.script)), r = 2 + t.length * 6, i = [], a = r;
+function No(e) {
+	let { scriptRecords: t } = e, n = t.map((e) => Po(e.script)), r = 2 + t.length * 6, i = [], a = r;
 	for (let e of n) i.push(a), a += e.length;
 	let o = new F(a);
 	o.uint16(t.length);
@@ -8067,8 +8451,8 @@ function no(e) {
 	for (let e = 0; e < n.length; e++) o.seek(i[e]), o.rawBytes(n[e]);
 	return o.toArray();
 }
-function ro(e) {
-	let { defaultLangSys: t, langSysRecords: n } = e, r = n.map((e) => io(e.langSys)), i = t ? io(t) : null, a = 4 + n.length * 6, o = i ? a : 0;
+function Po(e) {
+	let { defaultLangSys: t, langSysRecords: n } = e, r = n.map((e) => Fo(e.langSys)), i = t ? Fo(t) : null, a = 4 + n.length * 6, o = i ? a : 0;
 	i && (a += i.length);
 	let s = [];
 	for (let e of r) s.push(a), a += e.length;
@@ -8079,11 +8463,11 @@ function ro(e) {
 	for (let e = 0; e < r.length; e++) c.seek(s[e]), c.rawBytes(r[e]);
 	return c.toArray();
 }
-function io(e) {
+function Fo(e) {
 	let t = new F(6 + e.featureIndices.length * 2);
 	return t.uint16(e.lookupOrderOffset), t.uint16(e.requiredFeatureIndex), t.uint16(e.featureIndices.length), t.array("uint16", e.featureIndices), t.toArray();
 }
-function ao(e, t) {
+function Io(e, t) {
 	e.seek(t);
 	let n = e.uint16();
 	P(e, n);
@@ -8094,10 +8478,10 @@ function ao(e, t) {
 	});
 	return { featureRecords: r.map((n) => ({
 		featureTag: n.featureTag,
-		feature: oo(e, t + n.featureOffset, n.featureTag)
+		feature: Lo(e, t + n.featureOffset, n.featureTag)
 	})) };
 }
-function oo(e, t, n) {
+function Lo(e, t, n) {
 	e.seek(t);
 	let r = e.uint16(), i = e.uint16(), a = {
 		featureParamsOffset: r,
@@ -8110,8 +8494,8 @@ function oo(e, t, n) {
 	}
 	return a;
 }
-function so(e) {
-	let { featureRecords: t } = e, n = t.map((e) => co(e.feature)), r = 2 + t.length * 6, i = [], a = r;
+function Ro(e) {
+	let { featureRecords: t } = e, n = t.map((e) => zo(e.feature)), r = 2 + t.length * 6, i = [], a = r;
 	for (let e of n) i.push(a), a += e.length;
 	let o = new F(a);
 	o.uint16(t.length);
@@ -8119,16 +8503,16 @@ function so(e) {
 	for (let e = 0; e < n.length; e++) o.seek(i[e]), o.rawBytes(n[e]);
 	return o.toArray();
 }
-function co(e) {
+function zo(e) {
 	let t = 4 + e.lookupListIndices.length * 2, n = e.featureParams || [], r = new F(t + n.length);
 	return r.uint16(n.length ? t : 0), r.uint16(e.lookupListIndices.length), r.array("uint16", e.lookupListIndices), r.rawBytes(n), r.toArray();
 }
-function lo(e, t, n, r) {
+function Bo(e, t, n, r) {
 	e.seek(t);
 	let i = e.uint16();
-	return { lookups: e.array("uint16", i).map((i) => uo(e, t + i, n, r)) };
+	return { lookups: e.array("uint16", i).map((i) => Vo(e, t + i, n, r)) };
 }
-function uo(e, t, n, r) {
+function Vo(e, t, n, r) {
 	e.seek(t);
 	let i = e.uint16(), a = e.uint16(), o = e.uint16(), s = e.array("uint16", o), c = a & 16 ? e.uint16() : void 0, l = s.map((r) => n(e, t + r, i)), u = i, d = l;
 	r !== void 0 && i === r && l.length > 0 && (u = l[0].extensionLookupType, d = l.map((e) => e.subtable));
@@ -8139,7 +8523,7 @@ function uo(e, t, n, r) {
 	};
 	return u !== i && (f.useExtension = !0), c !== void 0 && (f.markFilteringSet = c), f;
 }
-function fo(e, t, n) {
+function Ho(e, t, n) {
 	let { lookups: r } = e, i = r.map((e) => {
 		let n = e.subtables.map((n) => t(n, e.lookupType));
 		return {
@@ -8206,7 +8590,7 @@ function fo(e, t, n) {
 	for (let e = 0; e < a.length; e++) d.seek(u[e]), d.rawBytes(a[e]);
 	return d.toArray();
 }
-function po(e, t) {
+function Uo(e, t) {
 	e.seek(t);
 	let n = e.uint16();
 	if (n === 1) {
@@ -8217,7 +8601,7 @@ function po(e, t) {
 		return {
 			format: n,
 			coverage: R(e, t + r),
-			seqRuleSets: a.map((n) => n === 0 ? null : mo(e, t + n))
+			seqRuleSets: a.map((n) => n === 0 ? null : Wo(e, t + n))
 		};
 	}
 	if (n === 2) {
@@ -8228,12 +8612,12 @@ function po(e, t) {
 		return {
 			format: n,
 			coverage: R(e, t + r),
-			classDef: Ya(e, t + i),
-			classSeqRuleSets: o.map((n) => n === 0 ? null : ho(e, t + n))
+			classDef: Eo(e, t + i),
+			classSeqRuleSets: o.map((n) => n === 0 ? null : Go(e, t + n))
 		};
 	}
 	if (n === 3) {
-		let r = e.uint16(), i = e.uint16(), a = e.array("uint16", r), o = go(e, i);
+		let r = e.uint16(), i = e.uint16(), a = e.array("uint16", r), o = Ko(e, i);
 		return {
 			format: n,
 			coverages: a.map((n) => R(e, t + n)),
@@ -8242,7 +8626,7 @@ function po(e, t) {
 	}
 	throw Error(`Unknown SequenceContext format: ${n}`);
 }
-function mo(e, t) {
+function Wo(e, t) {
 	e.seek(t);
 	let n = e.uint16();
 	return e.array("uint16", n).map((n) => {
@@ -8251,11 +8635,11 @@ function mo(e, t) {
 		return {
 			glyphCount: r,
 			inputSequence: e.array("uint16", r - 1),
-			seqLookupRecords: go(e, i)
+			seqLookupRecords: Ko(e, i)
 		};
 	});
 }
-function ho(e, t) {
+function Go(e, t) {
 	e.seek(t);
 	let n = e.uint16();
 	return e.array("uint16", n).map((n) => {
@@ -8264,11 +8648,11 @@ function ho(e, t) {
 		return {
 			glyphCount: r,
 			inputSequence: e.array("uint16", r - 1),
-			seqLookupRecords: go(e, i)
+			seqLookupRecords: Ko(e, i)
 		};
 	});
 }
-function go(e, t) {
+function Ko(e, t) {
 	P(e, t);
 	let n = [];
 	for (let r = 0; r < t; r++) n.push({
@@ -8277,14 +8661,14 @@ function go(e, t) {
 	});
 	return n;
 }
-function _o(e) {
-	if (e.format === 1) return vo(e);
-	if (e.format === 2) return yo(e);
-	if (e.format === 3) return bo(e);
+function qo(e) {
+	if (e.format === 1) return Jo(e);
+	if (e.format === 2) return Yo(e);
+	if (e.format === 3) return Xo(e);
 	throw Error(`Unknown SequenceContext format: ${e.format}`);
 }
-function vo(e) {
-	let { coverage: t, seqRuleSets: n } = e, r = z(t), i = n.map((e) => e === null ? null : xo(e)), a = 6 + n.length * 2, o = a;
+function Jo(e) {
+	let { coverage: t, seqRuleSets: n } = e, r = z(t), i = n.map((e) => e === null ? null : Zo(e)), a = 6 + n.length * 2, o = a;
 	a += r.length;
 	let s = i.map((e) => {
 		if (e === null) return 0;
@@ -8295,8 +8679,8 @@ function vo(e) {
 	for (let e = 0; e < i.length; e++) i[e] && (c.seek(s[e]), c.rawBytes(i[e]));
 	return c.toArray();
 }
-function yo(e) {
-	let { coverage: t, classDef: n, classSeqRuleSets: r } = e, i = z(t), a = Xa(n), o = r.map((e) => e === null ? null : xo(e)), s = 8 + r.length * 2, c = s;
+function Yo(e) {
+	let { coverage: t, classDef: n, classSeqRuleSets: r } = e, i = z(t), a = Do(n), o = r.map((e) => e === null ? null : Zo(e)), s = 8 + r.length * 2, c = s;
 	s += i.length;
 	let l = s;
 	s += a.length;
@@ -8309,17 +8693,17 @@ function yo(e) {
 	for (let e = 0; e < o.length; e++) o[e] && (d.seek(u[e]), d.rawBytes(o[e]));
 	return d.toArray();
 }
-function bo(e) {
+function Xo(e) {
 	let { coverages: t, seqLookupRecords: n } = e, r = t.map(z), i = 6 + t.length * 2 + n.length * 4, a = r.map((e) => {
 		let t = i;
 		return i += e.length, t;
 	}), o = new F(i);
-	o.uint16(3), o.uint16(t.length), o.uint16(n.length), o.array("uint16", a), Co(o, n);
+	o.uint16(3), o.uint16(t.length), o.uint16(n.length), o.array("uint16", a), $o(o, n);
 	for (let e = 0; e < r.length; e++) o.seek(a[e]), o.rawBytes(r[e]);
 	return o.toArray();
 }
-function xo(e) {
-	let t = e.map(So), n = 2 + e.length * 2, r = t.map((e) => {
+function Zo(e) {
+	let t = e.map(Qo), n = 2 + e.length * 2, r = t.map((e) => {
 		let t = n;
 		return n += e.length, t;
 	}), i = new F(n);
@@ -8327,14 +8711,14 @@ function xo(e) {
 	for (let e = 0; e < t.length; e++) i.seek(r[e]), i.rawBytes(t[e]);
 	return i.toArray();
 }
-function So(e) {
+function Qo(e) {
 	let { glyphCount: t, inputSequence: n, seqLookupRecords: r } = e, i = new F(4 + (t - 1) * 2 + r.length * 4);
-	return i.uint16(t), i.uint16(r.length), i.array("uint16", n), Co(i, r), i.toArray();
+	return i.uint16(t), i.uint16(r.length), i.array("uint16", n), $o(i, r), i.toArray();
 }
-function Co(e, t) {
+function $o(e, t) {
 	for (let n of t) e.uint16(n.sequenceIndex), e.uint16(n.lookupListIndex);
 }
-function wo(e, t) {
+function es(e, t) {
 	e.seek(t);
 	let n = e.uint16();
 	if (n === 1) {
@@ -8345,7 +8729,7 @@ function wo(e, t) {
 		return {
 			format: n,
 			coverage: R(e, t + r),
-			chainedSeqRuleSets: a.map((n) => n === 0 ? null : To(e, t + n))
+			chainedSeqRuleSets: a.map((n) => n === 0 ? null : ts(e, t + n))
 		};
 	}
 	if (n === 2) {
@@ -8356,14 +8740,14 @@ function wo(e, t) {
 		return {
 			format: n,
 			coverage: R(e, t + r),
-			backtrackClassDef: Ya(e, t + i),
-			inputClassDef: Ya(e, t + a),
-			lookaheadClassDef: Ya(e, t + o),
-			chainedClassSeqRuleSets: c.map((n) => n === 0 ? null : Do(e, t + n))
+			backtrackClassDef: Eo(e, t + i),
+			inputClassDef: Eo(e, t + a),
+			lookaheadClassDef: Eo(e, t + o),
+			chainedClassSeqRuleSets: c.map((n) => n === 0 ? null : rs(e, t + n))
 		};
 	}
 	if (n === 3) {
-		let r = e.uint16(), i = e.array("uint16", r), a = e.uint16(), o = e.array("uint16", a), s = e.uint16(), c = e.array("uint16", s), l = go(e, e.uint16());
+		let r = e.uint16(), i = e.array("uint16", r), a = e.uint16(), o = e.array("uint16", a), s = e.uint16(), c = e.array("uint16", s), l = Ko(e, e.uint16());
 		return {
 			format: n,
 			backtrackCoverages: i.map((n) => R(e, t + n)),
@@ -8374,12 +8758,12 @@ function wo(e, t) {
 	}
 	throw Error(`Unknown ChainedSequenceContext format: ${n}`);
 }
-function To(e, t) {
+function ts(e, t) {
 	e.seek(t);
 	let n = e.uint16();
-	return e.array("uint16", n).map((n) => Eo(e, t + n));
+	return e.array("uint16", n).map((n) => ns(e, t + n));
 }
-function Eo(e, t) {
+function ns(e, t) {
 	e.seek(t);
 	let n = e.uint16(), r = e.array("uint16", n), i = e.uint16(), a = e.array("uint16", i - 1), o = e.uint16();
 	return {
@@ -8387,22 +8771,22 @@ function Eo(e, t) {
 		inputGlyphCount: i,
 		inputSequence: a,
 		lookaheadSequence: e.array("uint16", o),
-		seqLookupRecords: go(e, e.uint16())
+		seqLookupRecords: Ko(e, e.uint16())
 	};
 }
-function Do(e, t) {
+function rs(e, t) {
 	e.seek(t);
 	let n = e.uint16();
-	return e.array("uint16", n).map((n) => Eo(e, t + n));
+	return e.array("uint16", n).map((n) => ns(e, t + n));
 }
-function Oo(e) {
-	if (e.format === 1) return ko(e);
-	if (e.format === 2) return Ao(e);
-	if (e.format === 3) return jo(e);
+function is(e) {
+	if (e.format === 1) return as(e);
+	if (e.format === 2) return os(e);
+	if (e.format === 3) return ss(e);
 	throw Error(`Unknown ChainedSequenceContext format: ${e.format}`);
 }
-function ko(e) {
-	let { coverage: t, chainedSeqRuleSets: n } = e, r = z(t), i = n.map((e) => e === null ? null : Mo(e)), a = 6 + n.length * 2, o = a;
+function as(e) {
+	let { coverage: t, chainedSeqRuleSets: n } = e, r = z(t), i = n.map((e) => e === null ? null : cs(e)), a = 6 + n.length * 2, o = a;
 	a += r.length;
 	let s = i.map((e) => {
 		if (e === null) return 0;
@@ -8413,8 +8797,8 @@ function ko(e) {
 	for (let e = 0; e < i.length; e++) i[e] && (c.seek(s[e]), c.rawBytes(i[e]));
 	return c.toArray();
 }
-function Ao(e) {
-	let { coverage: t, backtrackClassDef: n, inputClassDef: r, lookaheadClassDef: i, chainedClassSeqRuleSets: a } = e, o = z(t), s = Xa(n), c = Xa(r), l = Xa(i), u = a.map((e) => e === null ? null : Mo(e)), d = 12 + a.length * 2, f = d;
+function os(e) {
+	let { coverage: t, backtrackClassDef: n, inputClassDef: r, lookaheadClassDef: i, chainedClassSeqRuleSets: a } = e, o = z(t), s = Do(n), c = Do(r), l = Do(i), u = a.map((e) => e === null ? null : cs(e)), d = 12 + a.length * 2, f = d;
 	d += o.length;
 	let p = d;
 	d += s.length;
@@ -8431,7 +8815,7 @@ function Ao(e) {
 	for (let e = 0; e < u.length; e++) u[e] && (_.seek(g[e]), _.rawBytes(u[e]));
 	return _.toArray();
 }
-function jo(e) {
+function ss(e) {
 	let { backtrackCoverages: t, inputCoverages: n, lookaheadCoverages: r, seqLookupRecords: i } = e, a = t.map(z), o = n.map(z), s = r.map(z), c = 4 + t.length * 2 + 2 + n.length * 2 + 2 + r.length * 2 + 2 + i.length * 4, l = a.map((e) => {
 		let t = c;
 		return c += e.length, t;
@@ -8442,14 +8826,14 @@ function jo(e) {
 		let t = c;
 		return c += e.length, t;
 	}), f = new F(c);
-	f.uint16(3), f.uint16(t.length), f.array("uint16", l), f.uint16(n.length), f.array("uint16", u), f.uint16(r.length), f.array("uint16", d), f.uint16(i.length), Co(f, i);
+	f.uint16(3), f.uint16(t.length), f.array("uint16", l), f.uint16(n.length), f.array("uint16", u), f.uint16(r.length), f.array("uint16", d), f.uint16(i.length), $o(f, i);
 	for (let e = 0; e < a.length; e++) f.seek(l[e]), f.rawBytes(a[e]);
 	for (let e = 0; e < o.length; e++) f.seek(u[e]), f.rawBytes(o[e]);
 	for (let e = 0; e < s.length; e++) f.seek(d[e]), f.rawBytes(s[e]);
 	return f.toArray();
 }
-function Mo(e) {
-	let t = e.map(No), n = 2 + e.length * 2, r = t.map((e) => {
+function cs(e) {
+	let t = e.map(ls), n = 2 + e.length * 2, r = t.map((e) => {
 		let t = n;
 		return n += e.length, t;
 	}), i = new F(n);
@@ -8457,11 +8841,11 @@ function Mo(e) {
 	for (let e = 0; e < t.length; e++) i.seek(r[e]), i.rawBytes(t[e]);
 	return i.toArray();
 }
-function No(e) {
+function ls(e) {
 	let { backtrackSequence: t, inputGlyphCount: n, inputSequence: r, lookaheadSequence: i, seqLookupRecords: a } = e, o = new F(2 + t.length * 2 + 2 + r.length * 2 + 2 + i.length * 2 + 2 + a.length * 4);
-	return o.uint16(t.length), o.array("uint16", t), o.uint16(n), o.array("uint16", r), o.uint16(i.length), o.array("uint16", i), o.uint16(a.length), Co(o, a), o.toArray();
+	return o.uint16(t.length), o.array("uint16", t), o.uint16(n), o.array("uint16", r), o.uint16(i.length), o.array("uint16", i), o.uint16(a.length), $o(o, a), o.toArray();
 }
-function Po(e, t) {
+function us(e, t) {
 	e.seek(t);
 	let n = e.uint16(), r = e.uint16(), i = e.uint32();
 	P(e, i);
@@ -8474,12 +8858,12 @@ function Po(e, t) {
 		majorVersion: n,
 		minorVersion: r,
 		featureVariationRecords: a.map((n) => ({
-			conditionSet: n.conditionSetOffset === 0 ? null : Fo(e, t + n.conditionSetOffset),
-			featureTableSubstitution: n.featureTableSubstitutionOffset === 0 ? null : Io(e, t + n.featureTableSubstitutionOffset)
+			conditionSet: n.conditionSetOffset === 0 ? null : ds(e, t + n.conditionSetOffset),
+			featureTableSubstitution: n.featureTableSubstitutionOffset === 0 ? null : fs(e, t + n.featureTableSubstitutionOffset)
 		}))
 	};
 }
-function Fo(e, t) {
+function ds(e, t) {
 	e.seek(t);
 	let n = e.uint16();
 	P(e, n);
@@ -8499,13 +8883,13 @@ function Fo(e, t) {
 		};
 	}) };
 }
-function Io(e, t) {
+function fs(e, t) {
 	e.seek(t);
 	let n = e.uint16(), r = e.uint16(), i = e.uint16();
 	P(e, i);
 	let a = [];
 	for (let n = 0; n < i; n++) {
-		let n = e.uint16(), r = oo(e, t + e.uint32());
+		let n = e.uint16(), r = Lo(e, t + e.uint32());
 		a.push({
 			featureIndex: n,
 			feature: r
@@ -8517,10 +8901,10 @@ function Io(e, t) {
 		substitutions: a
 	};
 }
-function Lo(e) {
+function ps(e) {
 	let { majorVersion: t, minorVersion: n, featureVariationRecords: r } = e, i = r.map((e) => ({
-		csBytes: e.conditionSet ? Ro(e.conditionSet) : null,
-		ftsBytes: e.featureTableSubstitution ? Bo(e.featureTableSubstitution) : null
+		csBytes: e.conditionSet ? ms(e.conditionSet) : null,
+		ftsBytes: e.featureTableSubstitution ? gs(e.featureTableSubstitution) : null
 	})), a = 8 + r.length * 8, o = i.map((e) => {
 		let t = e.csBytes ? a : 0;
 		e.csBytes && (a += e.csBytes.length);
@@ -8538,8 +8922,8 @@ function Lo(e) {
 	}
 	return s.toArray();
 }
-function Ro(e) {
-	let t = e.conditions.map(zo), n = 2 + e.conditions.length * 4, r = t.map((e) => {
+function ms(e) {
+	let t = e.conditions.map(hs), n = 2 + e.conditions.length * 4, r = t.map((e) => {
 		let t = n;
 		return n += e.length, t;
 	}), i = new F(n);
@@ -8548,15 +8932,15 @@ function Ro(e) {
 	for (let e = 0; e < t.length; e++) i.seek(r[e]), i.rawBytes(t[e]);
 	return i.toArray();
 }
-function zo(e) {
+function hs(e) {
 	if (e.format === 1) {
 		let t = new F(8);
 		return t.uint16(1), t.uint16(e.axisIndex), t.int16(e.filterRangeMinValue), t.int16(e.filterRangeMaxValue), t.toArray();
 	}
 	throw Error(`Unknown Condition format: ${e.format}`);
 }
-function Bo(e) {
-	let t = e.substitutions.map((e) => co(e.feature)), n = 6 + e.substitutions.length * 6, r = t.map((e) => {
+function gs(e) {
+	let t = e.substitutions.map((e) => zo(e.feature)), n = 6 + e.substitutions.length * 6, r = t.map((e) => {
 		let t = n;
 		return n += e.length, t;
 	}), i = new F(n);
@@ -8567,8 +8951,8 @@ function Bo(e) {
 }
 //#endregion
 //#region src/sfnt/table_BASE.js
-var Vo = 8, Ho = 12;
-function Uo(e) {
+var _s = 8, vs = 12;
+function ys(e) {
 	let t = new N(e), n = t.uint16(), r = t.uint16(), i = t.offset16(), a = t.offset16(), o = n > 1 || n === 1 && r >= 1 ? t.offset32() : 0, s = [
 		i,
 		a,
@@ -8577,31 +8961,31 @@ function Uo(e) {
 	return {
 		majorVersion: n,
 		minorVersion: r,
-		horizAxis: i ? Go(e, i) : null,
-		vertAxis: a ? Go(e, a) : null,
-		itemVariationStore: o ? cn(e.slice(o, Wo(e.length, o, s))) : null
+		horizAxis: i ? xs(e, i) : null,
+		vertAxis: a ? xs(e, a) : null,
+		itemVariationStore: o ? cn(e.slice(o, bs(e.length, o, s))) : null
 	};
 }
-function Wo(e, t, n) {
+function bs(e, t, n) {
 	return n.filter((e) => e > t).sort((e, t) => e - t)[0] ?? e;
 }
-function Go(e, t) {
+function xs(e, t) {
 	if (t + 4 > e.length) return null;
 	let n = new N(e);
 	n.seek(t);
 	let r = n.offset16(), i = n.offset16();
 	return {
-		baseTagList: r ? Ko(n, t + r) : null,
-		baseScriptList: i ? qo(n, t + i) : []
+		baseTagList: r ? Ss(n, t + r) : null,
+		baseScriptList: i ? Cs(n, t + i) : []
 	};
 }
-function Ko(e, t) {
+function Ss(e, t) {
 	e.seek(t);
 	let n = e.uint16(), r = [];
 	for (let t = 0; t < n; t++) r.push(e.tag());
 	return r;
 }
-function qo(e, t) {
+function Cs(e, t) {
 	e.seek(t);
 	let n = e.uint16(), r = [];
 	for (let t = 0; t < n; t++) r.push({
@@ -8610,10 +8994,10 @@ function qo(e, t) {
 	});
 	return r.map((n) => ({
 		tag: n.tag,
-		...Jo(e, t + n.off)
+		...ws(e, t + n.off)
 	}));
 }
-function Jo(e, t) {
+function ws(e, t) {
 	e.seek(t);
 	let n = e.offset16(), r = e.offset16(), i = e.uint16(), a = [];
 	for (let t = 0; t < i; t++) a.push({
@@ -8621,24 +9005,24 @@ function Jo(e, t) {
 		off: e.offset16()
 	});
 	return {
-		baseValues: n ? Yo(e, t + n) : null,
-		defaultMinMax: r ? Xo(e, t + r) : null,
+		baseValues: n ? Ts(e, t + n) : null,
+		defaultMinMax: r ? Es(e, t + r) : null,
 		langSystems: a.map((n) => ({
 			tag: n.tag,
-			minMax: Xo(e, t + n.off)
+			minMax: Es(e, t + n.off)
 		}))
 	};
 }
-function Yo(e, t) {
+function Ts(e, t) {
 	e.seek(t);
 	let n = e.uint16(), r = e.uint16(), i = [];
 	for (let t = 0; t < r; t++) i.push(e.offset16());
 	return {
 		defaultBaselineIndex: n,
-		baseCoords: i.map((n) => n ? Zo(e, t + n) : null)
+		baseCoords: i.map((n) => n ? Ds(e, t + n) : null)
 	};
 }
-function Xo(e, t) {
+function Es(e, t) {
 	e.seek(t);
 	let n = e.offset16(), r = e.offset16(), i = e.uint16(), a = [];
 	for (let t = 0; t < i; t++) a.push({
@@ -8647,16 +9031,16 @@ function Xo(e, t) {
 		maxOff: e.offset16()
 	});
 	return {
-		minCoord: n ? Zo(e, t + n) : null,
-		maxCoord: r ? Zo(e, t + r) : null,
+		minCoord: n ? Ds(e, t + n) : null,
+		maxCoord: r ? Ds(e, t + r) : null,
 		featMinMax: a.map((n) => ({
 			tag: n.tag,
-			minCoord: n.minOff ? Zo(e, t + n.minOff) : null,
-			maxCoord: n.maxOff ? Zo(e, t + n.maxOff) : null
+			minCoord: n.minOff ? Ds(e, t + n.minOff) : null,
+			maxCoord: n.maxOff ? Ds(e, t + n.maxOff) : null
 		}))
 	};
 }
-function Zo(e, t) {
+function Ds(e, t) {
 	e.seek(t);
 	let n = e.uint16(), r = e.int16();
 	if (n === 1) return {
@@ -8674,7 +9058,7 @@ function Zo(e, t) {
 		return {
 			format: n,
 			coordinate: r,
-			device: i ? Za(e, t + i) : null
+			device: i ? Oo(e, t + i) : null
 		};
 	}
 	return {
@@ -8682,8 +9066,8 @@ function Zo(e, t) {
 		coordinate: r
 	};
 }
-function Qo(e) {
-	let t = e.majorVersion ?? 1, n = e.minorVersion ?? 0, r = t > 1 || t === 1 && n >= 1, i = $o(e.horizAxis), a = $o(e.vertAxis), o = r && e.itemVariationStore ? dn(e.itemVariationStore) : [], s = r ? Ho : Vo, c = i.length ? s : 0;
+function Os(e) {
+	let t = e.majorVersion ?? 1, n = e.minorVersion ?? 0, r = t > 1 || t === 1 && n >= 1, i = ks(e.horizAxis), a = ks(e.vertAxis), o = r && e.itemVariationStore ? dn(e.itemVariationStore) : [], s = r ? vs : _s, c = i.length ? s : 0;
 	s += i.length;
 	let l = a.length ? s : 0;
 	s += a.length;
@@ -8692,24 +9076,24 @@ function Qo(e) {
 	let d = new F(s);
 	return d.uint16(t), d.uint16(n), d.offset16(c), d.offset16(l), r && d.offset32(u), d.rawBytes(i), d.rawBytes(a), d.rawBytes(o), d.toArray();
 }
-function $o(e) {
+function ks(e) {
 	if (!e) return [];
 	if (e._raw) return e._raw;
-	let t = e.baseTagList ? es(e.baseTagList) : [], n = ts(e.baseScriptList ?? []), r = 4, i = t.length ? r : 0;
+	let t = e.baseTagList ? As(e.baseTagList) : [], n = js(e.baseScriptList ?? []), r = 4, i = t.length ? r : 0;
 	r += t.length;
 	let a = n.length ? r : 0;
 	r += n.length;
 	let o = new F(r);
 	return o.offset16(i), o.offset16(a), o.rawBytes(t), o.rawBytes(n), o.toArray();
 }
-function es(e) {
+function As(e) {
 	let t = new F(2 + 4 * e.length);
 	t.uint16(e.length);
 	for (let n of e) t.tag(n);
 	return t.toArray();
 }
-function ts(e) {
-	let t = 2 + 6 * e.length, n = e.map((e) => ns(e)), r = t, i = n.map((e) => {
+function js(e) {
+	let t = 2 + 6 * e.length, n = e.map((e) => Ms(e)), r = t, i = n.map((e) => {
 		let t = r;
 		return r += e.length, t;
 	}), a = new F(r);
@@ -8718,8 +9102,8 @@ function ts(e) {
 	for (let e of n) a.rawBytes(e);
 	return a.toArray();
 }
-function ns(e) {
-	let t = rs(e.baseValues), n = is(e.defaultMinMax), r = e.langSystems ?? [], i = r.map((e) => is(e.minMax)), a = 6 + 6 * r.length, o = t.length ? a : 0;
+function Ms(e) {
+	let t = Ns(e.baseValues), n = Ps(e.defaultMinMax), r = e.langSystems ?? [], i = r.map((e) => Ps(e.minMax)), a = 6 + 6 * r.length, o = t.length ? a : 0;
 	a += t.length;
 	let s = n.length ? a : 0;
 	a += n.length;
@@ -8733,9 +9117,9 @@ function ns(e) {
 	for (let e of i) l.rawBytes(e);
 	return l.toArray();
 }
-function rs(e) {
+function Ns(e) {
 	if (!e) return [];
-	let t = e.baseCoords ?? [], n = 4 + 2 * t.length, r = t.map((e) => as(e)), i = n, a = r.map((e) => {
+	let t = e.baseCoords ?? [], n = 4 + 2 * t.length, r = t.map((e) => Fs(e)), i = n, a = r.map((e) => {
 		let t = e.length ? i : 0;
 		return i += e.length, t;
 	}), o = new F(i);
@@ -8744,12 +9128,12 @@ function rs(e) {
 	for (let e of r) o.rawBytes(e);
 	return o.toArray();
 }
-function is(e) {
+function Ps(e) {
 	if (!e) return [];
-	let t = e.featMinMax ?? [], n = 6 + 8 * t.length, r = as(e.minCoord), i = as(e.maxCoord), a = t.map((e) => ({
+	let t = e.featMinMax ?? [], n = 6 + 8 * t.length, r = Fs(e.minCoord), i = Fs(e.maxCoord), a = t.map((e) => ({
 		tag: e.tag,
-		min: as(e.minCoord),
-		max: as(e.maxCoord)
+		min: Fs(e.minCoord),
+		max: Fs(e.maxCoord)
 	})), o = n, s = r.length ? o : 0;
 	o += r.length;
 	let c = i.length ? o : 0;
@@ -8769,7 +9153,7 @@ function is(e) {
 	for (let e of a) u.rawBytes(e.min), u.rawBytes(e.max);
 	return u.toArray();
 }
-function as(e) {
+function Fs(e) {
 	if (!e) return [];
 	if (e.format === 1) {
 		let t = new F(4);
@@ -8780,14 +9164,14 @@ function as(e) {
 		return t.uint16(2), t.int16(e.coordinate), t.uint16(e.referenceGlyph ?? 0), t.uint16(e.baseCoordPoint ?? 0), t.toArray();
 	}
 	if (e.format === 3) {
-		let t = e.device ? Qa(e.device) : [], n = t.length ? 6 : 0, r = new F(6 + t.length);
+		let t = e.device ? ko(e.device) : [], n = t.length ? 6 : 0, r = new F(6 + t.length);
 		return r.uint16(3), r.int16(e.coordinate), r.offset16(n), r.rawBytes(t), r.toArray();
 	}
 	return [];
 }
 //#endregion
 //#region src/sfnt/bitmap_common.js
-function os(e) {
+function Is(e) {
 	return {
 		height: e.uint8(),
 		width: e.uint8(),
@@ -8796,10 +9180,10 @@ function os(e) {
 		advance: e.uint8()
 	};
 }
-function ss(e, t) {
+function Ls(e, t) {
 	e.uint8(t.height ?? 0), e.uint8(t.width ?? 0), e.int8(t.bearingX ?? 0), e.int8(t.bearingY ?? 0), e.uint8(t.advance ?? 0);
 }
-function cs(e) {
+function Rs(e) {
 	return {
 		height: e.uint8(),
 		width: e.uint8(),
@@ -8811,12 +9195,12 @@ function cs(e) {
 		vertAdvance: e.uint8()
 	};
 }
-function ls(e, t) {
+function zs(e, t) {
 	e.uint8(t.height ?? 0), e.uint8(t.width ?? 0), e.int8(t.horiBearingX ?? 0), e.int8(t.horiBearingY ?? 0), e.uint8(t.horiAdvance ?? 0), e.int8(t.vertBearingX ?? 0), e.int8(t.vertBearingY ?? 0), e.uint8(t.vertAdvance ?? 0);
 }
 //#endregion
 //#region src/sfnt/table_CBDT.js
-function us(e, t) {
+function Bs(e, t) {
 	let n = new N(e), r = n.uint32(), i = t?.CBLC;
 	if (!i?.sizes) return {
 		version: r,
@@ -8825,7 +9209,7 @@ function us(e, t) {
 	let a = [];
 	for (let t of i.sizes) {
 		let r = [];
-		for (let i of t.indexSubTables ?? []) r.push(ps(e, n, i));
+		for (let i of t.indexSubTables ?? []) r.push(Us(e, n, i));
 		a.push(r);
 	}
 	return {
@@ -8833,7 +9217,7 @@ function us(e, t) {
 		bitmapData: a
 	};
 }
-function ds(e) {
+function Vs(e) {
 	let t = e.version ?? 196608;
 	if (e.data) {
 		let n = e.data, r = new F(4 + n.length);
@@ -8842,12 +9226,12 @@ function ds(e) {
 	let n = new F(4);
 	return n.uint32(t), n.toArray();
 }
-function fs(e, t) {
+function Hs(e, t) {
 	let n = e.version ?? 196608, r = e.bitmapData ?? [], i = t.sizes ?? [], a = [], o = [], s = 4;
 	for (let e = 0; e < i.length; e++) {
 		let t = i[e].indexSubTables ?? [], n = r[e] ?? [], c = [];
 		for (let e = 0; e < t.length; e++) {
-			let r = t[e], { bytes: i, info: o } = hs(n[e] ?? [], r, s);
+			let r = t[e], { bytes: i, info: o } = Gs(n[e] ?? [], r, s);
 			c.push(o), a.push(i), s += i.length;
 		}
 		o.push(c);
@@ -8860,7 +9244,7 @@ function fs(e, t) {
 		offsetInfo: o
 	};
 }
-function ps(e, t, n) {
+function Us(e, t, n) {
 	let { indexFormat: r, imageFormat: i, imageDataOffset: a } = n, o = [];
 	switch (r) {
 		case 1:
@@ -8868,7 +9252,7 @@ function ps(e, t, n) {
 			let r = n.sbitOffsets;
 			for (let n = 0; n < r.length - 1; n++) {
 				let s = a + r[n], c = a + r[n + 1] - s;
-				c <= 0 ? o.push(null) : o.push(ms(e, t, s, i, c));
+				c <= 0 ? o.push(null) : o.push(Ws(e, t, s, i, c));
 			}
 			break;
 		}
@@ -8876,7 +9260,7 @@ function ps(e, t, n) {
 			let r = n.lastGlyphIndex - n.firstGlyphIndex + 1, { imageSize: s } = n;
 			for (let n = 0; n < r; n++) {
 				let r = a + n * s;
-				o.push(ms(e, t, r, i, s));
+				o.push(Ws(e, t, r, i, s));
 			}
 			break;
 		}
@@ -8884,7 +9268,7 @@ function ps(e, t, n) {
 			let r = n.glyphArray;
 			for (let n = 0; n < r.length - 1; n++) {
 				let s = a + r[n].sbitOffset, c = a + r[n + 1].sbitOffset - s;
-				c <= 0 ? o.push(null) : o.push(ms(e, t, s, i, c));
+				c <= 0 ? o.push(null) : o.push(Ws(e, t, s, i, c));
 			}
 			break;
 		}
@@ -8892,37 +9276,37 @@ function ps(e, t, n) {
 			let r = n.glyphIdArray.length, { imageSize: s } = n;
 			for (let n = 0; n < r; n++) {
 				let r = a + n * s;
-				o.push(ms(e, t, r, i, s));
+				o.push(Ws(e, t, r, i, s));
 			}
 			break;
 		}
 	}
 	return o;
 }
-function ms(e, t, n, r, i) {
+function Ws(e, t, n, r, i) {
 	if (i <= 0) return null;
 	t.seek(n);
 	let a = (t, n) => e.slice(t, t + n);
 	switch (r) {
 		case 1: return {
-			smallMetrics: os(t),
+			smallMetrics: Is(t),
 			imageData: a(t.position, i - 5)
 		};
 		case 2: return {
-			smallMetrics: os(t),
+			smallMetrics: Is(t),
 			imageData: a(t.position, i - 5)
 		};
 		case 5: return { imageData: a(n, i) };
 		case 6: return {
-			bigMetrics: cs(t),
+			bigMetrics: Rs(t),
 			imageData: a(t.position, i - 8)
 		};
 		case 7: return {
-			bigMetrics: cs(t),
+			bigMetrics: Rs(t),
 			imageData: a(t.position, i - 8)
 		};
 		case 8: {
-			let e = os(t);
+			let e = Is(t);
 			t.skip(1);
 			let n = t.uint16(), r = [];
 			for (let e = 0; e < n; e++) r.push({
@@ -8936,7 +9320,7 @@ function ms(e, t, n, r, i) {
 			};
 		}
 		case 9: {
-			let e = cs(t), n = t.uint16(), r = [];
+			let e = Rs(t), n = t.uint16(), r = [];
 			for (let e = 0; e < n; e++) r.push({
 				glyphID: t.uint16(),
 				xOffset: t.int8(),
@@ -8948,14 +9332,14 @@ function ms(e, t, n, r, i) {
 			};
 		}
 		case 17: {
-			let e = os(t), n = t.uint32();
+			let e = Is(t), n = t.uint32();
 			return {
 				smallMetrics: e,
 				imageData: a(t.position, n)
 			};
 		}
 		case 18: {
-			let e = cs(t), n = t.uint32();
+			let e = Rs(t), n = t.uint32();
 			return {
 				bigMetrics: e,
 				imageData: a(t.position, n)
@@ -8968,8 +9352,8 @@ function ms(e, t, n, r, i) {
 		default: return { imageData: a(n, i) };
 	}
 }
-function hs(e, t, n) {
-	let { indexFormat: r, imageFormat: i } = t, a = { imageDataOffset: n }, o = e.map((e) => e ? gs(e, i) : []);
+function Gs(e, t, n) {
+	let { indexFormat: r, imageFormat: i } = t, a = { imageDataOffset: n }, o = e.map((e) => e ? Ks(e, i) : []);
 	switch (r) {
 		case 1:
 		case 3: {
@@ -9002,12 +9386,12 @@ function hs(e, t, n) {
 		info: a
 	};
 }
-function gs(e, t) {
+function Ks(e, t) {
 	switch (t) {
 		case 1:
 		case 2: {
 			let t = e.imageData ?? [], n = new F(5 + t.length);
-			return ss(n, e.smallMetrics ?? {}), n.rawBytes(t), n.toArray();
+			return Ls(n, e.smallMetrics ?? {}), n.rawBytes(t), n.toArray();
 		}
 		case 5: {
 			let t = e.imageData ?? [];
@@ -9016,27 +9400,27 @@ function gs(e, t) {
 		case 6:
 		case 7: {
 			let t = e.imageData ?? [], n = new F(8 + t.length);
-			return ls(n, e.bigMetrics ?? {}), n.rawBytes(t), n.toArray();
+			return zs(n, e.bigMetrics ?? {}), n.rawBytes(t), n.toArray();
 		}
 		case 8: {
 			let t = e.components ?? [], n = new F(8 + t.length * 4);
-			ss(n, e.smallMetrics ?? {}), n.uint8(0), n.uint16(t.length);
+			Ls(n, e.smallMetrics ?? {}), n.uint8(0), n.uint16(t.length);
 			for (let e of t) n.uint16(e.glyphID ?? 0), n.int8(e.xOffset ?? 0), n.int8(e.yOffset ?? 0);
 			return n.toArray();
 		}
 		case 9: {
 			let t = e.components ?? [], n = new F(10 + t.length * 4);
-			ls(n, e.bigMetrics ?? {}), n.uint16(t.length);
+			zs(n, e.bigMetrics ?? {}), n.uint16(t.length);
 			for (let e of t) n.uint16(e.glyphID ?? 0), n.int8(e.xOffset ?? 0), n.int8(e.yOffset ?? 0);
 			return n.toArray();
 		}
 		case 17: {
 			let t = e.imageData ?? [], n = new F(9 + t.length);
-			return ss(n, e.smallMetrics ?? {}), n.uint32(t.length), n.rawBytes(t), n.toArray();
+			return Ls(n, e.smallMetrics ?? {}), n.uint32(t.length), n.rawBytes(t), n.toArray();
 		}
 		case 18: {
 			let t = e.imageData ?? [], n = new F(12 + t.length);
-			return ls(n, e.bigMetrics ?? {}), n.uint32(t.length), n.rawBytes(t), n.toArray();
+			return zs(n, e.bigMetrics ?? {}), n.uint32(t.length), n.rawBytes(t), n.toArray();
 		}
 		case 19: {
 			let t = e.imageData ?? [], n = new F(4 + t.length);
@@ -9047,27 +9431,27 @@ function gs(e, t) {
 }
 //#endregion
 //#region src/sfnt/table_bdat.js
-function _s(e, t) {
-	return us(e, t?.bloc ? { CBLC: t.bloc } : t);
+function qs(e, t) {
+	return Bs(e, t?.bloc ? { CBLC: t.bloc } : t);
 }
-function vs(e) {
-	return ds(e);
+function Js(e) {
+	return Vs(e);
 }
 //#endregion
 //#region src/sfnt/table_CBLC.js
-var ys = 48;
-function bs(e) {
-	return Ss(e);
+var Ys = 48;
+function Xs(e) {
+	return Qs(e);
 }
-function xs(e, t) {
-	return t ? ws(e, t) : Ds(e);
+function Zs(e, t) {
+	return t ? ec(e, t) : rc(e);
 }
-function Ss(e) {
+function Qs(e) {
 	let t = new N(e), n = t.uint16(), r = t.uint16(), i = t.uint32(), a = [], o = [];
 	for (let e = 0; e < i; e++) {
 		let e = t.uint32();
 		t.uint32();
-		let n = t.uint32(), r = t.uint32(), i = Os(t), s = Os(t), c = t.uint16(), l = t.uint16(), u = t.uint8(), d = t.uint8(), f = t.uint8(), p = t.int8();
+		let n = t.uint32(), r = t.uint32(), i = ic(t), s = ic(t), c = t.uint16(), l = t.uint16(), u = t.uint8(), d = t.uint8(), f = t.uint8(), p = t.int8();
 		a.push({
 			colorRef: r,
 			hori: i,
@@ -9086,7 +9470,7 @@ function Ss(e) {
 	}
 	for (let e = 0; e < i; e++) {
 		let { indexSubTableArrayOffset: n, numberOfIndexSubTables: r } = o[e];
-		r !== 0 && (a[e].indexSubTables = Cs(t, n, r));
+		r !== 0 && (a[e].indexSubTables = $s(t, n, r));
 	}
 	return {
 		majorVersion: n,
@@ -9094,7 +9478,7 @@ function Ss(e) {
 		sizes: a
 	};
 }
-function Cs(e, t, n) {
+function $s(e, t, n) {
 	e.seek(t);
 	let r = [];
 	for (let t = 0; t < n; t++) r.push({
@@ -9118,7 +9502,7 @@ function Cs(e, t, n) {
 				c.sbitOffsets = e.array("uint32", l + 1);
 				break;
 			case 2:
-				c.imageSize = e.uint32(), c.bigMetrics = cs(e);
+				c.imageSize = e.uint32(), c.bigMetrics = Rs(e);
 				break;
 			case 3:
 				c.sbitOffsets = e.array("uint16", l + 1);
@@ -9133,7 +9517,7 @@ function Cs(e, t, n) {
 				break;
 			}
 			case 5: {
-				c.imageSize = e.uint32(), c.bigMetrics = cs(e);
+				c.imageSize = e.uint32(), c.bigMetrics = Rs(e);
 				let t = e.uint32();
 				c.glyphIdArray = e.array("uint16", t);
 				break;
@@ -9143,27 +9527,27 @@ function Cs(e, t, n) {
 	}
 	return i;
 }
-function ws(e, t) {
-	let n = e.majorVersion ?? 2, r = e.minorVersion ?? 0, i = e.sizes ?? [], a = i.map((e, n) => Ts(e.indexSubTables ?? [], t[n] ?? [])), o = 8 + i.length * ys, s = [];
+function ec(e, t) {
+	let n = e.majorVersion ?? 2, r = e.minorVersion ?? 0, i = e.sizes ?? [], a = i.map((e, n) => tc(e.indexSubTables ?? [], t[n] ?? [])), o = 8 + i.length * Ys, s = [];
 	for (let e of a) s.push(o), o += e.length;
 	let c = new F(o);
 	c.uint16(n), c.uint16(r), c.uint32(i.length);
 	for (let e = 0; e < i.length; e++) {
 		let t = i[e], n = t.indexSubTables ?? [];
-		c.uint32(s[e]), c.uint32(a[e].length), c.uint32(n.length), c.uint32(t.colorRef ?? 0), ks(c, t.hori ?? {}), ks(c, t.vert ?? {}), c.uint16(t.startGlyphIndex ?? 0), c.uint16(t.endGlyphIndex ?? 0), c.uint8(t.ppemX ?? 0), c.uint8(t.ppemY ?? 0), c.uint8(t.bitDepth ?? 0), c.int8(t.flags ?? 0);
+		c.uint32(s[e]), c.uint32(a[e].length), c.uint32(n.length), c.uint32(t.colorRef ?? 0), ac(c, t.hori ?? {}), ac(c, t.vert ?? {}), c.uint16(t.startGlyphIndex ?? 0), c.uint16(t.endGlyphIndex ?? 0), c.uint8(t.ppemX ?? 0), c.uint8(t.ppemY ?? 0), c.uint8(t.bitDepth ?? 0), c.int8(t.flags ?? 0);
 	}
 	for (let e of a) c.rawBytes(e);
 	return c.toArray();
 }
-function Ts(e, t) {
-	let n = e.map((e, n) => Es(e, t[n] ?? {})), r = e.length * 8, i = [];
+function tc(e, t) {
+	let n = e.map((e, n) => nc(e, t[n] ?? {})), r = e.length * 8, i = [];
 	for (let e of n) i.push(r), r += e.length;
 	let a = new F(r);
 	for (let t = 0; t < e.length; t++) a.uint16(e[t].firstGlyphIndex), a.uint16(e[t].lastGlyphIndex), a.uint32(i[t]);
 	for (let e of n) a.rawBytes(e);
 	return a.toArray();
 }
-function Es(e, t) {
+function nc(e, t) {
 	let n = e.indexFormat, r = e.imageFormat, i = t.imageDataOffset ?? 0;
 	switch (n) {
 		case 1: {
@@ -9174,7 +9558,7 @@ function Es(e, t) {
 		}
 		case 2: {
 			let a = new F(20);
-			return a.uint16(n), a.uint16(r), a.uint32(i), a.uint32(e.imageSize ?? t.imageSize ?? 0), ls(a, e.bigMetrics ?? {}), a.toArray();
+			return a.uint16(n), a.uint16(r), a.uint32(i), a.uint32(e.imageSize ?? t.imageSize ?? 0), zs(a, e.bigMetrics ?? {}), a.toArray();
 		}
 		case 3: {
 			let e = t.sbitOffsets ?? [], a = 8 + e.length * 2;
@@ -9194,20 +9578,20 @@ function Es(e, t) {
 			let a = e.glyphIdArray ?? [], o = 24 + a.length * 2;
 			a.length % 2 != 0 && (o += 2);
 			let s = new F(o);
-			s.uint16(n), s.uint16(r), s.uint32(i), s.uint32(e.imageSize ?? t.imageSize ?? 0), ls(s, e.bigMetrics ?? {}), s.uint32(a.length);
+			s.uint16(n), s.uint16(r), s.uint32(i), s.uint32(e.imageSize ?? t.imageSize ?? 0), zs(s, e.bigMetrics ?? {}), s.uint32(a.length);
 			for (let e of a) s.uint16(e);
 			return s.toArray();
 		}
 		default: throw Error(`Unsupported index format: ${n}`);
 	}
 }
-function Ds(e) {
-	let t = e.majorVersion ?? 2, n = e.minorVersion ?? 0, r = e.sizes ?? [], i = e.data ?? [], a = new F(8 + r.length * ys + i.length);
+function rc(e) {
+	let t = e.majorVersion ?? 2, n = e.minorVersion ?? 0, r = e.sizes ?? [], i = e.data ?? [], a = new F(8 + r.length * Ys + i.length);
 	a.uint16(t), a.uint16(n), a.uint32(r.length);
-	for (let e of r) a.uint32(e.indexSubTableArrayOffset ?? 0), a.uint32(e.indexTablesSize ?? 0), a.uint32(e.numberOfIndexSubTables ?? 0), a.uint32(e.colorRef ?? 0), ks(a, e.hori ?? {}), ks(a, e.vert ?? {}), a.uint16(e.startGlyphIndex ?? 0), a.uint16(e.endGlyphIndex ?? 0), a.uint8(e.ppemX ?? 0), a.uint8(e.ppemY ?? 0), a.uint8(e.bitDepth ?? 0), a.int8(e.flags ?? 0);
+	for (let e of r) a.uint32(e.indexSubTableArrayOffset ?? 0), a.uint32(e.indexTablesSize ?? 0), a.uint32(e.numberOfIndexSubTables ?? 0), a.uint32(e.colorRef ?? 0), ac(a, e.hori ?? {}), ac(a, e.vert ?? {}), a.uint16(e.startGlyphIndex ?? 0), a.uint16(e.endGlyphIndex ?? 0), a.uint8(e.ppemX ?? 0), a.uint8(e.ppemY ?? 0), a.uint8(e.bitDepth ?? 0), a.int8(e.flags ?? 0);
 	return a.rawBytes(i), a.toArray();
 }
-function Os(e) {
+function ic(e) {
 	return {
 		ascender: e.int8(),
 		descender: e.int8(),
@@ -9223,20 +9607,20 @@ function Os(e) {
 		pad2: e.int8()
 	};
 }
-function ks(e, t) {
+function ac(e, t) {
 	e.int8(t.ascender ?? 0), e.int8(t.descender ?? 0), e.uint8(t.widthMax ?? 0), e.int8(t.caretSlopeNumerator ?? 0), e.int8(t.caretSlopeDenominator ?? 0), e.int8(t.caretOffset ?? 0), e.int8(t.minOriginSB ?? 0), e.int8(t.minAdvanceSB ?? 0), e.int8(t.maxBeforeBL ?? 0), e.int8(t.minAfterBL ?? 0), e.int8(t.pad1 ?? 0), e.int8(t.pad2 ?? 0);
 }
 //#endregion
 //#region src/sfnt/table_bloc.js
-function As(e) {
-	return bs(e);
+function oc(e) {
+	return Xs(e);
 }
-function js(e) {
-	return xs(e);
+function sc(e) {
+	return Zs(e);
 }
 //#endregion
 //#region src/sfnt/table_COLR.js
-function Ms(e, t = {}) {
+function cc(e, t = {}) {
 	let n = new an(e, t), r = n.uint16(), i = n.uint16(), a = n.uint32(), o = n.uint32(), s = n.uint16();
 	P(n, i + s);
 	let c = [];
@@ -9274,7 +9658,7 @@ function Ms(e, t = {}) {
 	}
 	return u;
 }
-function Ns(e) {
+function lc(e) {
 	let { baseGlyphRecords: t, layerRecords: n } = e;
 	if (e.version >= 1 && e.baseGlyphPaintRecords) {
 		let r = t.length * 6, i = 34 + (r + n.length * 4), a = Jn({
@@ -9297,7 +9681,7 @@ function Ns(e) {
 }
 //#endregion
 //#region src/sfnt/table_CPAL.js
-function Ps(e) {
+function uc(e) {
 	let t = new N(e), n = t.uint16(), r = t.uint16(), i = t.uint16(), a = t.uint16(), o = t.uint32(), s = [];
 	for (let e = 0; e < i; e++) s.push(t.uint16());
 	let c = 0, l = 0, u = 0;
@@ -9334,7 +9718,7 @@ function Ps(e) {
 	}
 	return p;
 }
-function Fs(e) {
+function dc(e) {
 	let { version: t, numPaletteEntries: n, palettes: r } = e, i = r.length, a = [], o = [];
 	for (let e = 0; e < i; e++) {
 		a.push(o.length);
@@ -9354,8 +9738,8 @@ function Fs(e) {
 }
 //#endregion
 //#region src/sfnt/table_DSIG.js
-var Is = 8, Ls = 12;
-function Rs(e) {
+var fc = 8, pc = 12;
+function mc(e) {
 	let t = new N(e), n = t.uint32(), r = t.uint16(), i = t.uint16(), a = [];
 	for (let e = 0; e < r; e++) a.push({
 		format: t.uint32(),
@@ -9377,14 +9761,14 @@ function Rs(e) {
 		})
 	};
 }
-function zs(e) {
+function hc(e) {
 	let t = e.version ?? 1, n = e.flags ?? 0, r = (e.signatures ?? []).map((e) => {
-		let t = Bs(e);
+		let t = gc(e);
 		return {
 			format: e.format ?? 1,
 			bytes: t
 		};
-	}), i = Is + r.length * Ls, a = r.map((e) => {
+	}), i = fc + r.length * pc, a = r.map((e) => {
 		let t = {
 			format: e.format,
 			length: e.bytes.length,
@@ -9397,40 +9781,40 @@ function zs(e) {
 	for (let e of r) o.rawBytes(e.bytes);
 	return o.toArray();
 }
-function Bs(e) {
+function gc(e) {
 	return e ? Array.isArray(e) ? e : e._raw ?? [] : [];
 }
 //#endregion
 //#region src/sfnt/table_EBDT.js
-function Vs(e, t) {
-	return us(e, t?.EBLC ? { CBLC: t.EBLC } : t);
+function _c(e, t) {
+	return Bs(e, t?.EBLC ? { CBLC: t.EBLC } : t);
 }
-function Hs(e) {
-	return ds(e);
+function vc(e) {
+	return Vs(e);
 }
 //#endregion
 //#region src/sfnt/table_EBLC.js
-function Us(e) {
-	return bs(e);
+function yc(e) {
+	return Xs(e);
 }
-function Ws(e) {
-	return xs(e);
+function bc(e) {
+	return Zs(e);
 }
 //#endregion
 //#region src/sfnt/table_EBSC.js
-var Gs = 28;
-function Ks(e) {
+var xc = 28;
+function Sc(e) {
 	let t = new N(e), n = t.uint32(), r = t.uint32(), i = [];
 	for (let n = 0; n < r; n++) {
 		let n = t.position;
 		i.push({
-			hori: Js(t),
-			vert: Js(t),
+			hori: wc(t),
+			vert: wc(t),
 			substitutePpemX: t.uint8(),
 			substitutePpemY: t.uint8(),
 			originalPpemX: t.uint8(),
 			originalPpemY: t.uint8(),
-			_raw: Array.from(e.slice(n, n + Gs))
+			_raw: Array.from(e.slice(n, n + xc))
 		});
 	}
 	return {
@@ -9438,19 +9822,19 @@ function Ks(e) {
 		scales: i
 	};
 }
-function qs(e) {
-	let t = e.version ?? 131072, n = e.scales ?? [], r = new F(8 + n.length * Gs);
+function Cc(e) {
+	let t = e.version ?? 131072, n = e.scales ?? [], r = new F(8 + n.length * xc);
 	r.uint32(t), r.uint32(n.length);
 	for (let e of n) {
-		if (e._raw && e._raw.length === Gs) {
+		if (e._raw && e._raw.length === xc) {
 			r.rawBytes(e._raw);
 			continue;
 		}
-		Ys(r, e.hori ?? {}), Ys(r, e.vert ?? {}), r.uint8(e.substitutePpemX ?? 0), r.uint8(e.substitutePpemY ?? 0), r.uint8(e.originalPpemX ?? 0), r.uint8(e.originalPpemY ?? 0);
+		Tc(r, e.hori ?? {}), Tc(r, e.vert ?? {}), r.uint8(e.substitutePpemX ?? 0), r.uint8(e.substitutePpemY ?? 0), r.uint8(e.originalPpemX ?? 0), r.uint8(e.originalPpemY ?? 0);
 	}
 	return r.toArray();
 }
-function Js(e) {
+function wc(e) {
 	return {
 		ascender: e.int8(),
 		descender: e.int8(),
@@ -9466,13 +9850,13 @@ function Js(e) {
 		pad2: e.int8()
 	};
 }
-function Ys(e, t) {
+function Tc(e, t) {
 	e.int8(t.ascender ?? 0), e.int8(t.descender ?? 0), e.uint8(t.widthMax ?? 0), e.int8(t.caretSlopeNumerator ?? 0), e.int8(t.caretSlopeDenominator ?? 0), e.int8(t.caretOffset ?? 0), e.int8(t.minOriginSB ?? 0), e.int8(t.minAdvanceSB ?? 0), e.int8(t.maxBeforeBL ?? 0), e.int8(t.minAfterBL ?? 0), e.int8(t.pad1 ?? 0), e.int8(t.pad2 ?? 0);
 }
 //#endregion
 //#region src/sfnt/table_fvar.js
-var Xs = 16, Zs = 20;
-function Qs(e) {
+var Ec = 16, Dc = 20;
+function Oc(e) {
 	let t = new N(e), n = t.uint16(), r = t.uint16(), i = t.offset16(), a = t.uint16(), o = t.uint16(), s = t.uint16(), c = t.uint16(), l = t.uint16(), u = [];
 	for (let e = 0; e < o; e++) t.seek(i + e * s), u.push({
 		axisTag: t.tag(),
@@ -9503,8 +9887,8 @@ function Qs(e) {
 		instances: d
 	};
 }
-function $s(e) {
-	let t = e.majorVersion ?? 1, n = e.minorVersion ?? 0, r = e.reserved ?? 2, i = e.axes ?? [], a = e.instances ?? [], o = i.length, s = Zs, c = 4 + o * 4, l = a.some((e) => e.postScriptNameID !== void 0), u = l ? c + 2 : c, d = a.length, f = Xs, p = new F(Xs + o * s + d * u);
+function kc(e) {
+	let t = e.majorVersion ?? 1, n = e.minorVersion ?? 0, r = e.reserved ?? 2, i = e.axes ?? [], a = e.instances ?? [], o = i.length, s = Dc, c = 4 + o * 4, l = a.some((e) => e.postScriptNameID !== void 0), u = l ? c + 2 : c, d = a.length, f = Ec, p = new F(Ec + o * s + d * u);
 	p.uint16(t), p.uint16(n), p.offset16(f), p.uint16(r), p.uint16(o), p.uint16(s), p.uint16(d), p.uint16(u);
 	for (let e of i) p.tag(e.axisTag), p.fixed(e.minValue), p.fixed(e.defaultValue), p.fixed(e.maxValue), p.uint16(e.flags ?? 0), p.uint16(e.axisNameID ?? 0);
 	for (let e of a) {
@@ -9516,7 +9900,7 @@ function $s(e) {
 }
 //#endregion
 //#region src/sfnt/table_GDEF.js
-function ec(e) {
+function Ac(e) {
 	let t = new N(e), n = t.uint16(), r = t.uint16(), i = t.uint16(), a = t.uint16(), o = t.uint16(), s = t.uint16(), c = 0;
 	r >= 2 && (c = t.uint16());
 	let l = 0;
@@ -9525,9 +9909,9 @@ function ec(e) {
 		majorVersion: n,
 		minorVersion: r
 	};
-	return i !== 0 && (u.glyphClassDef = Ya(t, i)), a !== 0 && (u.attachList = tc(t, a)), o !== 0 && (u.ligCaretList = nc(t, o)), s !== 0 && (u.markAttachClassDef = Ya(t, s)), c !== 0 && (u.markGlyphSetsDef = ic(t, c)), l !== 0 && (u.itemVarStoreOffset = l, u.itemVariationStore = cn(e.slice(l))), u;
+	return i !== 0 && (u.glyphClassDef = Eo(t, i)), a !== 0 && (u.attachList = jc(t, a)), o !== 0 && (u.ligCaretList = Mc(t, o)), s !== 0 && (u.markAttachClassDef = Eo(t, s)), c !== 0 && (u.markGlyphSetsDef = Pc(t, c)), l !== 0 && (u.itemVarStoreOffset = l, u.itemVariationStore = cn(e.slice(l))), u;
 }
-function tc(e, t) {
+function jc(e, t) {
 	e.seek(t);
 	let n = e.uint16(), r = e.uint16(), i = e.array("uint16", r);
 	return {
@@ -9539,15 +9923,15 @@ function tc(e, t) {
 		})
 	};
 }
-function nc(e, t) {
+function Mc(e, t) {
 	e.seek(t);
 	let n = e.uint16(), r = e.uint16(), i = e.array("uint16", r);
 	return {
 		coverage: R(e, t + n),
-		ligGlyphs: i.map((n) => rc(e, t + n))
+		ligGlyphs: i.map((n) => Nc(e, t + n))
 	};
 }
-function rc(e, t) {
+function Nc(e, t) {
 	e.seek(t);
 	let n = e.uint16();
 	return e.array("uint16", n).map((n) => {
@@ -9567,13 +9951,13 @@ function rc(e, t) {
 			return {
 				format: i,
 				coordinate: t,
-				device: n === 0 ? null : Za(e, r + n)
+				device: n === 0 ? null : Oo(e, r + n)
 			};
 		}
 		throw Error(`Unknown CaretValue format: ${i}`);
 	});
 }
-function ic(e, t) {
+function Pc(e, t) {
 	e.seek(t);
 	let n = e.uint16(), r = e.uint16(), i = [];
 	for (let t = 0; t < r; t++) i.push(e.uint32());
@@ -9582,8 +9966,8 @@ function ic(e, t) {
 		coverages: i.map((n) => R(e, t + n))
 	};
 }
-function ac(e) {
-	let { majorVersion: t, minorVersion: n } = e, r = e.glyphClassDef ? Xa(e.glyphClassDef) : null, i = e.attachList ? oc(e.attachList) : null, a = e.ligCaretList ? cc(e.ligCaretList) : null, o = e.markAttachClassDef ? Xa(e.markAttachClassDef) : null, s = n >= 2 && e.markGlyphSetsDef ? dc(e.markGlyphSetsDef) : null, c = n >= 3 && e.itemVariationStore ? dn(e.itemVariationStore) : null, l = 12;
+function Fc(e) {
+	let { majorVersion: t, minorVersion: n } = e, r = e.glyphClassDef ? Do(e.glyphClassDef) : null, i = e.attachList ? Ic(e.attachList) : null, a = e.ligCaretList ? Rc(e.ligCaretList) : null, o = e.markAttachClassDef ? Do(e.markAttachClassDef) : null, s = n >= 2 && e.markGlyphSetsDef ? Vc(e.markGlyphSetsDef) : null, c = n >= 3 && e.itemVariationStore ? dn(e.itemVariationStore) : null, l = 12;
 	n >= 2 && (l += 2), n >= 3 && (l += 4);
 	let u = l, d = r ? u : 0;
 	r && (u += r.length);
@@ -9600,8 +9984,8 @@ function ac(e) {
 	let _ = new F(u);
 	return _.uint16(t), _.uint16(n), _.uint16(d), _.uint16(f), _.uint16(p), _.uint16(m), n >= 2 && _.uint16(h), n >= 3 && _.uint32(g), r && (_.seek(d), _.rawBytes(r)), i && (_.seek(f), _.rawBytes(i)), a && (_.seek(p), _.rawBytes(a)), o && (_.seek(m), _.rawBytes(o)), s && (_.seek(h), _.rawBytes(s)), c && (_.seek(g), _.rawBytes(c)), _.toArray();
 }
-function oc(e) {
-	let t = z(e.coverage), n = e.attachPoints.map(sc), r = 4 + e.attachPoints.length * 2, i = r;
+function Ic(e) {
+	let t = z(e.coverage), n = e.attachPoints.map(Lc), r = 4 + e.attachPoints.length * 2, i = r;
 	r += t.length;
 	let a = n.map((e) => {
 		let t = r;
@@ -9611,12 +9995,12 @@ function oc(e) {
 	for (let e = 0; e < n.length; e++) o.seek(a[e]), o.rawBytes(n[e]);
 	return o.toArray();
 }
-function sc(e) {
+function Lc(e) {
 	let t = new F(2 + e.length * 2);
 	return t.uint16(e.length), t.array("uint16", e), t.toArray();
 }
-function cc(e) {
-	let t = z(e.coverage), n = e.ligGlyphs.map(lc), r = 4 + e.ligGlyphs.length * 2, i = r;
+function Rc(e) {
+	let t = z(e.coverage), n = e.ligGlyphs.map(zc), r = 4 + e.ligGlyphs.length * 2, i = r;
 	r += t.length;
 	let a = n.map((e) => {
 		let t = r;
@@ -9626,8 +10010,8 @@ function cc(e) {
 	for (let e = 0; e < n.length; e++) o.seek(a[e]), o.rawBytes(n[e]);
 	return o.toArray();
 }
-function lc(e) {
-	let t = e.map(uc), n = 2 + e.length * 2, r = t.map((e) => {
+function zc(e) {
+	let t = e.map(Bc), n = 2 + e.length * 2, r = t.map((e) => {
 		let t = n;
 		return n += e.length, t;
 	}), i = new F(n);
@@ -9635,7 +10019,7 @@ function lc(e) {
 	for (let e = 0; e < t.length; e++) i.seek(r[e]), i.rawBytes(t[e]);
 	return i.toArray();
 }
-function uc(e) {
+function Bc(e) {
 	if (e.format === 1) {
 		let t = new F(4);
 		return t.uint16(1), t.int16(e.coordinate), t.toArray();
@@ -9645,12 +10029,12 @@ function uc(e) {
 		return t.uint16(2), t.uint16(e.caretValuePointIndex), t.toArray();
 	}
 	if (e.format === 3) {
-		let t = e.device ? Qa(e.device) : null, n = new F(6 + (t ? t.length : 0));
+		let t = e.device ? ko(e.device) : null, n = new F(6 + (t ? t.length : 0));
 		return n.uint16(3), n.int16(e.coordinate), n.uint16(t ? 6 : 0), t && n.rawBytes(t), n.toArray();
 	}
 	throw Error(`Unknown CaretValue format: ${e.format}`);
 }
-function dc(e) {
+function Vc(e) {
 	let t = e.coverages.map(z), n = 4 + e.coverages.length * 4, r = t.map((e) => {
 		let t = n;
 		return n += e.length, t;
@@ -9662,23 +10046,23 @@ function dc(e) {
 }
 //#endregion
 //#region src/sfnt/table_GPOS.js
-function fc(e) {
+function Hc(e) {
 	let t = 0, n = e;
 	for (; n;) t += n & 1, n >>>= 1;
 	return t * 2;
 }
-function pc(e, t, n) {
+function Uc(e, t, n) {
 	if (t === 0) return null;
 	let r = e.position, i = {};
 	t & 1 && (i.xPlacement = e.int16()), t & 2 && (i.yPlacement = e.int16()), t & 4 && (i.xAdvance = e.int16()), t & 8 && (i.yAdvance = e.int16());
 	let a = t & 16 ? e.uint16() : 0, o = t & 32 ? e.uint16() : 0, s = t & 64 ? e.uint16() : 0, c = t & 128 ? e.uint16() : 0, l = e.position, u = (i, l) => {
 		let u = n + i, d = r + i;
 		try {
-			return Za(e, u);
+			return Oo(e, u);
 		} catch (i) {
 			if (i instanceof nn) throw i;
 			if (d !== u) try {
-				return Za(e, d);
+				return Oo(e, d);
 			} catch (e) {
 				if (e instanceof nn) throw e;
 			}
@@ -9688,7 +10072,7 @@ function pc(e, t, n) {
 	};
 	return a && (i.xPlaDevice = u(a, "xPlaDevice"), e.seek(l)), o && (i.yPlaDevice = u(o, "yPlaDevice"), e.seek(l)), s && (i.xAdvDevice = u(s, "xAdvDevice"), e.seek(l)), c && (i.yAdvDevice = u(c, "yAdvDevice"), e.seek(l)), i;
 }
-function mc(e, t) {
+function Wc(e, t) {
 	if (t === 0) return null;
 	e.seek(t);
 	let n = e.uint16(), r = {
@@ -9699,11 +10083,11 @@ function mc(e, t) {
 	if (n === 2) r.anchorPoint = e.uint16();
 	else if (n === 3) {
 		let n = e.uint16(), i = e.uint16();
-		n && (r.xDevice = Za(e, t + n)), i && (r.yDevice = Za(e, t + i));
+		n && (r.xDevice = Oo(e, t + n)), i && (r.yDevice = Oo(e, t + i));
 	}
 	return r;
 }
-function hc(e, t) {
+function Gc(e, t) {
 	e.seek(t);
 	let n = e.uint16();
 	P(e, n);
@@ -9717,43 +10101,43 @@ function hc(e, t) {
 	}
 	return r.map((n) => ({
 		markClass: n.markClass,
-		markAnchor: mc(e, t + n.anchorOffset)
+		markAnchor: Wc(e, t + n.anchorOffset)
 	}));
 }
-function gc(e, t = {}) {
+function Kc(e, t = {}) {
 	let n = new an(e, t), r = n.uint16(), i = n.uint16(), a = n.uint16(), o = n.uint16(), s = n.uint16(), c = 0;
 	i >= 1 && (c = n.uint32());
 	let l = {
 		majorVersion: r,
 		minorVersion: i,
-		scriptList: $a(n, a),
-		featureList: ao(n, o),
-		lookupList: lo(n, s, _c, 9)
+		scriptList: Ao(n, a),
+		featureList: Io(n, o),
+		lookupList: Bo(n, s, qc, 9)
 	};
-	return c !== 0 && (l.featureVariations = Po(n, c)), l;
+	return c !== 0 && (l.featureVariations = us(n, c)), l;
 }
-function _c(e, t, n) {
-	return e.structureLimits.parse(`GPOS subtable ${t}`, () => vc(e, t, n));
+function qc(e, t, n) {
+	return e.structureLimits.parse(`GPOS subtable ${t}`, () => Jc(e, t, n));
 }
-function vc(e, t, n) {
+function Jc(e, t, n) {
 	switch (n) {
-		case 1: return yc(e, t);
-		case 2: return bc(e, t);
-		case 3: return xc(e, t);
-		case 4: return Sc(e, t);
-		case 5: return Cc(e, t);
-		case 6: return wc(e, t);
-		case 7: return po(e, t);
-		case 8: return wo(e, t);
-		case 9: return Tc(e, t);
+		case 1: return Yc(e, t);
+		case 2: return Xc(e, t);
+		case 3: return Zc(e, t);
+		case 4: return Qc(e, t);
+		case 5: return $c(e, t);
+		case 6: return el(e, t);
+		case 7: return Uo(e, t);
+		case 8: return es(e, t);
+		case 9: return tl(e, t);
 		default: throw Error(`Unknown GPOS lookup type: ${n}`);
 	}
 }
-function yc(e, t) {
+function Yc(e, t) {
 	e.seek(t);
 	let n = e.uint16();
 	if (n === 1) {
-		let r = e.uint16(), i = e.uint16(), a = pc(e, i, t);
+		let r = e.uint16(), i = e.uint16(), a = Uc(e, i, t);
 		return {
 			format: n,
 			coverage: R(e, t + r),
@@ -9765,7 +10149,7 @@ function yc(e, t) {
 		let r = e.uint16(), i = e.uint16(), a = e.uint16();
 		P(e, a);
 		let o = [];
-		for (let n = 0; n < a; n++) o.push(pc(e, i, t));
+		for (let n = 0; n < a; n++) o.push(Uc(e, i, t));
 		return {
 			format: n,
 			coverage: R(e, t + r),
@@ -9776,7 +10160,7 @@ function yc(e, t) {
 	}
 	throw Error(`Unknown SinglePos format: ${n}`);
 }
-function bc(e, t) {
+function Xc(e, t) {
 	e.seek(t);
 	let n = e.uint16();
 	if (n === 1) {
@@ -9787,7 +10171,7 @@ function bc(e, t) {
 			P(e, o);
 			let s = [];
 			for (let t = 0; t < o; t++) {
-				let t = e.uint16(), n = pc(e, i, r), o = pc(e, a, r);
+				let t = e.uint16(), n = Uc(e, i, r), o = Uc(e, a, r);
 				s.push({
 					secondGlyph: t,
 					value1: n,
@@ -9811,7 +10195,7 @@ function bc(e, t) {
 		for (let n = 0; n < c; n++) {
 			let n = [];
 			for (let r = 0; r < l; r++) {
-				let r = pc(e, i, t), o = pc(e, a, t);
+				let r = Uc(e, i, t), o = Uc(e, a, t);
 				n.push({
 					value1: r,
 					value2: o
@@ -9824,8 +10208,8 @@ function bc(e, t) {
 			coverage: R(e, t + r),
 			valueFormat1: i,
 			valueFormat2: a,
-			classDef1: Ya(e, t + o),
-			classDef2: Ya(e, t + s),
+			classDef1: Eo(e, t + o),
+			classDef2: Eo(e, t + s),
 			class1Count: c,
 			class2Count: l,
 			class1Records: u
@@ -9833,7 +10217,7 @@ function bc(e, t) {
 	}
 	throw Error(`Unknown PairPos format: ${n}`);
 }
-function xc(e, t) {
+function Zc(e, t) {
 	e.seek(t);
 	let n = e.uint16();
 	if (n !== 1) throw Error(`Unknown CursivePos format: ${n}`);
@@ -9851,16 +10235,16 @@ function xc(e, t) {
 		format: n,
 		coverage: R(e, t + r),
 		entryExitRecords: a.map((n) => ({
-			entryAnchor: n.entryAnchorOff ? mc(e, t + n.entryAnchorOff) : null,
-			exitAnchor: n.exitAnchorOff ? mc(e, t + n.exitAnchorOff) : null
+			entryAnchor: n.entryAnchorOff ? Wc(e, t + n.entryAnchorOff) : null,
+			exitAnchor: n.exitAnchorOff ? Wc(e, t + n.exitAnchorOff) : null
 		}))
 	};
 }
-function Sc(e, t) {
+function Qc(e, t) {
 	e.seek(t);
 	let n = e.uint16();
 	if (n !== 1) throw Error(`Unknown MarkBasePos format: ${n}`);
-	let r = e.uint16(), i = e.uint16(), a = e.uint16(), o = e.uint16(), s = e.uint16(), c = R(e, t + r), l = R(e, t + i), u = hc(e, t + o);
+	let r = e.uint16(), i = e.uint16(), a = e.uint16(), o = e.uint16(), s = e.uint16(), c = R(e, t + r), l = R(e, t + i), u = Gc(e, t + o);
 	e.seek(t + s);
 	let d = e.uint16(), f = [];
 	for (let t = 0; t < d; t++) {
@@ -9873,14 +10257,14 @@ function Sc(e, t) {
 		baseCoverage: l,
 		markClassCount: a,
 		markArray: u,
-		baseArray: f.map((n) => n.map((n) => n ? mc(e, t + s + n) : null))
+		baseArray: f.map((n) => n.map((n) => n ? Wc(e, t + s + n) : null))
 	};
 }
-function Cc(e, t) {
+function $c(e, t) {
 	e.seek(t);
 	let n = e.uint16();
 	if (n !== 1) throw Error(`Unknown MarkLigPos format: ${n}`);
-	let r = e.uint16(), i = e.uint16(), a = e.uint16(), o = e.uint16(), s = e.uint16(), c = R(e, t + r), l = R(e, t + i), u = hc(e, t + o);
+	let r = e.uint16(), i = e.uint16(), a = e.uint16(), o = e.uint16(), s = e.uint16(), c = R(e, t + r), l = R(e, t + i), u = Gc(e, t + o);
 	e.seek(t + s);
 	let d = e.uint16();
 	return {
@@ -9897,15 +10281,15 @@ function Cc(e, t) {
 				let t = e.array("uint16", a);
 				o.push(t);
 			}
-			return o.map((t) => t.map((t) => t ? mc(e, r + t) : null));
+			return o.map((t) => t.map((t) => t ? Wc(e, r + t) : null));
 		})
 	};
 }
-function wc(e, t) {
+function el(e, t) {
 	e.seek(t);
 	let n = e.uint16();
 	if (n !== 1) throw Error(`Unknown MarkMarkPos format: ${n}`);
-	let r = e.uint16(), i = e.uint16(), a = e.uint16(), o = e.uint16(), s = e.uint16(), c = R(e, t + r), l = R(e, t + i), u = hc(e, t + o);
+	let r = e.uint16(), i = e.uint16(), a = e.uint16(), o = e.uint16(), s = e.uint16(), c = R(e, t + r), l = R(e, t + i), u = Gc(e, t + o);
 	e.seek(t + s);
 	let d = e.uint16(), f = [];
 	for (let t = 0; t < d; t++) {
@@ -9918,10 +10302,10 @@ function wc(e, t) {
 		mark2Coverage: l,
 		markClassCount: a,
 		mark1Array: u,
-		mark2Array: f.map((n) => n.map((n) => n ? mc(e, t + s + n) : null))
+		mark2Array: f.map((n) => n.map((n) => n ? Wc(e, t + s + n) : null))
 	};
 }
-function Tc(e, t) {
+function tl(e, t) {
 	e.seek(t);
 	let n = e.uint16();
 	if (n !== 1) throw Error(`Unknown ExtensionPos format: ${n}`);
@@ -9930,12 +10314,12 @@ function Tc(e, t) {
 		format: n,
 		extensionLookupType: r,
 		extensionOffset: i,
-		subtable: _c(e, t + i, r)
+		subtable: qc(e, t + i, r)
 	};
 }
-function Ec(e, t, n, r = 0) {
+function nl(e, t, n, r = 0) {
 	if (!t) return [];
-	let i = new F(fc(t));
+	let i = new F(Hc(t));
 	return t & 1 && i.int16(e ? e.xPlacement ?? 0 : 0), t & 2 && i.int16(e ? e.yPlacement ?? 0 : 0), t & 4 && i.int16(e ? e.xAdvance ?? 0 : 0), t & 8 && i.int16(e ? e.yAdvance ?? 0 : 0), t & 16 && (e?.xPlaDevice && n.push({
 		field: r + i.position,
 		device: e.xPlaDevice
@@ -9950,10 +10334,10 @@ function Ec(e, t, n, r = 0) {
 		device: e.yAdvDevice
 	}), i.uint16(0)), i.toArray();
 }
-function Dc(e, t) {
+function rl(e, t) {
 	let n = /* @__PURE__ */ new Map();
 	for (let { field: r, device: i } of t) {
-		let t = Qa(i), a = t.join(","), o = n.get(a);
+		let t = ko(i), a = t.join(","), o = n.get(a);
 		if (o === void 0) {
 			if (o = e.length, o > 65535) throw Error("GPOS Device offset exceeds Offset16 range.");
 			n.set(a, o);
@@ -9963,7 +10347,7 @@ function Dc(e, t) {
 	}
 	return e;
 }
-function Oc(e) {
+function il(e) {
 	if (!e) return [];
 	let { format: t, xCoordinate: n, yCoordinate: r } = e;
 	if (t === 1) {
@@ -9975,7 +10359,7 @@ function Oc(e) {
 		return t.uint16(2), t.int16(n), t.int16(r), t.uint16(e.anchorPoint), t.toArray();
 	}
 	if (t === 3) {
-		let t = e.xDevice ? Qa(e.xDevice) : null, i = e.yDevice ? Qa(e.yDevice) : null, a = 10, o = t ? a : 0;
+		let t = e.xDevice ? ko(e.xDevice) : null, i = e.yDevice ? ko(e.yDevice) : null, a = 10, o = t ? a : 0;
 		t && (a += t.length);
 		let s = i ? a : 0;
 		i && (a += i.length);
@@ -9984,8 +10368,8 @@ function Oc(e) {
 	}
 	throw Error(`Unknown Anchor format: ${t}`);
 }
-function kc(e) {
-	let t = e.map((e) => Oc(e.markAnchor)), n = 2 + e.length * 4, r = t.map((e) => {
+function al(e) {
+	let t = e.map((e) => il(e.markAnchor)), n = 2 + e.length * 4, r = t.map((e) => {
 		if (!e.length) return 0;
 		let t = n;
 		return n += e.length, t;
@@ -9995,8 +10379,8 @@ function kc(e) {
 	for (let e = 0; e < t.length; e++) t[e].length && (i.seek(r[e]), i.rawBytes(t[e]));
 	return i.toArray();
 }
-function Ac(e) {
-	let { majorVersion: t, minorVersion: n } = e, r = jc(e), i = no(r.scriptList), a = so(r.featureList), o = fo(r.lookupList, Fc, 9), s = r.featureVariations ? Lo(r.featureVariations) : null, c = 10;
+function ol(e) {
+	let { majorVersion: t, minorVersion: n } = e, r = sl(e), i = No(r.scriptList), a = Ro(r.featureList), o = Ho(r.lookupList, dl, 9), s = r.featureVariations ? ps(r.featureVariations) : null, c = 10;
 	n >= 1 && (c += 4);
 	let l = c, u = l;
 	l += i.length;
@@ -10009,10 +10393,10 @@ function Ac(e) {
 	let m = new F(l);
 	return m.uint16(t), m.uint16(n), m.uint16(u), m.uint16(d), m.uint16(f), n >= 1 && m.uint32(p), m.seek(u), m.rawBytes(i), m.seek(d), m.rawBytes(a), m.seek(f), m.rawBytes(o), s && (m.seek(p), m.rawBytes(s)), m.toArray();
 }
-function jc(e) {
+function sl(e) {
 	let t = e.lookupList.lookups.map((e) => {
 		if (e.lookupType !== 2 || !Array.isArray(e.subtables)) return e;
-		let t = e.subtables.flatMap((e) => e?.format !== 1 || !Array.isArray(e.pairSets) ? [e] : Mc(e));
+		let t = e.subtables.flatMap((e) => e?.format !== 1 || !Array.isArray(e.pairSets) ? [e] : cl(e));
 		return {
 			...e,
 			subtables: t
@@ -10026,10 +10410,10 @@ function jc(e) {
 		}
 	};
 }
-function Mc(e) {
-	let t = Pc(e.coverage);
+function cl(e) {
+	let t = ul(e.coverage);
 	if (t.length !== e.pairSets.length) return [e];
-	let n = fc(e.valueFormat1) + fc(e.valueFormat2), r = e.pairSets.map((e) => {
+	let n = Hc(e.valueFormat1) + Hc(e.valueFormat2), r = e.pairSets.map((e) => {
 		let t = /* @__PURE__ */ new Map();
 		for (let n of e) for (let e of [n.value1, n.value2]) for (let n of [
 			"xPlaDevice",
@@ -10037,18 +10421,18 @@ function Mc(e) {
 			"xAdvDevice",
 			"yAdvDevice"
 		]) if (e?.[n]) {
-			let r = Qa(e[n]);
+			let r = ko(e[n]);
 			t.set(r.join(","), r.length);
 		}
 		return 2 + e.length * (2 + n) + [...t.values()].reduce((e, t) => e + t, 0);
 	}), i = r.reduce((e, t) => e + t, 0);
-	if (Nc(e.pairSets.length, i) <= 65535) return [e];
+	if (ll(e.pairSets.length, i) <= 65535) return [e];
 	let a = [], o = 0;
 	for (; o < e.pairSets.length;) {
 		let n = o, i = 0, s = !1;
 		for (; n < e.pairSets.length;) {
 			let e = i + r[n];
-			if (Nc(n - o + 1, e) > 65535) break;
+			if (ll(n - o + 1, e) > 65535) break;
 			i = e, n += 1, s = !0;
 		}
 		if (!s) throw Error("Cannot encode PairPos format 1: single PairSet exceeds 16-bit offset range");
@@ -10063,10 +10447,10 @@ function Mc(e) {
 	}
 	return a;
 }
-function Nc(e, t) {
+function ll(e, t) {
 	return 10 + e * 2 + (4 + e * 2) + t;
 }
-function Pc(e) {
+function ul(e) {
 	if (!e) return [];
 	if (e.format === 1) return e.glyphs;
 	if (e.format === 2) {
@@ -10076,42 +10460,42 @@ function Pc(e) {
 	}
 	return [];
 }
-function Fc(e, t) {
+function dl(e, t) {
 	switch (t) {
-		case 1: return Ic(e);
-		case 2: return Lc(e);
-		case 3: return Rc(e);
-		case 4: return zc(e);
-		case 5: return Vc(e);
-		case 6: return Uc(e);
-		case 7: return _o(e);
-		case 8: return Oo(e);
-		case 9: return Wc(e);
+		case 1: return fl(e);
+		case 2: return pl(e);
+		case 3: return ml(e);
+		case 4: return hl(e);
+		case 5: return _l(e);
+		case 6: return yl(e);
+		case 7: return qo(e);
+		case 8: return is(e);
+		case 9: return bl(e);
 		default: throw Error(`Unknown GPOS lookup type: ${t}`);
 	}
 }
-function Ic(e) {
+function fl(e) {
 	let t = z(e.coverage), n = [];
 	if (e.format === 1) {
-		let r = Ec(e.valueRecord, e.valueFormat, n, 6), i = 6 + r.length, a = new F(i + t.length);
-		return a.uint16(1), a.uint16(i), a.uint16(e.valueFormat), a.rawBytes(r), a.seek(i), a.rawBytes(t), Dc(a.toArray(), n);
+		let r = nl(e.valueRecord, e.valueFormat, n, 6), i = 6 + r.length, a = new F(i + t.length);
+		return a.uint16(1), a.uint16(i), a.uint16(e.valueFormat), a.rawBytes(r), a.seek(i), a.rawBytes(t), rl(a.toArray(), n);
 	}
 	if (e.format === 2) {
-		let r = fc(e.valueFormat), i = e.valueRecords.map((t, i) => Ec(t, e.valueFormat, n, 8 + i * r)), a = 8 + i.length * r, o = new F(a + t.length);
+		let r = Hc(e.valueFormat), i = e.valueRecords.map((t, i) => nl(t, e.valueFormat, n, 8 + i * r)), a = 8 + i.length * r, o = new F(a + t.length);
 		o.uint16(2), o.uint16(a), o.uint16(e.valueFormat), o.uint16(e.valueCount);
 		for (let e of i) o.rawBytes(e);
-		return o.seek(a), o.rawBytes(t), Dc(o.toArray(), n);
+		return o.seek(a), o.rawBytes(t), rl(o.toArray(), n);
 	}
 	throw Error(`Unknown SinglePos format: ${e.format}`);
 }
-function Lc(e) {
+function pl(e) {
 	let t = z(e.coverage), n = [];
 	if (e.format === 1) {
 		let n = e.pairSets.map((t) => {
-			let n = [], r = fc(e.valueFormat1), i = fc(e.valueFormat2), a = 2 + r + i, o = new F(2 + t.length * a);
+			let n = [], r = Hc(e.valueFormat1), i = Hc(e.valueFormat2), a = 2 + r + i, o = new F(2 + t.length * a);
 			o.uint16(t.length);
-			for (let r of t) o.uint16(r.secondGlyph), o.rawBytes(Ec(r.value1, e.valueFormat1, n, o.position)), o.rawBytes(Ec(r.value2, e.valueFormat2, n, o.position));
-			return Dc(o.toArray(), n);
+			for (let r of t) o.uint16(r.secondGlyph), o.rawBytes(nl(r.value1, e.valueFormat1, n, o.position)), o.rawBytes(nl(r.value2, e.valueFormat2, n, o.position));
+			return rl(o.toArray(), n);
 		}), r = 10 + e.pairSets.length * 2, i = r;
 		r += t.length;
 		let a = n.map((e) => {
@@ -10123,7 +10507,7 @@ function Lc(e) {
 		return o.toArray();
 	}
 	if (e.format === 2) {
-		let r = Xa(e.classDef1), i = Xa(e.classDef2), a = fc(e.valueFormat1) + fc(e.valueFormat2), o = 16 + e.class1Count * e.class2Count * a, s = o;
+		let r = Do(e.classDef1), i = Do(e.classDef2), a = Hc(e.valueFormat1) + Hc(e.valueFormat2), o = 16 + e.class1Count * e.class2Count * a, s = o;
 		o += t.length;
 		let c = o;
 		o += r.length;
@@ -10131,15 +10515,15 @@ function Lc(e) {
 		o += i.length;
 		let u = new F(o);
 		u.uint16(2), u.uint16(s), u.uint16(e.valueFormat1), u.uint16(e.valueFormat2), u.uint16(c), u.uint16(l), u.uint16(e.class1Count), u.uint16(e.class2Count);
-		for (let t of e.class1Records) for (let r of t) u.rawBytes(Ec(r.value1, e.valueFormat1, n, u.position)), u.rawBytes(Ec(r.value2, e.valueFormat2, n, u.position));
-		return u.seek(s), u.rawBytes(t), u.seek(c), u.rawBytes(r), u.seek(l), u.rawBytes(i), Dc(u.toArray(), n);
+		for (let t of e.class1Records) for (let r of t) u.rawBytes(nl(r.value1, e.valueFormat1, n, u.position)), u.rawBytes(nl(r.value2, e.valueFormat2, n, u.position));
+		return u.seek(s), u.rawBytes(t), u.seek(c), u.rawBytes(r), u.seek(l), u.rawBytes(i), rl(u.toArray(), n);
 	}
 	throw Error(`Unknown PairPos format: ${e.format}`);
 }
-function Rc(e) {
+function ml(e) {
 	let t = z(e.coverage), n = e.entryExitRecords.map((e) => ({
-		entry: e.entryAnchor ? Oc(e.entryAnchor) : null,
-		exit: e.exitAnchor ? Oc(e.exitAnchor) : null
+		entry: e.entryAnchor ? il(e.entryAnchor) : null,
+		exit: e.exitAnchor ? il(e.exitAnchor) : null
 	})), r = 6 + e.entryExitRecords.length * 4, i = r;
 	r += t.length;
 	let a = n.map((e) => {
@@ -10157,8 +10541,8 @@ function Rc(e) {
 	for (let e = 0; e < n.length; e++) n[e].entry && (o.seek(a[e].entryOff), o.rawBytes(n[e].entry)), n[e].exit && (o.seek(a[e].exitOff), o.rawBytes(n[e].exit));
 	return o.toArray();
 }
-function zc(e) {
-	let t = z(e.markCoverage), n = z(e.baseCoverage), r = kc(e.markArray), i = Bc(e.baseArray), a = 12, o = a;
+function hl(e) {
+	let t = z(e.markCoverage), n = z(e.baseCoverage), r = al(e.markArray), i = gl(e.baseArray), a = 12, o = a;
 	a += t.length;
 	let s = a;
 	a += n.length;
@@ -10169,8 +10553,8 @@ function zc(e) {
 	let u = new F(a);
 	return u.uint16(1), u.uint16(o), u.uint16(s), u.uint16(e.markClassCount), u.uint16(c), u.uint16(l), u.seek(o), u.rawBytes(t), u.seek(s), u.rawBytes(n), u.seek(c), u.rawBytes(r), u.seek(l), u.rawBytes(i), u.toArray();
 }
-function Bc(e) {
-	let t = e.length > 0 ? e[0].length : 0, n = e.map((e) => e.map(Oc)), r = 2 + e.length * t * 2, i = n.map((e) => e.map((e) => {
+function gl(e) {
+	let t = e.length > 0 ? e[0].length : 0, n = e.map((e) => e.map(il)), r = 2 + e.length * t * 2, i = n.map((e) => e.map((e) => {
 		if (!e.length) return 0;
 		let t = r;
 		return r += e.length, t;
@@ -10180,8 +10564,8 @@ function Bc(e) {
 	for (let e = 0; e < n.length; e++) for (let r = 0; r < t; r++) n[e][r].length && (a.seek(i[e][r]), a.rawBytes(n[e][r]));
 	return a.toArray();
 }
-function Vc(e) {
-	let t = z(e.markCoverage), n = z(e.ligatureCoverage), r = kc(e.markArray), i = Hc(e.ligatureArray, e.markClassCount), a = 12, o = a;
+function _l(e) {
+	let t = z(e.markCoverage), n = z(e.ligatureCoverage), r = al(e.markArray), i = vl(e.ligatureArray, e.markClassCount), a = 12, o = a;
 	a += t.length;
 	let s = a;
 	a += n.length;
@@ -10192,9 +10576,9 @@ function Vc(e) {
 	let u = new F(a);
 	return u.uint16(1), u.uint16(o), u.uint16(s), u.uint16(e.markClassCount), u.uint16(c), u.uint16(l), u.seek(o), u.rawBytes(t), u.seek(s), u.rawBytes(n), u.seek(c), u.rawBytes(r), u.seek(l), u.rawBytes(i), u.toArray();
 }
-function Hc(e, t) {
+function vl(e, t) {
 	let n = e.map((e) => {
-		let n = e.map((e) => e.map(Oc)), r = 2 + e.length * t * 2, i = n.map((e) => e.map((e) => {
+		let n = e.map((e) => e.map(il)), r = 2 + e.length * t * 2, i = n.map((e) => e.map((e) => {
 			if (!e.length) return 0;
 			let t = r;
 			return r += e.length, t;
@@ -10211,8 +10595,8 @@ function Hc(e, t) {
 	for (let e = 0; e < n.length; e++) a.seek(i[e]), a.rawBytes(n[e]);
 	return a.toArray();
 }
-function Uc(e) {
-	let t = z(e.mark1Coverage), n = z(e.mark2Coverage), r = kc(e.mark1Array), i = Bc(e.mark2Array), a = 12, o = a;
+function yl(e) {
+	let t = z(e.mark1Coverage), n = z(e.mark2Coverage), r = al(e.mark1Array), i = gl(e.mark2Array), a = 12, o = a;
 	a += t.length;
 	let s = a;
 	a += n.length;
@@ -10223,41 +10607,41 @@ function Uc(e) {
 	let u = new F(a);
 	return u.uint16(1), u.uint16(o), u.uint16(s), u.uint16(e.markClassCount), u.uint16(c), u.uint16(l), u.seek(o), u.rawBytes(t), u.seek(s), u.rawBytes(n), u.seek(c), u.rawBytes(r), u.seek(l), u.rawBytes(i), u.toArray();
 }
-function Wc(e) {
-	let t = Fc(e.subtable, e.extensionLookupType), n = new F(8 + t.length);
+function bl(e) {
+	let t = dl(e.subtable, e.extensionLookupType), n = new F(8 + t.length);
 	return n.uint16(1), n.uint16(e.extensionLookupType), n.uint32(8), n.rawBytes(t), n.toArray();
 }
 //#endregion
 //#region src/sfnt/table_GSUB.js
-function Gc(e, t = {}) {
+function xl(e, t = {}) {
 	let n = new an(e, t), r = n.uint16(), i = n.uint16(), a = n.uint16(), o = n.uint16(), s = n.uint16(), c = 0;
 	i >= 1 && (c = n.uint32());
 	let l = {
 		majorVersion: r,
 		minorVersion: i,
-		scriptList: $a(n, a),
-		featureList: ao(n, o),
-		lookupList: lo(n, s, Kc, 7)
+		scriptList: Ao(n, a),
+		featureList: Io(n, o),
+		lookupList: Bo(n, s, Sl, 7)
 	};
-	return c !== 0 && (l.featureVariations = Po(n, c)), l;
+	return c !== 0 && (l.featureVariations = us(n, c)), l;
 }
-function Kc(e, t, n) {
-	return e.structureLimits.parse(`GSUB subtable ${t}`, () => qc(e, t, n));
+function Sl(e, t, n) {
+	return e.structureLimits.parse(`GSUB subtable ${t}`, () => Cl(e, t, n));
 }
-function qc(e, t, n) {
+function Cl(e, t, n) {
 	switch (n) {
-		case 1: return Jc(e, t);
-		case 2: return Yc(e, t);
-		case 3: return Xc(e, t);
-		case 4: return Zc(e, t);
-		case 5: return po(e, t);
-		case 6: return wo(e, t);
-		case 7: return Qc(e, t);
-		case 8: return $c(e, t);
+		case 1: return wl(e, t);
+		case 2: return Tl(e, t);
+		case 3: return El(e, t);
+		case 4: return Dl(e, t);
+		case 5: return Uo(e, t);
+		case 6: return es(e, t);
+		case 7: return Ol(e, t);
+		case 8: return kl(e, t);
 		default: throw Error(`Unknown GSUB lookup type: ${n}`);
 	}
 }
-function Jc(e, t) {
+function wl(e, t) {
 	e.seek(t);
 	let n = e.uint16();
 	if (n === 1) {
@@ -10278,7 +10662,7 @@ function Jc(e, t) {
 	}
 	throw Error(`Unknown SingleSubst format: ${n}`);
 }
-function Yc(e, t) {
+function Tl(e, t) {
 	e.seek(t);
 	let n = e.uint16();
 	if (n !== 1) throw Error(`Unknown MultipleSubst format: ${n}`);
@@ -10293,7 +10677,7 @@ function Yc(e, t) {
 		})
 	};
 }
-function Xc(e, t) {
+function El(e, t) {
 	e.seek(t);
 	let n = e.uint16();
 	if (n !== 1) throw Error(`Unknown AlternateSubst format: ${n}`);
@@ -10308,7 +10692,7 @@ function Xc(e, t) {
 		})
 	};
 }
-function Zc(e, t) {
+function Dl(e, t) {
 	e.seek(t);
 	let n = e.uint16();
 	if (n !== 1) throw Error(`Unknown LigatureSubst format: ${n}`);
@@ -10332,7 +10716,7 @@ function Zc(e, t) {
 		})
 	};
 }
-function Qc(e, t) {
+function Ol(e, t) {
 	e.seek(t);
 	let n = e.uint16();
 	if (n !== 1) throw Error(`Unknown ExtensionSubst format: ${n}`);
@@ -10341,10 +10725,10 @@ function Qc(e, t) {
 		format: n,
 		extensionLookupType: r,
 		extensionOffset: i,
-		subtable: Kc(e, t + i, r)
+		subtable: Sl(e, t + i, r)
 	};
 }
-function $c(e, t) {
+function kl(e, t) {
 	e.seek(t);
 	let n = e.uint16();
 	if (n !== 1) throw Error(`Unknown ReverseChainSingleSubst format: ${n}`);
@@ -10357,8 +10741,8 @@ function $c(e, t) {
 		substituteGlyphIDs: l
 	};
 }
-function el(e) {
-	let { majorVersion: t, minorVersion: n } = e, r = no(e.scriptList), i = so(e.featureList), a = fo(e.lookupList, tl, 7), o = e.featureVariations ? Lo(e.featureVariations) : null, s = 10;
+function Al(e) {
+	let { majorVersion: t, minorVersion: n } = e, r = No(e.scriptList), i = Ro(e.featureList), a = Ho(e.lookupList, jl, 7), o = e.featureVariations ? ps(e.featureVariations) : null, s = 10;
 	n >= 1 && (s += 4);
 	let c = s, l = c;
 	c += r.length;
@@ -10371,20 +10755,20 @@ function el(e) {
 	let p = new F(c);
 	return p.uint16(t), p.uint16(n), p.uint16(l), p.uint16(u), p.uint16(d), n >= 1 && p.uint32(f), p.seek(l), p.rawBytes(r), p.seek(u), p.rawBytes(i), p.seek(d), p.rawBytes(a), o && (p.seek(f), p.rawBytes(o)), p.toArray();
 }
-function tl(e, t) {
+function jl(e, t) {
 	switch (t) {
-		case 1: return nl(e);
-		case 2: return rl(e);
-		case 3: return il(e);
-		case 4: return al(e);
-		case 5: return _o(e);
-		case 6: return Oo(e);
-		case 7: return sl(e);
-		case 8: return cl(e);
+		case 1: return Ml(e);
+		case 2: return Nl(e);
+		case 3: return Pl(e);
+		case 4: return Fl(e);
+		case 5: return qo(e);
+		case 6: return is(e);
+		case 7: return Ll(e);
+		case 8: return Rl(e);
 		default: throw Error(`Unknown GSUB lookup type: ${t}`);
 	}
 }
-function nl(e) {
+function Ml(e) {
 	let t = z(e.coverage);
 	if (e.format === 1) {
 		let n = new F(6 + t.length);
@@ -10396,7 +10780,7 @@ function nl(e) {
 	}
 	throw Error(`Unknown SingleSubst format: ${e.format}`);
 }
-function rl(e) {
+function Nl(e) {
 	let t = z(e.coverage), n = e.sequences.map((e) => {
 		let t = new F(2 + e.length * 2);
 		return t.uint16(e.length), t.array("uint16", e), t.toArray();
@@ -10410,7 +10794,7 @@ function rl(e) {
 	for (let e = 0; e < n.length; e++) o.seek(a[e]), o.rawBytes(n[e]);
 	return o.toArray();
 }
-function il(e) {
+function Pl(e) {
 	let t = z(e.coverage), n = e.alternateSets.map((e) => {
 		let t = new F(2 + e.length * 2);
 		return t.uint16(e.length), t.array("uint16", e), t.toArray();
@@ -10424,8 +10808,8 @@ function il(e) {
 	for (let e = 0; e < n.length; e++) o.seek(a[e]), o.rawBytes(n[e]);
 	return o.toArray();
 }
-function al(e) {
-	let t = z(e.coverage), n = e.ligatureSets.map(ol), r = 6 + e.ligatureSets.length * 2, i = r;
+function Fl(e) {
+	let t = z(e.coverage), n = e.ligatureSets.map(Il), r = 6 + e.ligatureSets.length * 2, i = r;
 	r += t.length;
 	let a = n.map((e) => {
 		let t = r;
@@ -10435,7 +10819,7 @@ function al(e) {
 	for (let e = 0; e < n.length; e++) o.seek(a[e]), o.rawBytes(n[e]);
 	return o.toArray();
 }
-function ol(e) {
+function Il(e) {
 	let t = e.map((e) => {
 		let t = new F(4 + (e.componentCount - 1) * 2);
 		return t.uint16(e.ligatureGlyph), t.uint16(e.componentCount), t.array("uint16", e.componentGlyphIDs), t.toArray();
@@ -10447,11 +10831,11 @@ function ol(e) {
 	for (let e = 0; e < t.length; e++) i.seek(r[e]), i.rawBytes(t[e]);
 	return i.toArray();
 }
-function sl(e) {
-	let t = tl(e.subtable, e.extensionLookupType), n = new F(8 + t.length);
+function Ll(e) {
+	let t = jl(e.subtable, e.extensionLookupType), n = new F(8 + t.length);
 	return n.uint16(1), n.uint16(e.extensionLookupType), n.uint32(8), n.rawBytes(t), n.toArray();
 }
-function cl(e) {
+function Rl(e) {
 	let t = z(e.coverage), n = e.backtrackCoverages.map(z), r = e.lookaheadCoverages.map(z), i = 6 + e.backtrackCoverages.length * 2 + 2 + e.lookaheadCoverages.length * 2 + 2 + e.substituteGlyphIDs.length * 2, a = i;
 	i += t.length;
 	let o = n.map((e) => {
@@ -10468,8 +10852,8 @@ function cl(e) {
 }
 //#endregion
 //#region src/sfnt/table_hdmx.js
-var ll = 8;
-function ul(e, t) {
+var zl = 8;
+function Bl(e, t) {
 	let n = new N(e), r = n.uint16(), i = n.uint16(), a = n.uint32(), o = t?.maxp?.numGlyphs, s = [];
 	for (let t = 0; t < i && !(n.position + a > e.length || a < 2); t++) {
 		let e = n.uint8(), t = n.uint8(), r = a - 2, i = typeof o == "number" ? Math.min(o, r) : r, c = n.bytes(i), l = r - i, u = l > 0 ? n.bytes(l) : [];
@@ -10487,8 +10871,8 @@ function ul(e, t) {
 		records: s
 	};
 }
-function dl(e) {
-	let t = e.version ?? 0, n = e.records ?? [], r = fl(2 + Math.max(0, ...n.map((e) => (e.widths ?? []).length))), i = e.sizeDeviceRecord ?? r, a = Math.max(2, i), o = new F(ll + a * n.length);
+function Vl(e) {
+	let t = e.version ?? 0, n = e.records ?? [], r = Hl(2 + Math.max(0, ...n.map((e) => (e.widths ?? []).length))), i = e.sizeDeviceRecord ?? r, a = Math.max(2, i), o = new F(zl + a * n.length);
 	o.uint16(t), o.uint16(n.length), o.uint32(a);
 	for (let e of n) {
 		o.uint8(e.pixelSize ?? 0), o.uint8(e.maxWidth ?? 0);
@@ -10498,13 +10882,13 @@ function dl(e) {
 	}
 	return o.toArray();
 }
-function fl(e) {
+function Hl(e) {
 	return e + (4 - e % 4) % 4;
 }
 //#endregion
 //#region src/sfnt/table_head.js
-var pl = 54;
-function ml(e) {
+var Ul = 54;
+function Wl(e) {
 	let t = new N(e);
 	return {
 		majorVersion: t.uint16(),
@@ -10527,14 +10911,14 @@ function ml(e) {
 		glyphDataFormat: t.int16()
 	};
 }
-function hl(e) {
-	let t = new F(pl);
+function Gl(e) {
+	let t = new F(Ul);
 	return t.uint16(e.majorVersion), t.uint16(e.minorVersion), t.fixed(e.fontRevision), t.uint32(e.checksumAdjustment), t.uint32(e.magicNumber), t.uint16(e.flags), t.uint16(e.unitsPerEm), t.longDateTime(e.created), t.longDateTime(e.modified), t.int16(e.xMin), t.int16(e.yMin), t.int16(e.xMax), t.int16(e.yMax), t.uint16(e.macStyle), t.uint16(e.lowestRecPPEM), t.int16(e.fontDirectionHint), t.int16(e.indexToLocFormat), t.int16(e.glyphDataFormat), t.toArray();
 }
 //#endregion
 //#region src/sfnt/table_hhea.js
-var gl = 36;
-function _l(e) {
+var Kl = 36;
+function ql(e) {
 	let t = new N(e);
 	return {
 		majorVersion: t.uint16(),
@@ -10557,13 +10941,13 @@ function _l(e) {
 		numberOfHMetrics: t.uint16()
 	};
 }
-function vl(e) {
-	let t = new F(gl);
+function Jl(e) {
+	let t = new F(Kl);
 	return t.uint16(e.majorVersion), t.uint16(e.minorVersion), t.fword(e.ascender), t.fword(e.descender), t.fword(e.lineGap), t.ufword(e.advanceWidthMax), t.fword(e.minLeftSideBearing), t.fword(e.minRightSideBearing), t.fword(e.xMaxExtent), t.int16(e.caretSlopeRise), t.int16(e.caretSlopeRun), t.int16(e.caretOffset), t.int16(e.reserved1), t.int16(e.reserved2), t.int16(e.reserved3), t.int16(e.reserved4), t.int16(e.metricDataFormat), t.uint16(e.numberOfHMetrics), t.toArray();
 }
 //#endregion
 //#region src/sfnt/table_hmtx.js
-function yl(e, t) {
+function Yl(e, t) {
 	let n = t.hhea.numberOfHMetrics, r = t.maxp.numGlyphs, i = new N(e), a = [];
 	for (let e = 0; e < n; e++) a.push({
 		advanceWidth: i.ufword(),
@@ -10575,44 +10959,44 @@ function yl(e, t) {
 		leftSideBearings: i.array("fword", o)
 	};
 }
-function bl(e) {
+function Xl(e) {
 	let { hMetrics: t, leftSideBearings: n } = e, r = new F(t.length * 4 + n.length * 2);
 	for (let e of t) r.ufword(e.advanceWidth), r.fword(e.lsb);
 	return r.array("fword", n), r.toArray();
 }
 //#endregion
 //#region src/sfnt/table_HVAR.js
-var xl = 20, Sl = 15, Cl = 48;
-function wl(e) {
+var Zl = 20, Ql = 15, $l = 48;
+function eu(e) {
 	let t = new N(e), n = t.uint16(), r = t.uint16(), i = t.offset32(), a = t.offset32(), o = t.offset32(), s = t.offset32();
 	return {
 		majorVersion: n,
 		minorVersion: r,
-		itemVariationStore: i ? cn(e.slice(i, El(e.length, i, [
+		itemVariationStore: i ? cn(e.slice(i, nu(e.length, i, [
 			a,
 			o,
 			s
 		]))) : null,
-		advanceWidthMapping: Tl(e, a, [
+		advanceWidthMapping: tu(e, a, [
 			i,
 			o,
 			s
 		]),
-		lsbMapping: Tl(e, o, [
+		lsbMapping: tu(e, o, [
 			i,
 			a,
 			s
 		]),
-		rsbMapping: Tl(e, s, [
+		rsbMapping: tu(e, s, [
 			i,
 			a,
 			o
 		])
 	};
 }
-function Tl(e, t, n) {
+function tu(e, t, n) {
 	if (!t) return null;
-	let r = El(e.length, t, n);
+	let r = nu(e.length, t, n);
 	if (r <= t || t >= e.length) return {
 		format: 0,
 		entryFormat: 0,
@@ -10622,18 +11006,18 @@ function Tl(e, t, n) {
 	};
 	let i = Array.from(e.slice(t, r));
 	return {
-		...Dl(i),
+		...ru(i),
 		_raw: i
 	};
 }
-function El(e, t, n) {
+function nu(e, t, n) {
 	return n.filter((e) => e > t).sort((e, t) => e - t)[0] ?? e;
 }
-function Dl(e) {
-	let t = new N(e), n = t.uint8(), r = t.uint8(), i = n === 1 ? t.uint32() : t.uint16(), a = (r & Sl) + 1, o = ((r & Cl) >> 4) + 1, s = [];
+function ru(e) {
+	let t = new N(e), n = t.uint8(), r = t.uint8(), i = n === 1 ? t.uint32() : t.uint16(), a = (r & Ql) + 1, o = ((r & $l) >> 4) + 1, s = [];
 	for (let e = 0; e < i; e++) {
-		let e = Fl(t, o);
-		s.push(Ml(e, a));
+		let e = du(t, o);
+		s.push(cu(e, a));
 	}
 	return {
 		format: n,
@@ -10642,8 +11026,8 @@ function Dl(e) {
 		entries: s
 	};
 }
-function Ol(e) {
-	let t = e.majorVersion ?? 1, n = e.minorVersion ?? 0, r = e.itemVariationStore ? dn(e.itemVariationStore) : [], i = kl(e.advanceWidthMapping), a = kl(e.lsbMapping), o = kl(e.rsbMapping), s = xl, c = r.length ? s : 0;
+function iu(e) {
+	let t = e.majorVersion ?? 1, n = e.minorVersion ?? 0, r = e.itemVariationStore ? dn(e.itemVariationStore) : [], i = au(e.advanceWidthMapping), a = au(e.lsbMapping), o = au(e.rsbMapping), s = Zl, c = r.length ? s : 0;
 	s += r.length;
 	let l = i.length ? s : 0;
 	s += i.length;
@@ -10654,51 +11038,51 @@ function Ol(e) {
 	let f = new F(s);
 	return f.uint16(t), f.uint16(n), f.offset32(c), f.offset32(l), f.offset32(u), f.offset32(d), f.rawBytes(r), f.rawBytes(i), f.rawBytes(a), f.rawBytes(o), f.toArray();
 }
-function kl(e) {
-	return e ? e._raw ? e._raw : Al(e) : [];
+function au(e) {
+	return e ? e._raw ? e._raw : ou(e) : [];
 }
-function Al(e) {
-	let t = e.entries ?? [], n = e.mapCount ?? t.length, r = Nl(t), i = e.format ?? +(n > 65535), a = e.entryFormat ?? r.entryFormat, o = (a & Sl) + 1, s = ((a & Cl) >> 4) + 1, c = new F((i === 1 ? 6 : 4) + n * s);
+function ou(e) {
+	let t = e.entries ?? [], n = e.mapCount ?? t.length, r = lu(t), i = e.format ?? +(n > 65535), a = e.entryFormat ?? r.entryFormat, o = (a & Ql) + 1, s = ((a & $l) >> 4) + 1, c = new F((i === 1 ? 6 : 4) + n * s);
 	c.uint8(i), c.uint8(a), i === 1 ? c.uint32(n) : c.uint16(n);
-	for (let e = 0; e < n; e++) Il(c, jl(t[e] ?? {
+	for (let e = 0; e < n; e++) fu(c, su(t[e] ?? {
 		outerIndex: 0,
 		innerIndex: 0
 	}, o), s);
 	return c.toArray();
 }
-function jl(e, t) {
+function su(e, t) {
 	let n = (1 << t) - 1;
 	return (e.outerIndex ?? 0) << t | (e.innerIndex ?? 0) & n;
 }
-function Ml(e, t) {
+function cu(e, t) {
 	let n = (1 << t) - 1;
 	return {
 		outerIndex: e >> t,
 		innerIndex: e & n
 	};
 }
-function Nl(e) {
+function lu(e) {
 	let t = 0, n = 0;
 	for (let r of e) t = Math.max(t, r.innerIndex ?? 0), n = Math.max(n, r.outerIndex ?? 0);
 	let r = 1;
 	for (; (1 << r) - 1 < t && r < 16;) r++;
 	let i = n << r | t, a = 1;
-	for (; a < 4 && i > Pl(a);) a++;
+	for (; a < 4 && i > uu(a);) a++;
 	return { entryFormat: a - 1 << 4 | r - 1 };
 }
-function Pl(e) {
+function uu(e) {
 	return e === 1 ? 255 : e === 2 ? 65535 : e === 3 ? 16777215 : 4294967295;
 }
-function Fl(e, t) {
+function du(e, t) {
 	return t === 1 ? e.uint8() : t === 2 ? e.uint16() : t === 3 ? e.uint24() : e.uint32();
 }
-function Il(e, t, n) {
+function fu(e, t, n) {
 	n === 1 ? e.uint8(t) : n === 2 ? e.uint16(t) : n === 3 ? e.uint24(t) : e.uint32(t >>> 0);
 }
 //#endregion
 //#region src/sfnt/table_JSTF.js
-var Ll = 6, Rl = 6;
-function zl(e) {
+var pu = 6, mu = 6;
+function hu(e) {
 	let t = new N(e), n = t.uint16(), r = t.uint16(), i = t.uint16(), a = [];
 	for (let e = 0; e < i; e++) a.push({
 		tag: t.tag(),
@@ -10710,12 +11094,12 @@ function zl(e) {
 		minorVersion: r,
 		scripts: a.map((t) => ({
 			...t,
-			table: Vl(e, t.offset, o)
+			table: _u(e, t.offset, o)
 		}))
 	};
 }
-function Bl(e) {
-	let t = e.majorVersion ?? 1, n = e.minorVersion ?? 0, r = e.scripts ?? [], i = r.map((e) => Hl(e.table)), a = Ll + r.length * Rl, o = i.map((e) => {
+function gu(e) {
+	let t = e.majorVersion ?? 1, n = e.minorVersion ?? 0, r = e.scripts ?? [], i = r.map((e) => vu(e.table)), a = pu + r.length * mu, o = i.map((e) => {
 		if (!e.length) return 0;
 		let t = a;
 		return a += e.length, t;
@@ -10728,31 +11112,31 @@ function Bl(e) {
 	for (let e of i) s.rawBytes(e);
 	return s.toArray();
 }
-function Vl(e, t, n) {
+function _u(e, t, n) {
 	if (!t) return null;
 	let r = n.filter((e) => e > t).sort((e, t) => e - t)[0] ?? e.length;
 	return r <= t || t >= e.length ? { _raw: [] } : { _raw: Array.from(e.slice(t, r)) };
 }
-function Hl(e) {
+function vu(e) {
 	return e ? Array.isArray(e) ? e : e._raw ?? [] : [];
 }
 //#endregion
 //#region src/sfnt/table_kern.js
-var Ul = 4, Wl = 6, Gl = 8, Kl = 8;
-function ql(e) {
+var yu = 4, bu = 6, xu = 8, Su = 8;
+function Cu(e) {
 	let t = new N(e);
-	return (e.length >= 4 ? t.uint32() : 0) === 65536 ? tu(e) : Jl(e);
+	return (e.length >= 4 ? t.uint32() : 0) === 65536 ? ju(e) : wu(e);
 }
-function Jl(e) {
-	let t = new N(e), n = t.uint16(), r = t.uint16(), i = [], a = Ul;
-	for (let n = 0; n < r && !(a + Wl > e.length); n++) {
+function wu(e) {
+	let t = new N(e), n = t.uint16(), r = t.uint16(), i = [], a = yu;
+	for (let n = 0; n < r && !(a + bu > e.length); n++) {
 		t.seek(a);
-		let n = t.uint16(), r = t.uint16(), o = t.uint16(), s = o >> 8 & 255, c = Math.min(e.length, a + Math.max(r, Wl)), l = a + Wl, u = Array.from(e.slice(l, c)), d = {
+		let n = t.uint16(), r = t.uint16(), o = t.uint16(), s = o >> 8 & 255, c = Math.min(e.length, a + Math.max(r, bu)), l = a + bu, u = Array.from(e.slice(l, c)), d = {
 			version: n,
 			coverage: o,
 			format: s
 		};
-		s === 0 ? Object.assign(d, Yl(u)) : s === 2 ? Object.assign(d, Zl(u)) : d._raw = u, i.push(d), a = c;
+		s === 0 ? Object.assign(d, Tu(u)) : s === 2 ? Object.assign(d, Du(u)) : d._raw = u, i.push(d), a = c;
 	}
 	return {
 		formatVariant: "opentype",
@@ -10761,7 +11145,7 @@ function Jl(e) {
 		subtables: i
 	};
 }
-function Yl(e) {
+function Tu(e) {
 	let t = new N(e);
 	if (e.length < 8) return {
 		nPairs: 0,
@@ -10787,13 +11171,13 @@ function Yl(e) {
 		pairs: r
 	};
 }
-function Xl(e) {
-	return Yl(e);
+function Eu(e) {
+	return Tu(e);
 }
-function Zl(e) {
+function Du(e) {
 	let t = new N(e);
 	if (e.length < 8) return { _raw: e };
-	let n = t.uint16(), r = t.uint16(), i = t.uint16(), a = t.uint16(), o = Ql(t, e, r), s = Ql(t, e, i), c = n > 0 ? n / 2 : 0, l = n > 0 && o.maxOffset >= a ? Math.floor((o.maxOffset - a) / n) + 1 : 1, u = [];
+	let n = t.uint16(), r = t.uint16(), i = t.uint16(), a = t.uint16(), o = Ou(t, e, r), s = Ou(t, e, i), c = n > 0 ? n / 2 : 0, l = n > 0 && o.maxOffset >= a ? Math.floor((o.maxOffset - a) / n) + 1 : 1, u = [];
 	for (let r = 0; r < l; r++) {
 		let i = [], o = a + r * n;
 		for (let n = 0; n < c; n++) {
@@ -10814,7 +11198,7 @@ function Zl(e) {
 		values: u
 	};
 }
-function Ql(e, t, n) {
+function Ou(e, t, n) {
 	if (n + 4 > t.length) return {
 		firstGlyph: 0,
 		nGlyphs: 0,
@@ -10834,7 +11218,7 @@ function Ql(e, t, n) {
 		maxOffset: o
 	};
 }
-function $l(e) {
+function ku(e) {
 	let t = new N(e);
 	if (e.length < 8) return { _raw: e };
 	let n = t.uint16(), r = t.uint8(), i = t.uint8(), a = t.uint8(), o = t.uint8(), s = [];
@@ -10857,7 +11241,7 @@ function $l(e) {
 		kernIndices: u
 	};
 }
-function eu(e) {
+function Au(e) {
 	let t = new N(e);
 	if (e.length < 12) return { _raw: e };
 	let n = t.uint16(), r = t.uint16(), i = t.uint16(), a = t.uint16(), o = t.uint16(), s = 0, c = 0, l = [];
@@ -10900,16 +11284,16 @@ function eu(e) {
 		valueTable: g
 	};
 }
-function tu(e) {
-	let t = new N(e), n = t.uint32(), r = t.uint32(), i = [], a = Gl;
-	for (let n = 0; n < r && !(a + Kl > e.length); n++) {
+function ju(e) {
+	let t = new N(e), n = t.uint32(), r = t.uint32(), i = [], a = xu;
+	for (let n = 0; n < r && !(a + Su > e.length); n++) {
 		t.seek(a);
-		let n = t.uint32(), r = t.uint8(), o = t.uint8(), s = t.uint16(), c = Math.min(e.length, a + Math.max(n, Kl)), l = Array.from(e.slice(a + Kl, c)), u = {
+		let n = t.uint32(), r = t.uint8(), o = t.uint8(), s = t.uint16(), c = Math.min(e.length, a + Math.max(n, Su)), l = Array.from(e.slice(a + Su, c)), u = {
 			coverage: r,
 			format: o,
 			tupleIndex: s
 		};
-		o === 0 ? Object.assign(u, Xl(l)) : o === 1 ? Object.assign(u, eu(l)) : o === 2 ? Object.assign(u, Zl(l)) : o === 3 ? Object.assign(u, $l(l)) : u._raw = l, i.push(u), a = c;
+		o === 0 ? Object.assign(u, Eu(l)) : o === 1 ? Object.assign(u, Au(l)) : o === 2 ? Object.assign(u, Du(l)) : o === 3 ? Object.assign(u, ku(l)) : u._raw = l, i.push(u), a = c;
 	}
 	return {
 		formatVariant: "apple",
@@ -10918,46 +11302,46 @@ function tu(e) {
 		subtables: i
 	};
 }
-function nu(e) {
-	return e.formatVariant === "apple" ? ou(e) : ru(e);
+function Mu(e) {
+	return e.formatVariant === "apple" ? Iu(e) : Nu(e);
 }
-function ru(e) {
-	let t = e.version ?? 0, n = e.subtables ?? [], r = n.map((e) => iu(e)), i = n.length, a = new F(Ul + r.reduce((e, t) => e + t.length, 0));
+function Nu(e) {
+	let t = e.version ?? 0, n = e.subtables ?? [], r = n.map((e) => Pu(e)), i = n.length, a = new F(yu + r.reduce((e, t) => e + t.length, 0));
 	a.uint16(t), a.uint16(i);
 	for (let e of r) a.rawBytes(e);
 	return a.toArray();
 }
-function iu(e) {
-	let t = e._raw ? e._raw : e.format === 0 ? au(e) : e.format === 2 ? cu(e) : [], n = Wl + t.length, r = e.coverage ?? (e.format ?? 0) << 8, i = new F(n);
+function Pu(e) {
+	let t = e._raw ? e._raw : e.format === 0 ? Fu(e) : e.format === 2 ? Ru(e) : [], n = bu + t.length, r = e.coverage ?? (e.format ?? 0) << 8, i = new F(n);
 	return i.uint16(e.version ?? 0), i.uint16(n), i.uint16(r), i.rawBytes(t), i.toArray();
 }
-function au(e) {
+function Fu(e) {
 	let t = e.pairs ?? [], n = t.length, r = Math.floor(Math.log2(Math.max(1, n))), i = 2 ** r * 6, a = n * 6 - i, o = new F(8 + n * 6);
 	o.uint16(n), o.uint16(e.searchRange ?? i), o.uint16(e.entrySelector ?? r), o.uint16(e.rangeShift ?? a);
 	for (let e of t) o.uint16(e.left), o.uint16(e.right), o.int16(e.value);
 	return o.toArray();
 }
-function ou(e) {
+function Iu(e) {
 	let t = e.version ?? 65536, n = e.subtables ?? [], r = n.map((e) => {
-		let t = su(e), n = Kl + t.length, r = new F(n);
+		let t = Lu(e), n = Su + t.length, r = new F(n);
 		return r.uint32(n), r.uint8(e.coverage ?? 0), r.uint8(e.format ?? 0), r.uint16(e.tupleIndex ?? 0), r.rawBytes(t), r.toArray();
-	}), i = n.length, a = new F(Gl + r.reduce((e, t) => e + t.length, 0));
+	}), i = n.length, a = new F(xu + r.reduce((e, t) => e + t.length, 0));
 	a.uint32(t), a.uint32(i);
 	for (let e of r) a.rawBytes(e);
 	return a.toArray();
 }
-function su(e) {
+function Lu(e) {
 	if (e._raw) return e._raw;
 	switch (e.format) {
-		case 0: return au(e);
-		case 1: return du(e);
-		case 2: return cu(e);
-		case 3: return uu(e);
+		case 0: return Fu(e);
+		case 1: return Vu(e);
+		case 2: return Ru(e);
+		case 3: return Bu(e);
 		default: return [];
 	}
 }
-function cu(e) {
-	let { rowWidth: t, leftOffsetTable: n, rightOffsetTable: r, kerningArrayOffset: i, leftClassTable: a, rightClassTable: o, nLeftClasses: s, nRightClasses: c, values: l } = e, u = lu(a), d = lu(o), f = s * c * 2, p = new F(Math.max(i + f, n + u.length, r + d.length, 8));
+function Ru(e) {
+	let { rowWidth: t, leftOffsetTable: n, rightOffsetTable: r, kerningArrayOffset: i, leftClassTable: a, rightClassTable: o, nLeftClasses: s, nRightClasses: c, values: l } = e, u = zu(a), d = zu(o), f = s * c * 2, p = new F(Math.max(i + f, n + u.length, r + d.length, 8));
 	p.uint16(t), p.uint16(n), p.uint16(r), p.uint16(i), p.seek(n), p.rawBytes(u), p.seek(r), p.rawBytes(d), p.seek(i);
 	for (let e = 0; e < s; e++) {
 		let t = l[e] || [];
@@ -10965,13 +11349,13 @@ function cu(e) {
 	}
 	return p.toArray();
 }
-function lu(e) {
+function zu(e) {
 	let { firstGlyph: t, nGlyphs: n, offsets: r } = e, i = new F(4 + n * 2);
 	i.uint16(t), i.uint16(n);
 	for (let e = 0; e < n; e++) i.uint16(r[e] || 0);
 	return i.toArray();
 }
-function uu(e) {
+function Bu(e) {
 	let { glyphCount: t, kernValueCount: n, leftClassCount: r, rightClassCount: i, flags: a, kernValues: o, leftClasses: s, rightClasses: c, kernIndices: l } = e, u = r * i, d = new F(6 + n * 2 + t + t + u);
 	d.uint16(t), d.uint8(n), d.uint8(r), d.uint8(i), d.uint8(a ?? 0);
 	for (let e = 0; e < n; e++) d.int16(o[e] || 0);
@@ -10980,7 +11364,7 @@ function uu(e) {
 	for (let e = 0; e < u; e++) d.uint8(l[e] || 0);
 	return d.toArray();
 }
-function du(e) {
+function Vu(e) {
 	let { stateSize: t, classTableOffset: n, stateArrayOffset: r, entryTableOffset: i, valueTableOffset: a, classTable: o, states: s, entryTable: c, valueTable: l } = e, u = 4 + (o?.nGlyphs || 0), d = (s?.length || 0) * t, f = (c?.length || 0) * 4, p = (l?.length || 0) * 2, m = new F(Math.max(10, n + u, r + d, i + f, a + p));
 	if (m.uint16(t), m.uint16(n), m.uint16(r), m.uint16(i), m.uint16(a), m.seek(n), m.uint16(o?.firstGlyph || 0), m.uint16(o?.nGlyphs || 0), o?.classArray) for (let e of o.classArray) m.uint8(e);
 	if (m.seek(r), s) for (let e of s) for (let t of e) m.uint8(t);
@@ -10990,7 +11374,7 @@ function du(e) {
 }
 //#endregion
 //#region src/sfnt/table_ltag.js
-function fu(e) {
+function Hu(e) {
 	let t = new N(e), n = t.uint32(), r = t.uint32(), i = t.uint32(), a = [], o = [];
 	for (let e = 0; e < i; e++) o.push({
 		offset: t.uint16(),
@@ -11006,7 +11390,7 @@ function fu(e) {
 		tags: a
 	};
 }
-function pu(e) {
+function Uu(e) {
 	let { version: t, flags: n, tags: r } = e, i = new TextEncoder(), a = r.map((e) => i.encode(e)), o = 12 + r.length * 4, s = new F(o + a.reduce((e, t) => e + t.length, 0));
 	s.uint32(t), s.uint32(n), s.uint32(r.length);
 	let c = o;
@@ -11016,7 +11400,7 @@ function pu(e) {
 }
 //#endregion
 //#region src/sfnt/table_LTSH.js
-function mu(e) {
+function Wu(e) {
 	let t = new N(e), n = t.uint16(), r = t.uint16();
 	return {
 		version: n,
@@ -11024,7 +11408,7 @@ function mu(e) {
 		yPels: t.bytes(r)
 	};
 }
-function hu(e) {
+function Gu(e) {
 	let t = e.version ?? 0, n = e.yPels ?? [], r = e.numGlyphs ?? n.length, i = n.slice(0, r);
 	for (; i.length < r;) i.push(0);
 	let a = new F(4 + r);
@@ -11032,8 +11416,8 @@ function hu(e) {
 }
 //#endregion
 //#region src/sfnt/table_MATH.js
-var gu = 10;
-function _u(e) {
+var Ku = 10;
+function qu(e) {
 	let t = new N(e), n = t.uint32(), r = t.offset16(), i = t.offset16(), a = t.offset16(), o = [
 		r,
 		i,
@@ -11041,13 +11425,13 @@ function _u(e) {
 	].filter((e) => e > 0);
 	return {
 		version: n,
-		mathConstants: yu(e, r, o),
-		mathGlyphInfo: yu(e, i, o),
-		mathVariants: yu(e, a, o)
+		mathConstants: Yu(e, r, o),
+		mathGlyphInfo: Yu(e, i, o),
+		mathVariants: Yu(e, a, o)
 	};
 }
-function vu(e) {
-	let t = e.version ?? 65536, n = bu(e.mathConstants), r = bu(e.mathGlyphInfo), i = bu(e.mathVariants), a = gu, o = n.length ? a : 0;
+function Ju(e) {
+	let t = e.version ?? 65536, n = Xu(e.mathConstants), r = Xu(e.mathGlyphInfo), i = Xu(e.mathVariants), a = Ku, o = n.length ? a : 0;
 	a += n.length;
 	let s = r.length ? a : 0;
 	a += r.length;
@@ -11056,31 +11440,31 @@ function vu(e) {
 	let l = new F(a);
 	return l.uint32(t), l.offset16(o), l.offset16(s), l.offset16(c), l.rawBytes(n), l.rawBytes(r), l.rawBytes(i), l.toArray();
 }
-function yu(e, t, n) {
+function Yu(e, t, n) {
 	if (!t) return null;
 	let r = n.filter((e) => e > t).sort((e, t) => e - t)[0] ?? e.length;
 	return r <= t || t >= e.length ? { _raw: [] } : { _raw: Array.from(e.slice(t, r)) };
 }
-function bu(e) {
+function Xu(e) {
 	return e ? Array.isArray(e) ? e : e._raw ?? [] : [];
 }
 //#endregion
 //#region src/sfnt/table_maxp.js
-var xu = 6, Su = 32;
-function Cu(e) {
+var Zu = 6, Qu = 32;
+function $u(e) {
 	let t = new N(e), n = t.uint32(), r = {
 		version: n,
 		numGlyphs: t.uint16()
 	};
 	return n === 65536 && (r.maxPoints = t.uint16(), r.maxContours = t.uint16(), r.maxCompositePoints = t.uint16(), r.maxCompositeContours = t.uint16(), r.maxZones = t.uint16(), r.maxTwilightPoints = t.uint16(), r.maxStorage = t.uint16(), r.maxFunctionDefs = t.uint16(), r.maxInstructionDefs = t.uint16(), r.maxStackElements = t.uint16(), r.maxSizeOfInstructions = t.uint16(), r.maxComponentElements = t.uint16(), r.maxComponentDepth = t.uint16()), r;
 }
-function wu(e) {
-	let t = e.version === 65536, n = new F(t ? Su : xu);
+function ed(e) {
+	let t = e.version === 65536, n = new F(t ? Qu : Zu);
 	return n.uint32(e.version), n.uint16(e.numGlyphs), t && (n.uint16(e.maxPoints), n.uint16(e.maxContours), n.uint16(e.maxCompositePoints), n.uint16(e.maxCompositeContours), n.uint16(e.maxZones), n.uint16(e.maxTwilightPoints), n.uint16(e.maxStorage), n.uint16(e.maxFunctionDefs), n.uint16(e.maxInstructionDefs), n.uint16(e.maxStackElements), n.uint16(e.maxSizeOfInstructions), n.uint16(e.maxComponentElements), n.uint16(e.maxComponentDepth)), n.toArray();
 }
 //#endregion
 //#region src/sfnt/table_MERG.js
-function Tu(e) {
+function td(e) {
 	if (!e.length) return {
 		version: 0,
 		data: []
@@ -11091,17 +11475,17 @@ function Tu(e) {
 		data: e.length >= 2 ? Array.from(e.slice(2)) : []
 	};
 }
-function Eu(e) {
+function nd(e) {
 	let t = e.version ?? 0, n = e.data ?? [], r = new F(2 + n.length);
 	return r.uint16(t), r.rawBytes(n), r.toArray();
 }
 //#endregion
 //#region src/sfnt/table_meta.js
-var Du = 16, Ou = 12;
-function ku(e) {
+var rd = 16, id = 12;
+function ad(e) {
 	let t = new N(e), n = t.uint32(), r = t.uint32(), i = t.uint32(), a = t.uint32(), o = [];
 	for (let n = 0; n < a; n++) {
-		let n = t.tag(), r = t.uint32(), i = t.uint32(), a = r, s = Math.min(e.length, a + i), c = a < Du || a >= e.length || s < a ? [] : Array.from(e.slice(a, s));
+		let n = t.tag(), r = t.uint32(), i = t.uint32(), a = r, s = Math.min(e.length, a + i), c = a < rd || a >= e.length || s < a ? [] : Array.from(e.slice(a, s));
 		o.push({
 			tag: n,
 			dataOffset: r,
@@ -11116,11 +11500,11 @@ function ku(e) {
 		dataMaps: o
 	};
 }
-function Au(e) {
+function od(e) {
 	let t = e.version ?? 1, n = e.flags ?? 0, r = e.reserved ?? 0, i = (e.dataMaps ?? []).map((e) => ({
 		tag: (e.tag ?? "    ").slice(0, 4).padEnd(4, " "),
 		data: e.data ?? []
-	})), a = Du + i.length * Ou, o = i.map((e) => {
+	})), a = rd + i.length * id, o = i.map((e) => {
 		let t = a, n = e.data.length;
 		return a += n, {
 			tag: e.tag,
@@ -11136,11 +11520,11 @@ function Au(e) {
 }
 //#endregion
 //#region src/sfnt/table_MVAR.js
-var ju = 12, Mu = 8;
-function Nu(e) {
+var sd = 12, cd = 8;
+function ld(e) {
 	let t = new N(e), n = t.uint16(), r = t.uint16(), i = t.uint16(), a = t.uint16(), o = t.uint16(), s = t.offset16(), c = [];
 	for (let n = 0; n < o; n++) {
-		let r = ju + n * a;
+		let r = sd + n * a;
 		if (r >= e.length) {
 			c.push({
 				valueTag: "    ",
@@ -11156,7 +11540,7 @@ function Nu(e) {
 			deltaSetOuterIndex: t.uint16(),
 			deltaSetInnerIndex: t.uint16()
 		};
-		a > Mu && (i._extra = t.bytes(a - Mu)), c.push(i);
+		a > cd && (i._extra = t.bytes(a - cd)), c.push(i);
 	}
 	return {
 		majorVersion: n,
@@ -11167,22 +11551,22 @@ function Nu(e) {
 		itemVariationStore: s > 0 && s < e.length ? cn(e.slice(s)) : null
 	};
 }
-function Pu(e) {
-	let t = e.majorVersion ?? 1, n = e.minorVersion ?? 0, r = e.reserved ?? 0, i = [...e.valueRecords ?? []].sort((e, t) => Fu(e.valueTag, t.valueTag)), a = e.valueRecordSize ?? Mu, o = i.reduce((e, t) => {
+function ud(e) {
+	let t = e.majorVersion ?? 1, n = e.minorVersion ?? 0, r = e.reserved ?? 0, i = [...e.valueRecords ?? []].sort((e, t) => dd(e.valueTag, t.valueTag)), a = e.valueRecordSize ?? cd, o = i.reduce((e, t) => {
 		let n = t._extra?.length ?? 0;
-		return Math.max(e, Mu + n);
-	}, Mu), s = Math.max(a, o), c = i.length, l = e.itemVariationStore ? dn(e.itemVariationStore) : [], u = l.length > 0 || c > 0 ? ju + c * s : 0, d = new F(u > 0 ? u + l.length : ju);
+		return Math.max(e, cd + n);
+	}, cd), s = Math.max(a, o), c = i.length, l = e.itemVariationStore ? dn(e.itemVariationStore) : [], u = l.length > 0 || c > 0 ? sd + c * s : 0, d = new F(u > 0 ? u + l.length : sd);
 	d.uint16(t), d.uint16(n), d.uint16(r), d.uint16(s), d.uint16(c), d.offset16(u);
 	for (let e of i) {
 		d.tag(e.valueTag ?? "    "), d.uint16(e.deltaSetOuterIndex ?? 0), d.uint16(e.deltaSetInnerIndex ?? 0);
 		let t = e._extra ?? [];
 		d.rawBytes(t);
-		let n = s - Mu - t.length;
+		let n = s - cd - t.length;
 		n > 0 && d.rawBytes(Array(n).fill(0));
 	}
 	return d.rawBytes(l), d.toArray();
 }
-function Fu(e, t) {
+function dd(e, t) {
 	let n = e ?? "    ", r = t ?? "    ";
 	for (let e = 0; e < 4; e++) {
 		let t = n.charCodeAt(e) - r.charCodeAt(e);
@@ -11191,258 +11575,22 @@ function Fu(e, t) {
 	return 0;
 }
 //#endregion
-//#region src/sfnt/table_name.js
-var Iu = [
-	196,
-	197,
-	199,
-	201,
-	209,
-	214,
-	220,
-	225,
-	224,
-	226,
-	228,
-	227,
-	229,
-	231,
-	233,
-	232,
-	234,
-	235,
-	237,
-	236,
-	238,
-	239,
-	241,
-	243,
-	242,
-	244,
-	246,
-	245,
-	250,
-	249,
-	251,
-	252,
-	8224,
-	176,
-	162,
-	163,
-	167,
-	8226,
-	182,
-	223,
-	174,
-	169,
-	8482,
-	180,
-	168,
-	8800,
-	198,
-	216,
-	8734,
-	177,
-	8804,
-	8805,
-	165,
-	181,
-	8706,
-	8721,
-	8719,
-	960,
-	8747,
-	170,
-	186,
-	937,
-	230,
-	248,
-	191,
-	161,
-	172,
-	8730,
-	402,
-	8776,
-	8710,
-	171,
-	187,
-	8230,
-	160,
-	192,
-	195,
-	213,
-	338,
-	339,
-	8211,
-	8212,
-	8220,
-	8221,
-	8216,
-	8217,
-	247,
-	9674,
-	255,
-	376,
-	8260,
-	8364,
-	8249,
-	8250,
-	64257,
-	64258,
-	8225,
-	183,
-	8218,
-	8222,
-	8240,
-	194,
-	202,
-	193,
-	203,
-	200,
-	205,
-	206,
-	207,
-	204,
-	211,
-	212,
-	63743,
-	210,
-	218,
-	219,
-	217,
-	305,
-	710,
-	732,
-	175,
-	728,
-	729,
-	730,
-	184,
-	733,
-	731,
-	711
-], Lu = /* @__PURE__ */ new Map();
-for (let e = 0; e < 128; e++) Lu.set(e, e);
-for (let e = 0; e < Iu.length; e++) Lu.set(Iu[e], 128 + e);
-function Ru(e, t, n) {
-	return t === 0 || t === 3 ? Bu(e) : t === 1 && n === 0 ? Hu(e) : e.length % 2 == 0 ? Bu(e) : "0x:" + e.map((e) => e.toString(16).padStart(2, "0")).join("");
-}
-function zu(e, t, n) {
-	if (e.startsWith("0x:")) {
-		let t = e.slice(3), n = [];
-		for (let e = 0; e < t.length; e += 2) n.push(parseInt(t.slice(e, e + 2), 16));
-		return n;
-	}
-	return t === 0 || t === 3 ? Vu(e) : t === 1 && n === 0 ? Uu(e) : Vu(e);
-}
-function Bu(e) {
-	let t = [];
-	for (let n = 0; n + 1 < e.length; n += 2) {
-		let r = e[n] << 8 | e[n + 1];
-		t.push(r);
-	}
-	return String.fromCharCode(...t);
-}
-function Vu(e) {
-	let t = [];
-	for (let n = 0; n < e.length; n++) {
-		let r = e.charCodeAt(n);
-		t.push(r >> 8 & 255, r & 255);
-	}
-	return t;
-}
-function Hu(e) {
-	return e.map((e) => e < 128 ? String.fromCharCode(e) : String.fromCharCode(Iu[e - 128])).join("");
-}
-function Uu(e) {
-	let t = [];
-	for (let n = 0; n < e.length; n++) {
-		let r = e.charCodeAt(n), i = Lu.get(r);
-		t.push(i === void 0 ? 63 : i);
-	}
-	return t;
-}
-function Wu(e) {
-	let t = new N(e), n = t.uint16(), r = t.uint16(), i = t.uint16(), a = [];
-	for (let e = 0; e < r; e++) a.push({
-		platformID: t.uint16(),
-		encodingID: t.uint16(),
-		languageID: t.uint16(),
-		nameID: t.uint16(),
-		length: t.uint16(),
-		stringOffset: t.uint16()
-	});
-	let o = [];
-	if (n === 1) {
-		let n = t.uint16();
-		for (let r = 0; r < n; r++) {
-			let n = t.uint16(), r = t.uint16(), a = e.slice(i + r, i + r + n);
-			o.push({ tag: Bu(a) });
-		}
-	}
-	let s = {
-		version: n,
-		names: a.map((t) => {
-			let n = e.slice(i + t.stringOffset, i + t.stringOffset + t.length);
-			return {
-				platformID: t.platformID,
-				encodingID: t.encodingID,
-				languageID: t.languageID,
-				nameID: t.nameID,
-				value: Ru(n, t.platformID, t.encodingID)
-			};
-		})
-	};
-	return n === 1 && o.length > 0 && (s.langTagRecords = o), s;
-}
-function Gu(e) {
-	let { version: t, names: n, langTagRecords: r = [] } = e, i = [...n].sort((e, t) => e.platformID === t.platformID ? e.encodingID === t.encodingID ? e.languageID === t.languageID ? e.nameID - t.nameID : e.languageID - t.languageID : e.encodingID - t.encodingID : e.platformID - t.platformID).map((e) => ({
-		platformID: e.platformID,
-		encodingID: e.encodingID,
-		languageID: e.languageID,
-		nameID: e.nameID,
-		bytes: zu(e.value, e.platformID, e.encodingID)
-	})), a = r.map((e) => Vu(e.tag)), o = t === 1 ? (t === 1 ? 2 : 0) + r.length * 4 : 0, s = 6 + i.length * 12 + o, c = [], l = 0, u = /* @__PURE__ */ new Map();
-	function d(e) {
-		let t = e.join(",");
-		if (u.has(t)) return u.get(t);
-		let n = l;
-		return u.set(t, n), c.push(e), l += e.length, n;
-	}
-	let f = i.map((e) => ({
-		...e,
-		stringOffset: d(e.bytes),
-		stringLength: e.bytes.length
-	})), p = a.map((e) => ({
-		stringOffset: d(e),
-		stringLength: e.length
-	})), m = new F(s + l);
-	m.uint16(t), m.uint16(i.length), m.uint16(s);
-	for (let e of f) m.uint16(e.platformID).uint16(e.encodingID).uint16(e.languageID).uint16(e.nameID).uint16(e.stringLength).uint16(e.stringOffset);
-	if (t === 1) {
-		m.uint16(p.length);
-		for (let e of p) m.uint16(e.stringLength).uint16(e.stringOffset);
-	}
-	for (let e of c) m.rawBytes(e);
-	return m.toArray();
-}
-//#endregion
 //#region src/sfnt/table_OS-2.js
-var Ku = 78, qu = 86, Ju = 96, Yu = 100;
-function Xu(e) {
+var fd = 78, pd = 86, md = 96, hd = 100;
+function gd(e) {
 	let t = new N(e), n = e.length, r = {};
-	return r.version = t.uint16(), r.xAvgCharWidth = t.fword(), r.usWeightClass = t.uint16(), r.usWidthClass = t.uint16(), r.fsType = t.uint16(), r.ySubscriptXSize = t.fword(), r.ySubscriptYSize = t.fword(), r.ySubscriptXOffset = t.fword(), r.ySubscriptYOffset = t.fword(), r.ySuperscriptXSize = t.fword(), r.ySuperscriptYSize = t.fword(), r.ySuperscriptXOffset = t.fword(), r.ySuperscriptYOffset = t.fword(), r.yStrikeoutSize = t.fword(), r.yStrikeoutPosition = t.fword(), r.sFamilyClass = t.int16(), r.panose = t.bytes(10), r.ulUnicodeRange1 = t.uint32(), r.ulUnicodeRange2 = t.uint32(), r.ulUnicodeRange3 = t.uint32(), r.ulUnicodeRange4 = t.uint32(), r.achVendID = t.tag(), r.fsSelection = t.uint16(), r.usFirstCharIndex = t.uint16(), r.usLastCharIndex = t.uint16(), n < Ku || (r.sTypoAscender = t.fword(), r.sTypoDescender = t.fword(), r.sTypoLineGap = t.fword(), r.usWinAscent = t.ufword(), r.usWinDescent = t.ufword(), r.version < 1 || n < qu) || (r.ulCodePageRange1 = t.uint32(), r.ulCodePageRange2 = t.uint32(), r.version < 2 || n < Ju) || (r.sxHeight = t.fword(), r.sCapHeight = t.fword(), r.usDefaultChar = t.uint16(), r.usBreakChar = t.uint16(), r.usMaxContext = t.uint16(), r.version < 5 || n < Yu) ? r : (r.usLowerOpticalPointSize = t.uint16(), r.usUpperOpticalPointSize = t.uint16(), r);
+	return r.version = t.uint16(), r.xAvgCharWidth = t.fword(), r.usWeightClass = t.uint16(), r.usWidthClass = t.uint16(), r.fsType = t.uint16(), r.ySubscriptXSize = t.fword(), r.ySubscriptYSize = t.fword(), r.ySubscriptXOffset = t.fword(), r.ySubscriptYOffset = t.fword(), r.ySuperscriptXSize = t.fword(), r.ySuperscriptYSize = t.fword(), r.ySuperscriptXOffset = t.fword(), r.ySuperscriptYOffset = t.fword(), r.yStrikeoutSize = t.fword(), r.yStrikeoutPosition = t.fword(), r.sFamilyClass = t.int16(), r.panose = t.bytes(10), r.ulUnicodeRange1 = t.uint32(), r.ulUnicodeRange2 = t.uint32(), r.ulUnicodeRange3 = t.uint32(), r.ulUnicodeRange4 = t.uint32(), r.achVendID = t.tag(), r.fsSelection = t.uint16(), r.usFirstCharIndex = t.uint16(), r.usLastCharIndex = t.uint16(), n < fd || (r.sTypoAscender = t.fword(), r.sTypoDescender = t.fword(), r.sTypoLineGap = t.fword(), r.usWinAscent = t.ufword(), r.usWinDescent = t.ufword(), r.version < 1 || n < pd) || (r.ulCodePageRange1 = t.uint32(), r.ulCodePageRange2 = t.uint32(), r.version < 2 || n < md) || (r.sxHeight = t.fword(), r.sCapHeight = t.fword(), r.usDefaultChar = t.uint16(), r.usBreakChar = t.uint16(), r.usMaxContext = t.uint16(), r.version < 5 || n < hd) ? r : (r.usLowerOpticalPointSize = t.uint16(), r.usUpperOpticalPointSize = t.uint16(), r);
 }
-function Zu(e) {
+function _d(e) {
 	let t = e.version, n;
-	n = t >= 5 ? Yu : t >= 2 ? Ju : t >= 1 ? qu : e.sTypoAscender === void 0 ? 68 : Ku;
+	n = t >= 5 ? hd : t >= 2 ? md : t >= 1 ? pd : e.sTypoAscender === void 0 ? 68 : fd;
 	let r = new F(n);
 	return r.uint16(t).fword(e.xAvgCharWidth).uint16(e.usWeightClass).uint16(e.usWidthClass).uint16(e.fsType).fword(e.ySubscriptXSize).fword(e.ySubscriptYSize).fword(e.ySubscriptXOffset).fword(e.ySubscriptYOffset).fword(e.ySuperscriptXSize).fword(e.ySuperscriptYSize).fword(e.ySuperscriptXOffset).fword(e.ySuperscriptYOffset).fword(e.yStrikeoutSize).fword(e.yStrikeoutPosition).int16(e.sFamilyClass).rawBytes(e.panose).uint32(e.ulUnicodeRange1).uint32(e.ulUnicodeRange2).uint32(e.ulUnicodeRange3).uint32(e.ulUnicodeRange4).tag(e.achVendID).uint16(e.fsSelection).uint16(e.usFirstCharIndex).uint16(e.usLastCharIndex), n <= 68 || (r.fword(e.sTypoAscender).fword(e.sTypoDescender).fword(e.sTypoLineGap).ufword(e.usWinAscent).ufword(e.usWinDescent), t < 1) || (r.uint32(e.ulCodePageRange1).uint32(e.ulCodePageRange2), t < 2) || (r.fword(e.sxHeight).fword(e.sCapHeight).uint16(e.usDefaultChar).uint16(e.usBreakChar).uint16(e.usMaxContext), t < 5) || r.uint16(e.usLowerOpticalPointSize).uint16(e.usUpperOpticalPointSize), r.toArray();
 }
 //#endregion
 //#region src/sfnt/table_PCLT.js
-var Qu = 54;
-function $u(e) {
+var vd = 54;
+function yd(e) {
 	let t = new N(e);
 	return {
 		version: t.uint32(),
@@ -11453,23 +11601,23 @@ function $u(e) {
 		typeFamily: t.uint16(),
 		capHeight: t.uint16(),
 		symbolSet: t.uint16(),
-		typeface: td(t.bytes(16)),
-		characterComplement: td(t.bytes(8)),
-		fileName: td(t.bytes(6)),
+		typeface: xd(t.bytes(16)),
+		characterComplement: xd(t.bytes(8)),
+		fileName: xd(t.bytes(6)),
 		strokeWeight: t.int8(),
 		widthType: t.int8(),
 		serifStyle: t.uint8(),
 		reserved: t.uint8()
 	};
 }
-function ed(e) {
-	let t = new F(Qu);
-	return t.uint32(e.version ?? 65536), t.uint32(e.fontNumber ?? 0), t.uint16(e.pitch ?? 0), t.uint16(e.xHeight ?? 0), t.uint16(e.style ?? 0), t.uint16(e.typeFamily ?? 0), t.uint16(e.capHeight ?? 0), t.uint16(e.symbolSet ?? 0), t.rawBytes(nd(e.typeface ?? "", 16)), t.rawBytes(nd(e.characterComplement ?? "", 8)), t.rawBytes(nd(e.fileName ?? "", 6)), t.int8(e.strokeWeight ?? 0), t.int8(e.widthType ?? 0), t.uint8(e.serifStyle ?? 0), t.uint8(e.reserved ?? 0), t.toArray();
+function bd(e) {
+	let t = new F(vd);
+	return t.uint32(e.version ?? 65536), t.uint32(e.fontNumber ?? 0), t.uint16(e.pitch ?? 0), t.uint16(e.xHeight ?? 0), t.uint16(e.style ?? 0), t.uint16(e.typeFamily ?? 0), t.uint16(e.capHeight ?? 0), t.uint16(e.symbolSet ?? 0), t.rawBytes(Sd(e.typeface ?? "", 16)), t.rawBytes(Sd(e.characterComplement ?? "", 8)), t.rawBytes(Sd(e.fileName ?? "", 6)), t.int8(e.strokeWeight ?? 0), t.int8(e.widthType ?? 0), t.uint8(e.serifStyle ?? 0), t.uint8(e.reserved ?? 0), t.toArray();
 }
-function td(e) {
+function xd(e) {
 	return String.fromCharCode(...e).replace(/\0+$/g, "");
 }
-function nd(e, t) {
+function Sd(e, t) {
 	let n = Array(t).fill(0);
 	for (let r = 0; r < t && r < e.length; r++) {
 		let t = e.charCodeAt(r);
@@ -11479,8 +11627,8 @@ function nd(e, t) {
 }
 //#endregion
 //#region src/sfnt/table_post.js
-var rd = 32, id = /* @__PURE__ */ ".notdef,.null,nonmarkingreturn,space,exclam,quotedbl,numbersign,dollar,percent,ampersand,quotesingle,parenleft,parenright,asterisk,plus,comma,hyphen,period,slash,zero,one,two,three,four,five,six,seven,eight,nine,colon,semicolon,less,equal,greater,question,at,A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,bracketleft,backslash,bracketright,asciicircum,underscore,grave,a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v,w,x,y,z,braceleft,bar,braceright,asciitilde,Adieresis,Aring,Ccedilla,Eacute,Ntilde,Odieresis,Udieresis,aacute,agrave,acircumflex,adieresis,atilde,aring,ccedilla,eacute,egrave,ecircumflex,edieresis,iacute,igrave,icircumflex,idieresis,ntilde,oacute,ograve,ocircumflex,odieresis,otilde,uacute,ugrave,ucircumflex,udieresis,dagger,degree,cent,sterling,section,bullet,paragraph,germandbls,registered,copyright,trademark,acute,dieresis,notequal,AE,Oslash,infinity,plusminus,lessequal,greaterequal,yen,mu,partialdiff,summation,product,pi,integral,ordfeminine,ordmasculine,Omega,ae,oslash,questiondown,exclamdown,logicalnot,radical,florin,approxequal,Delta,guillemotleft,guillemotright,ellipsis,nonbreakingspace,Agrave,Atilde,Otilde,OE,oe,endash,emdash,quotedblleft,quotedblright,quoteleft,quoteright,divide,lozenge,ydieresis,Ydieresis,fraction,currency,guilsinglleft,guilsinglright,fi,fl,daggerdbl,periodcentered,quotesinglbase,quotedblbase,perthousand,Acircumflex,Ecircumflex,Aacute,Edieresis,Egrave,Iacute,Icircumflex,Idieresis,Igrave,Oacute,Ocircumflex,apple,Ograve,Uacute,Ucircumflex,Ugrave,dotlessi,circumflex,tilde,macron,breve,dotaccent,ring,cedilla,hungarumlaut,ogonek,caron,Lslash,lslash,Scaron,scaron,Zcaron,zcaron,brokenbar,Eth,eth,Yacute,yacute,Thorn,thorn,minus,multiply,onesuperior,twosuperior,threesuperior,onehalf,onequarter,threequarters,franc,Gbreve,gbreve,Idotaccent,Scedilla,scedilla,Cacute,cacute,Ccaron,ccaron,dcroat".split(","), ad = new Map(id.map((e, t) => [e, t]));
-function od(e) {
+var Cd = 32, wd = /* @__PURE__ */ ".notdef,.null,nonmarkingreturn,space,exclam,quotedbl,numbersign,dollar,percent,ampersand,quotesingle,parenleft,parenright,asterisk,plus,comma,hyphen,period,slash,zero,one,two,three,four,five,six,seven,eight,nine,colon,semicolon,less,equal,greater,question,at,A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,bracketleft,backslash,bracketright,asciicircum,underscore,grave,a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v,w,x,y,z,braceleft,bar,braceright,asciitilde,Adieresis,Aring,Ccedilla,Eacute,Ntilde,Odieresis,Udieresis,aacute,agrave,acircumflex,adieresis,atilde,aring,ccedilla,eacute,egrave,ecircumflex,edieresis,iacute,igrave,icircumflex,idieresis,ntilde,oacute,ograve,ocircumflex,odieresis,otilde,uacute,ugrave,ucircumflex,udieresis,dagger,degree,cent,sterling,section,bullet,paragraph,germandbls,registered,copyright,trademark,acute,dieresis,notequal,AE,Oslash,infinity,plusminus,lessequal,greaterequal,yen,mu,partialdiff,summation,product,pi,integral,ordfeminine,ordmasculine,Omega,ae,oslash,questiondown,exclamdown,logicalnot,radical,florin,approxequal,Delta,guillemotleft,guillemotright,ellipsis,nonbreakingspace,Agrave,Atilde,Otilde,OE,oe,endash,emdash,quotedblleft,quotedblright,quoteleft,quoteright,divide,lozenge,ydieresis,Ydieresis,fraction,currency,guilsinglleft,guilsinglright,fi,fl,daggerdbl,periodcentered,quotesinglbase,quotedblbase,perthousand,Acircumflex,Ecircumflex,Aacute,Edieresis,Egrave,Iacute,Icircumflex,Idieresis,Igrave,Oacute,Ocircumflex,apple,Ograve,Uacute,Ucircumflex,Ugrave,dotlessi,circumflex,tilde,macron,breve,dotaccent,ring,cedilla,hungarumlaut,ogonek,caron,Lslash,lslash,Scaron,scaron,Zcaron,zcaron,brokenbar,Eth,eth,Yacute,yacute,Thorn,thorn,minus,multiply,onesuperior,twosuperior,threesuperior,onehalf,onequarter,threequarters,franc,Gbreve,gbreve,Idotaccent,Scedilla,scedilla,Cacute,cacute,Ccaron,ccaron,dcroat".split(","), Td = new Map(wd.map((e, t) => [e, t]));
+function Ed(e) {
 	let t = new N(e), n = t.uint32(), r = {
 		version: n,
 		italicAngle: t.fixed(),
@@ -11501,26 +11649,26 @@ function od(e) {
 			let e = t.uint8(), n = t.bytes(e);
 			o.push(String.fromCharCode(...n));
 		}
-		return r.glyphNames = n.map((e) => e < 258 ? id[e] : o[e - 258]), r;
+		return r.glyphNames = n.map((e) => e < 258 ? wd[e] : o[e - 258]), r;
 	}
 	if (n === 151552) {
 		let e = t.uint16();
-		return r.glyphNames = t.array("int8", e).map((e, t) => id[t + e]), r;
+		return r.glyphNames = t.array("int8", e).map((e, t) => wd[t + e]), r;
 	}
 	return r;
 }
-function sd(e) {
+function Dd(e) {
 	let { version: t } = e;
-	return t === 65536 || t === 196608 ? cd(e) : t === 131072 ? ld(e) : t === 151552 ? ud(e) : cd(e);
+	return t === 65536 || t === 196608 ? Od(e) : t === 131072 ? kd(e) : t === 151552 ? Ad(e) : Od(e);
 }
-function cd(e) {
-	let t = new F(rd);
+function Od(e) {
+	let t = new F(Cd);
 	return t.uint32(e.version).fixed(e.italicAngle).fword(e.underlinePosition).fword(e.underlineThickness).uint32(e.isFixedPitch).uint32(e.minMemType42).uint32(e.maxMemType42).uint32(e.minMemType1).uint32(e.maxMemType1), t.toArray();
 }
-function ld(e) {
+function kd(e) {
 	let { glyphNames: t } = e, n = t.length, r = [], i = [], a = /* @__PURE__ */ new Map();
 	for (let e of t) {
-		let t = ad.get(e);
+		let t = Td.get(e);
 		t === void 0 ? (a.has(e) || (a.set(e, i.length), i.push(e)), r.push(258 + a.get(e))) : r.push(t);
 	}
 	let o = 0;
@@ -11534,18 +11682,18 @@ function ld(e) {
 	}
 	return s.toArray();
 }
-function ud(e) {
+function Ad(e) {
 	let { glyphNames: t } = e, n = t.length, r = new F(34 + n);
 	r.uint32(e.version).fixed(e.italicAngle).fword(e.underlinePosition).fword(e.underlineThickness).uint32(e.isFixedPitch).uint32(e.minMemType42).uint32(e.maxMemType42).uint32(e.minMemType1).uint32(e.maxMemType1), r.uint16(n);
 	for (let e = 0; e < n; e++) {
-		let n = t[e], i = ad.get(n) - e;
+		let n = t[e], i = Td.get(n) - e;
 		r.int8(i);
 	}
 	return r.toArray();
 }
 //#endregion
 //#region src/sfnt/table_sbix.js
-function dd(e, t) {
+function jd(e, t) {
 	let n = new N(e), r = n.uint16(), i = n.uint16(), a = n.uint32(), o = n.array("uint32", a), s = t?.maxp?.numGlyphs, c = [];
 	for (let t = 0; t < a; t++) {
 		let r = o[t], i = o[t + 1] ?? e.length;
@@ -11588,8 +11736,8 @@ function dd(e, t) {
 		strikes: c
 	};
 }
-function fd(e) {
-	let t = e.version ?? 1, n = e.flags ?? 0, r = e.strikes ?? [], i = r.map((e) => e._raw ? e._raw : pd(e)), a = 8 + r.length * 4, o = [];
+function Md(e) {
+	let t = e.version ?? 1, n = e.flags ?? 0, r = e.strikes ?? [], i = r.map((e) => e._raw ? e._raw : Nd(e)), a = 8 + r.length * 4, o = [];
 	for (let e of i) o.push(a), a += e.length;
 	let s = new F(a);
 	s.uint16(t), s.uint16(n), s.uint32(r.length);
@@ -11597,7 +11745,7 @@ function fd(e) {
 	for (let e of i) s.rawBytes(e);
 	return s.toArray();
 }
-function pd(e) {
+function Nd(e) {
 	let t = e.glyphs ?? [], n = t.length, r = t.map((e) => {
 		if (!e) return [];
 		let t = e.imageData ?? [], n = new F(8 + t.length);
@@ -11613,10 +11761,10 @@ function pd(e) {
 }
 //#endregion
 //#region src/sfnt/table_STAT.js
-var md = 18, hd = 20, gd = 8;
-function _d(e) {
+var Pd = 18, Fd = 20, Id = 8;
+function Ld(e) {
 	let t = new N(e), n = t.uint16(), r = t.uint16(), i = t.uint16(), a = t.uint16(), o = t.offset32(), s = t.uint16(), c = t.offset32(), l;
-	r >= 1 && e.length >= hd && (l = t.uint16());
+	r >= 1 && e.length >= Fd && (l = t.uint16());
 	let u = [];
 	if (a > 0 && o > 0) for (let e = 0; e < a; e++) {
 		t.seek(o + e * i);
@@ -11625,7 +11773,7 @@ function _d(e) {
 			axisNameID: t.uint16(),
 			axisOrdering: t.uint16()
 		};
-		i > gd && (n._extra = t.bytes(i - gd)), u.push(n);
+		i > Id && (n._extra = t.bytes(i - Id)), u.push(n);
 	}
 	let d = [];
 	if (s > 0 && c > 0) {
@@ -11646,7 +11794,7 @@ function _d(e) {
 			});
 			continue;
 		}
-		f.push(vd(e, n, r));
+		f.push(Rd(e, n, r));
 	}
 	let p = {
 		majorVersion: n,
@@ -11657,7 +11805,7 @@ function _d(e) {
 	};
 	return l !== void 0 && (p.elidedFallbackNameID = l), p;
 }
-function vd(e, t, n) {
+function Rd(e, t, n) {
 	let r = new N(e);
 	r.seek(t);
 	let i = r.uint16();
@@ -11706,13 +11854,13 @@ function vd(e, t, n) {
 		};
 	}
 }
-function yd(e) {
-	let t = e.majorVersion ?? 1, n = e.minorVersion ?? 2, r = e.designAxes ?? [], i = e.axisValues ?? [], a = e.designAxisSize ?? gd, o = r.reduce((e, t) => {
+function zd(e) {
+	let t = e.majorVersion ?? 1, n = e.minorVersion ?? 2, r = e.designAxes ?? [], i = e.axisValues ?? [], a = e.designAxisSize ?? Id, o = r.reduce((e, t) => {
 		let n = t._extra?.length ?? 0;
-		return Math.max(e, gd + n);
-	}, gd), s = Math.max(a, o), c = n >= 1 || e.elidedFallbackNameID !== void 0;
+		return Math.max(e, Id + n);
+	}, Id), s = Math.max(a, o), c = n >= 1 || e.elidedFallbackNameID !== void 0;
 	c && n === 0 && (n = 1);
-	let l = c ? hd : md, u = r.length, d = i.length, f = u > 0 ? l : 0, p = u * s, m = d > 0 ? l + p : 0, h = d * 2, g = i.map((e) => bd(e)), _ = h, v = g.map((e) => {
+	let l = c ? Fd : Pd, u = r.length, d = i.length, f = u > 0 ? l : 0, p = u * s, m = d > 0 ? l + p : 0, h = d * 2, g = i.map((e) => Bd(e)), _ = h, v = g.map((e) => {
 		let t = _;
 		return _ += e.length, t;
 	}), y = g.reduce((e, t) => e + t.length, 0), b = new F(l + p + h + y);
@@ -11721,14 +11869,14 @@ function yd(e) {
 		b.tag(e.axisTag), b.uint16(e.axisNameID ?? 0), b.uint16(e.axisOrdering ?? 0);
 		let t = e._extra ?? [];
 		b.rawBytes(t);
-		let n = s - gd - t.length;
+		let n = s - Id - t.length;
 		n > 0 && b.rawBytes(Array(n).fill(0));
 	}
 	for (let e of v) b.offset16(e);
 	for (let e of g) b.rawBytes(e);
 	return b.toArray();
 }
-function bd(e) {
+function Bd(e) {
 	if (e._raw) return e._raw;
 	switch (e.format) {
 		case 1: {
@@ -11760,7 +11908,7 @@ function bd(e) {
 }
 //#endregion
 //#region src/sfnt/table_SVG.js
-function xd(e) {
+function Vd(e) {
 	let t = new N(e), n = t.uint16(), r = t.uint32();
 	t.uint32(), t.seek(r);
 	let i = t.uint16(), a = [];
@@ -11804,7 +11952,7 @@ function xd(e) {
 		entries: l
 	};
 }
-function Sd(e) {
+function Hd(e) {
 	let { version: t, documents: n, entries: r } = e, i = new TextEncoder(), a = n.map((e) => e.compressed ? e.data instanceof Uint8Array ? Array.from(e.data) : e.data : Array.from(i.encode(e.text))), o = r.length, s = 2 + o * 12, c = [];
 	for (let e = 0; e < a.length; e++) {
 		let t = a[e];
@@ -11824,8 +11972,8 @@ function Sd(e) {
 }
 //#endregion
 //#region src/sfnt/table_VDMX.js
-var Cd = 6, wd = 4, Td = 2, Ed = 6;
-function Dd(e) {
+var Ud = 6, Wd = 4, Gd = 2, Kd = 6;
+function qd(e) {
 	let t = new N(e), n = t.uint16(), r = t.uint16(), i = t.uint16(), a = [];
 	for (let e = 0; e < i; e++) a.push({
 		bCharSet: t.uint8(),
@@ -11835,7 +11983,7 @@ function Dd(e) {
 	});
 	let o = [];
 	for (let e = 0; e < i; e++) o.push(t.offset16());
-	let s = [...new Set(o)].sort((e, t) => e - t), c = s.map((t) => kd(e, t)), l = new Map(s.map((e, t) => [e, t]));
+	let s = [...new Set(o)].sort((e, t) => e - t), c = s.map((t) => Yd(e, t)), l = new Map(s.map((e, t) => [e, t]));
 	return {
 		version: n,
 		numRecs: r,
@@ -11847,8 +11995,8 @@ function Dd(e) {
 		groups: c
 	};
 }
-function Od(e) {
-	let t = e.version ?? 0, n = e.ratios ?? [], r = e.groups ?? [], i = r.map((e) => Ad(e)), a = e.numRecs ?? Math.max(0, ...r.map((e) => (e.entries ?? []).length)), o = n.length, s = Cd + o * wd + o * Td, c = i.map((e) => {
+function Jd(e) {
+	let t = e.version ?? 0, n = e.ratios ?? [], r = e.groups ?? [], i = r.map((e) => Xd(e)), a = e.numRecs ?? Math.max(0, ...r.map((e) => (e.entries ?? []).length)), o = n.length, s = Ud + o * Wd + o * Gd, c = i.map((e) => {
 		let t = s;
 		return s += e.length, t;
 	}), l = new F(s);
@@ -11861,7 +12009,7 @@ function Od(e) {
 	for (let e of i) l.rawBytes(e);
 	return l.toArray();
 }
-function kd(e, t) {
+function Yd(e, t) {
 	if (!t || t >= e.length) return {
 		recs: 0,
 		startsz: 0,
@@ -11869,7 +12017,7 @@ function kd(e, t) {
 		entries: []
 	};
 	let n = new N(e, t), r = n.uint16(), i = n.uint8(), a = n.uint8(), o = [];
-	for (let t = 0; t < r && !(n.position + Ed > e.length); t++) o.push({
+	for (let t = 0; t < r && !(n.position + Kd > e.length); t++) o.push({
 		yPelHeight: n.uint16(),
 		yMax: n.int16(),
 		yMin: n.int16()
@@ -11881,22 +12029,22 @@ function kd(e, t) {
 		entries: o
 	};
 }
-function Ad(e) {
+function Xd(e) {
 	let t = e.entries ?? [], n = e.recs ?? t.length, r = t.slice(0, n);
 	for (; r.length < n;) r.push({
 		yPelHeight: 0,
 		yMax: 0,
 		yMin: 0
 	});
-	let i = new F(4 + n * Ed);
+	let i = new F(4 + n * Kd);
 	i.uint16(n), i.uint8(e.startsz ?? 0), i.uint8(e.endsz ?? 0);
 	for (let e of r) i.uint16(e.yPelHeight ?? 0), i.int16(e.yMax ?? 0), i.int16(e.yMin ?? 0);
 	return i.toArray();
 }
 //#endregion
 //#region src/sfnt/table_vhea.js
-var jd = 36;
-function Md(e) {
+var Zd = 36;
+function Qd(e) {
 	let t = new N(e);
 	return {
 		version: t.uint32(),
@@ -11918,13 +12066,13 @@ function Md(e) {
 		numOfLongVerMetrics: t.uint16()
 	};
 }
-function Nd(e) {
-	let t = new F(jd);
+function $d(e) {
+	let t = new F(Zd);
 	return t.uint32(e.version), t.fword(e.vertTypoAscender), t.fword(e.vertTypoDescender), t.fword(e.vertTypoLineGap), t.ufword(e.advanceHeightMax), t.fword(e.minTopSideBearing), t.fword(e.minBottomSideBearing), t.fword(e.yMaxExtent), t.int16(e.caretSlopeRise), t.int16(e.caretSlopeRun), t.int16(e.caretOffset), t.int16(e.reserved1), t.int16(e.reserved2), t.int16(e.reserved3), t.int16(e.reserved4), t.int16(e.metricDataFormat), t.uint16(e.numOfLongVerMetrics), t.toArray();
 }
 //#endregion
 //#region src/sfnt/table_vmtx.js
-function Pd(e, t) {
+function ef(e, t) {
 	let n = t.vhea.numOfLongVerMetrics, r = t.maxp.numGlyphs, i = new N(e), a = [];
 	for (let e = 0; e < n; e++) a.push({
 		advanceHeight: i.ufword(),
@@ -11936,15 +12084,15 @@ function Pd(e, t) {
 		topSideBearings: i.array("fword", o)
 	};
 }
-function Fd(e) {
+function tf(e) {
 	let { vMetrics: t, topSideBearings: n } = e, r = new F(t.length * 4 + n.length * 2);
 	for (let e of t) r.ufword(e.advanceHeight), r.fword(e.topSideBearing);
 	return r.array("fword", n), r.toArray();
 }
 //#endregion
 //#region src/sfnt/table_VVAR.js
-var Id = 24, Ld = 15, Rd = 48;
-function zd(e) {
+var nf = 24, rf = 15, af = 48;
+function of(e) {
 	let t = new N(e), n = t.uint16(), r = t.uint16(), i = t.offset32(), a = t.offset32(), o = t.offset32(), s = t.offset32(), c = t.offset32(), l = [
 		i,
 		a,
@@ -11955,16 +12103,16 @@ function zd(e) {
 	return {
 		majorVersion: n,
 		minorVersion: r,
-		itemVariationStore: i ? cn(e.slice(i, Vd(e.length, i, l))) : null,
-		advanceHeightMapping: Bd(e, a, l),
-		tsbMapping: Bd(e, o, l),
-		bsbMapping: Bd(e, s, l),
-		vOrgMapping: Bd(e, c, l)
+		itemVariationStore: i ? cn(e.slice(i, cf(e.length, i, l))) : null,
+		advanceHeightMapping: sf(e, a, l),
+		tsbMapping: sf(e, o, l),
+		bsbMapping: sf(e, s, l),
+		vOrgMapping: sf(e, c, l)
 	};
 }
-function Bd(e, t, n) {
+function sf(e, t, n) {
 	if (!t) return null;
-	let r = Vd(e.length, t, n);
+	let r = cf(e.length, t, n);
 	if (r <= t || t >= e.length) return {
 		format: 0,
 		entryFormat: 0,
@@ -11974,18 +12122,18 @@ function Bd(e, t, n) {
 	};
 	let i = Array.from(e.slice(t, r));
 	return {
-		...Hd(i),
+		...lf(i),
 		_raw: i
 	};
 }
-function Vd(e, t, n) {
+function cf(e, t, n) {
 	return n.filter((e) => e > t).sort((e, t) => e - t)[0] ?? e;
 }
-function Hd(e) {
-	let t = new N(e), n = t.uint8(), r = t.uint8(), i = n === 1 ? t.uint32() : t.uint16(), a = (r & Ld) + 1, o = ((r & Rd) >> 4) + 1, s = [];
+function lf(e) {
+	let t = new N(e), n = t.uint8(), r = t.uint8(), i = n === 1 ? t.uint32() : t.uint16(), a = (r & rf) + 1, o = ((r & af) >> 4) + 1, s = [];
 	for (let e = 0; e < i; e++) {
-		let e = Xd(t, o);
-		s.push(qd(e, a));
+		let e = _f(t, o);
+		s.push(mf(e, a));
 	}
 	return {
 		format: n,
@@ -11994,8 +12142,8 @@ function Hd(e) {
 		entries: s
 	};
 }
-function Ud(e) {
-	let t = e.majorVersion ?? 1, n = e.minorVersion ?? 0, r = e.itemVariationStore ? dn(e.itemVariationStore) : [], i = Wd(e.advanceHeightMapping), a = Wd(e.tsbMapping), o = Wd(e.bsbMapping), s = Wd(e.vOrgMapping), c = Id, l = r.length ? c : 0;
+function uf(e) {
+	let t = e.majorVersion ?? 1, n = e.minorVersion ?? 0, r = e.itemVariationStore ? dn(e.itemVariationStore) : [], i = df(e.advanceHeightMapping), a = df(e.tsbMapping), o = df(e.bsbMapping), s = df(e.vOrgMapping), c = nf, l = r.length ? c : 0;
 	c += r.length;
 	let u = i.length ? c : 0;
 	c += i.length;
@@ -12008,51 +12156,51 @@ function Ud(e) {
 	let m = new F(c);
 	return m.uint16(t), m.uint16(n), m.offset32(l), m.offset32(u), m.offset32(d), m.offset32(f), m.offset32(p), m.rawBytes(r), m.rawBytes(i), m.rawBytes(a), m.rawBytes(o), m.rawBytes(s), m.toArray();
 }
-function Wd(e) {
-	return e ? e._raw ? e._raw : Gd(e) : [];
+function df(e) {
+	return e ? e._raw ? e._raw : ff(e) : [];
 }
-function Gd(e) {
-	let t = e.entries ?? [], n = e.mapCount ?? t.length, r = Jd(t), i = e.format ?? +(n > 65535), a = e.entryFormat ?? r.entryFormat, o = (a & Ld) + 1, s = ((a & Rd) >> 4) + 1, c = new F((i === 1 ? 6 : 4) + n * s);
+function ff(e) {
+	let t = e.entries ?? [], n = e.mapCount ?? t.length, r = hf(t), i = e.format ?? +(n > 65535), a = e.entryFormat ?? r.entryFormat, o = (a & rf) + 1, s = ((a & af) >> 4) + 1, c = new F((i === 1 ? 6 : 4) + n * s);
 	c.uint8(i), c.uint8(a), i === 1 ? c.uint32(n) : c.uint16(n);
-	for (let e = 0; e < n; e++) Zd(c, Kd(t[e] ?? {
+	for (let e = 0; e < n; e++) vf(c, pf(t[e] ?? {
 		outerIndex: 0,
 		innerIndex: 0
 	}, o), s);
 	return c.toArray();
 }
-function Kd(e, t) {
+function pf(e, t) {
 	let n = (1 << t) - 1;
 	return (e.outerIndex ?? 0) << t | (e.innerIndex ?? 0) & n;
 }
-function qd(e, t) {
+function mf(e, t) {
 	let n = (1 << t) - 1;
 	return {
 		outerIndex: e >> t,
 		innerIndex: e & n
 	};
 }
-function Jd(e) {
+function hf(e) {
 	let t = 0, n = 0;
 	for (let r of e) t = Math.max(t, r.innerIndex ?? 0), n = Math.max(n, r.outerIndex ?? 0);
 	let r = 1;
 	for (; (1 << r) - 1 < t && r < 16;) r++;
 	let i = n << r | t, a = 1;
-	for (; a < 4 && i > Yd(a);) a++;
+	for (; a < 4 && i > gf(a);) a++;
 	return { entryFormat: a - 1 << 4 | r - 1 };
 }
-function Yd(e) {
+function gf(e) {
 	return e === 1 ? 255 : e === 2 ? 65535 : e === 3 ? 16777215 : 4294967295;
 }
-function Xd(e, t) {
+function _f(e, t) {
 	return t === 1 ? e.uint8() : t === 2 ? e.uint16() : t === 3 ? e.uint24() : e.uint32();
 }
-function Zd(e, t, n) {
+function vf(e, t, n) {
 	n === 1 ? e.uint8(t) : n === 2 ? e.uint16(t) : n === 3 ? e.uint24(t) : e.uint32(t >>> 0);
 }
 //#endregion
 //#region src/sfnt/tuple_variation_common.js
-var Qd = 32768, $d = 4095, ef = 32768, tf = 16384, nf = 8192, rf = 4095, af = 128, of = 127, sf = 128, cf = 64, lf = 63;
-function uf(e) {
+var yf = 32768, bf = 4095, xf = 32768, Sf = 16384, Cf = 8192, wf = 4095, Tf = 128, Ef = 127, Df = 128, Of = 64, kf = 63;
+function Af(e) {
 	let t = e.uint8(), n;
 	if (t === 0) return null;
 	if (!(t & 128)) n = t;
@@ -12062,7 +12210,7 @@ function uf(e) {
 	}
 	let r = [], i = 0;
 	for (; r.length < n;) {
-		let t = e.uint8(), a = (t & of) + 1, o = (t & af) !== 0;
+		let t = e.uint8(), a = (t & Ef) + 1, o = (t & Tf) !== 0;
 		for (let t = 0; t < a && r.length < n; t++) {
 			let t = o ? e.uint16() : e.uint8();
 			i += t, r.push(i);
@@ -12070,7 +12218,7 @@ function uf(e) {
 	}
 	return r;
 }
-function df(e) {
+function jf(e) {
 	if (e === null) return [0];
 	let t = e.length, n = [];
 	t < 128 ? n.push(t) : (n.push(128 | t >> 8), n.push(t & 255));
@@ -12080,7 +12228,7 @@ function df(e) {
 	for (; a < r.length;) {
 		let e = r[a] > 255, t = 1, i = Math.min(128, r.length - a);
 		for (; t < i && r[a + t] > 255 === e;) t++;
-		let o = (e ? af : 0) | t - 1;
+		let o = (e ? Tf : 0) | t - 1;
 		n.push(o);
 		for (let i = 0; i < t; i++) {
 			let t = r[a + i];
@@ -12090,22 +12238,22 @@ function df(e) {
 	}
 	return n;
 }
-function ff(e, t) {
+function Mf(e, t) {
 	let n = [];
 	for (; n.length < t;) {
-		let r = e.uint8(), i = (r & lf) + 1;
-		if (r & sf) for (let e = 0; e < i && n.length < t; e++) n.push(0);
-		else if (r & cf) for (let r = 0; r < i && n.length < t; r++) n.push(e.int16());
+		let r = e.uint8(), i = (r & kf) + 1;
+		if (r & Df) for (let e = 0; e < i && n.length < t; e++) n.push(0);
+		else if (r & Of) for (let r = 0; r < i && n.length < t; r++) n.push(e.int16());
 		else for (let r = 0; r < i && n.length < t; r++) n.push(e.int8());
 	}
 	return n;
 }
-function pf(e) {
+function Nf(e) {
 	let t = [], n = 0;
 	for (; n < e.length;) if (e[n] === 0) {
 		let r = 1, i = Math.min(64, e.length - n);
 		for (; r < i && e[n + r] === 0;) r++;
-		t.push(sf | r - 1), n += r;
+		t.push(Df | r - 1), n += r;
 	} else if (e[n] < -128 || e[n] > 127) {
 		let r = 1, i = Math.min(64, e.length - n);
 		for (; r < i;) {
@@ -12113,7 +12261,7 @@ function pf(e) {
 			if (t === 0 || t >= -128 && t <= 127) break;
 			r++;
 		}
-		t.push(cf | r - 1);
+		t.push(Of | r - 1);
 		for (let i = 0; i < r; i++) {
 			let r = e[n + i] & 65535;
 			t.push(r >> 8 & 255, r & 255);
@@ -12132,32 +12280,32 @@ function pf(e) {
 	}
 	return t;
 }
-function mf(e, t, n, r) {
+function Pf(e, t, n, r) {
 	if (!e || e.length === 0) return [];
-	let i = new N(e), a = i.uint16(), o = i.offset16(), s = a & $d, c = (a & Qd) !== 0;
+	let i = new N(e), a = i.uint16(), o = i.offset16(), s = a & bf, c = (a & yf) !== 0;
 	if (s === 0) return [];
 	let l = [];
 	for (let e = 0; e < s; e++) {
 		let e = i.uint16(), r = i.uint16(), a;
-		a = r & ef ? i.array("f2dot14", t) : n[r & rf] ?? Array(t).fill(0);
+		a = r & xf ? i.array("f2dot14", t) : n[r & wf] ?? Array(t).fill(0);
 		let o = null, s = null;
-		r & tf && (o = i.array("f2dot14", t), s = i.array("f2dot14", t)), l.push({
+		r & Sf && (o = i.array("f2dot14", t), s = i.array("f2dot14", t)), l.push({
 			variationDataSize: e,
 			tupleIndex: r,
 			peakTuple: a,
 			intermediateStartTuple: o,
 			intermediateEndTuple: s,
-			hasPrivatePoints: (r & nf) !== 0
+			hasPrivatePoints: (r & Cf) !== 0
 		});
 	}
 	i.seek(o);
 	let u = null;
-	c && (u = uf(i));
+	c && (u = Af(i));
 	let d = [];
 	for (let e of l) {
 		let t = i.position + e.variationDataSize, n;
-		n = e.hasPrivatePoints ? uf(i) : u;
-		let a = n === null ? r : n.length, o = ff(i, a), s = ff(i, a);
+		n = e.hasPrivatePoints ? Af(i) : u;
+		let a = n === null ? r : n.length, o = Mf(i, a), s = Mf(i, a);
 		d.push({
 			peakTuple: e.peakTuple,
 			intermediateStartTuple: e.intermediateStartTuple,
@@ -12169,21 +12317,21 @@ function mf(e, t, n, r) {
 	}
 	return d;
 }
-function hf(e, t) {
+function Ff(e, t) {
 	if (!e || e.length === 0) return [];
 	let n = e.length, r = e.every((t) => JSON.stringify(t.pointIndices) === JSON.stringify(e[0].pointIndices)) && n > 1, i = [], a = [];
-	r && (a = df(e[0].pointIndices), i.push(a));
+	r && (a = jf(e[0].pointIndices), i.push(a));
 	let o = [];
 	for (let t of e) {
 		let e = [];
-		r || e.push(...df(t.pointIndices)), e.push(...pf(t.xDeltas ?? [])), e.push(...pf(t.yDeltas ?? [])), o.push(e.length), i.push(e);
+		r || e.push(...jf(t.pointIndices)), e.push(...Nf(t.xDeltas ?? [])), e.push(...Nf(t.yDeltas ?? [])), o.push(e.length), i.push(e);
 	}
 	let s = [];
 	for (let e of i) s.push(...e);
 	let c = [];
 	for (let i = 0; i < n; i++) {
-		let n = e[i], a = ef;
-		r || (a |= nf), n.intermediateStartTuple && (a |= tf);
+		let n = e[i], a = xf;
+		r || (a |= Cf), n.intermediateStartTuple && (a |= Sf);
 		let s = [];
 		s.push(o[i] >> 8 & 255), s.push(o[i] & 255), s.push(a >> 8 & 255), s.push(a & 255);
 		for (let e = 0; e < t; e++) {
@@ -12204,16 +12352,16 @@ function hf(e, t) {
 	}
 	let l = [];
 	for (let e of c) l.push(...e);
-	let u = (r ? Qd : 0) | n & $d, d = 4 + l.length, f = [];
+	let u = (r ? yf : 0) | n & bf, d = 4 + l.length, f = [];
 	return f.push(u >> 8 & 255), f.push(u & 255), f.push(d >> 8 & 255), f.push(d & 255), f.push(...l), f.push(...s), f;
 }
-function gf(e, t, n) {
+function If(e, t, n) {
 	if (!e || e.length < 8) return {
 		majorVersion: 1,
 		minorVersion: 0,
 		tupleVariations: []
 	};
-	let r = new N(e), i = r.uint16(), a = r.uint16(), o = r.uint16(), s = r.offset16(), c = o & $d, l = (o & Qd) !== 0;
+	let r = new N(e), i = r.uint16(), a = r.uint16(), o = r.uint16(), s = r.offset16(), c = o & bf, l = (o & yf) !== 0;
 	if (c === 0) return {
 		majorVersion: i,
 		minorVersion: a,
@@ -12222,25 +12370,25 @@ function gf(e, t, n) {
 	let u = [];
 	for (let e = 0; e < c; e++) {
 		let e = r.uint16(), n = r.uint16(), i = null;
-		n & ef && (i = r.array("f2dot14", t));
+		n & xf && (i = r.array("f2dot14", t));
 		let a = null, o = null;
-		n & tf && (a = r.array("f2dot14", t), o = r.array("f2dot14", t)), u.push({
+		n & Sf && (a = r.array("f2dot14", t), o = r.array("f2dot14", t)), u.push({
 			variationDataSize: e,
 			tupleIndex: n,
 			peakTuple: i,
 			intermediateStartTuple: a,
 			intermediateEndTuple: o,
-			hasPrivatePoints: (n & nf) !== 0
+			hasPrivatePoints: (n & Cf) !== 0
 		});
 	}
 	r.seek(s);
 	let d = null;
-	l && (d = uf(r));
+	l && (d = Af(r));
 	let f = [];
 	for (let e of u) {
 		let t = r.position + e.variationDataSize, i;
-		i = e.hasPrivatePoints ? uf(r) : d;
-		let a = ff(r, i === null ? n : i.length);
+		i = e.hasPrivatePoints ? Af(r) : d;
+		let a = Mf(r, i === null ? n : i.length);
 		f.push({
 			peakTuple: e.peakTuple,
 			intermediateStartTuple: e.intermediateStartTuple,
@@ -12255,25 +12403,25 @@ function gf(e, t, n) {
 		tupleVariations: f
 	};
 }
-function _f(e, t) {
+function Lf(e, t) {
 	let n = e.majorVersion ?? 1, r = e.minorVersion ?? 0, i = e.tupleVariations ?? [], a = i.length;
 	if (a === 0) {
 		let e = new F(8);
 		return e.uint16(n), e.uint16(r), e.uint16(0), e.offset16(8), e.toArray();
 	}
 	let o = i.every((e) => JSON.stringify(e.pointIndices) === JSON.stringify(i[0].pointIndices)) && a > 1, s = [];
-	o && s.push(df(i[0].pointIndices));
+	o && s.push(jf(i[0].pointIndices));
 	let c = [];
 	for (let e of i) {
 		let t = [];
-		o || t.push(...df(e.pointIndices)), t.push(...pf(e.deltas ?? [])), c.push(t.length), s.push(t);
+		o || t.push(...jf(e.pointIndices)), t.push(...Nf(e.deltas ?? [])), c.push(t.length), s.push(t);
 	}
 	let l = [];
 	for (let e of s) l.push(...e);
 	let u = [];
 	for (let e = 0; e < a; e++) {
-		let n = i[e], r = ef;
-		o || (r |= nf), n.intermediateStartTuple && (r |= tf), u.push(c[e] >> 8 & 255), u.push(c[e] & 255), u.push(r >> 8 & 255), u.push(r & 255);
+		let n = i[e], r = xf;
+		o || (r |= Cf), n.intermediateStartTuple && (r |= Sf), u.push(c[e] >> 8 & 255), u.push(c[e] & 255), u.push(r >> 8 & 255), u.push(r & 255);
 		for (let e = 0; e < t; e++) {
 			let t = Math.round((n.peakTuple[e] ?? 0) * 16384) & 65535;
 			u.push(t >> 8 & 255, t & 255);
@@ -12289,38 +12437,38 @@ function _f(e, t) {
 			}
 		}
 	}
-	let d = (o ? Qd : 0) | a & $d, f = 8 + u.length, p = new F(f + l.length);
+	let d = (o ? yf : 0) | a & bf, f = 8 + u.length, p = new F(f + l.length);
 	return p.uint16(n), p.uint16(r), p.uint16(d), p.offset16(f), p.rawBytes(u), p.rawBytes(l), p.toArray();
 }
 //#endregion
 //#region src/ttf/table_cvar.js
-function vf(e, t = {}) {
-	return gf(e, t.fvar?.axes?.length ?? 0, t["cvt "]?.values?.length ?? 0);
+function Rf(e, t = {}) {
+	return If(e, t.fvar?.axes?.length ?? 0, t["cvt "]?.values?.length ?? 0);
 }
-function yf(e) {
-	return _f(e, e.tupleVariations?.[0]?.peakTuple?.length ?? 0);
+function zf(e) {
+	return Lf(e, e.tupleVariations?.[0]?.peakTuple?.length ?? 0);
 }
 //#endregion
 //#region src/ttf/table_cvt.js
-function bf(e) {
+function Bf(e) {
 	let t = new N(e), n = e.length >>> 1;
 	return { values: t.array("fword", n) };
 }
-function xf(e) {
+function Vf(e) {
 	let t = e.values, n = new F(t.length * 2);
 	return n.array("fword", t), n.toArray();
 }
 //#endregion
 //#region src/ttf/table_fpgm.js
-function Sf(e) {
+function Hf(e) {
 	return { instructions: Array.from(e) };
 }
-function Cf(e) {
+function Uf(e) {
 	return Array.from(e.instructions);
 }
 //#endregion
 //#region src/ttf/table_gasp.js
-function wf(e) {
+function Wf(e) {
 	let t = new N(e), n = t.uint16(), r = t.uint16(), i = [];
 	for (let e = 0; e < r; e++) i.push({
 		rangeMaxPPEM: t.uint16(),
@@ -12331,7 +12479,7 @@ function wf(e) {
 		gaspRanges: i
 	};
 }
-function Tf(e) {
+function Gf(e) {
 	let { version: t, gaspRanges: n } = e, r = new F(4 + n.length * 4);
 	r.uint16(t), r.uint16(n.length);
 	for (let e of n) r.uint16(e.rangeMaxPPEM), r.uint16(e.rangeGaspBehavior);
@@ -12339,8 +12487,8 @@ function Tf(e) {
 }
 //#endregion
 //#region src/ttf/table_glyf.js
-var Ef = 1, Df = 2, Of = 4, kf = 8, Af = 16, jf = 32, Mf = 64, Nf = 1, Pf = 2, Ff = 4, If = 8, Lf = 32, Rf = 64, zf = 128, Bf = 256, Vf = 512, Hf = 1024, Uf = 2048, Wf = 4096;
-function Gf(e, t, { maxPoints: n = 1e7 } = {}) {
+var Kf = 1, qf = 2, Jf = 4, Yf = 8, Xf = 16, Zf = 32, Qf = 64, $f = 1, ep = 2, tp = 4, np = 8, rp = 32, ip = 64, ap = 128, op = 256, sp = 512, cp = 1024, lp = 2048, up = 4096;
+function dp(e, t, { maxPoints: n = 1e7 } = {}) {
 	let r = t.loca.offsets, i = t.maxp.numGlyphs, a = new N(e), o = [], s = 0;
 	for (let t = 0; t < i; t++) {
 		let i = r[t], c = r[t + 1];
@@ -12358,19 +12506,19 @@ function Gf(e, t, { maxPoints: n = 1e7 } = {}) {
 				if (a.seek(e + (l - 1) * 2), s += a.uint16() + 1, s > n) throw Error("Glyph point count exceeds maxPoints.");
 				a.seek(e);
 			}
-			o.push(Kf(a, l, u, d, f, p));
-		} else o.push(qf(a, u, d, f, p));
+			o.push(fp(a, l, u, d, f, p));
+		} else o.push(pp(a, u, d, f, p));
 		if (a.position > c) throw Error("Glyph data exceeds its loca extent.");
 	}
 	return { glyphs: o };
 }
-function Kf(e, t, n, r, i, a) {
+function fp(e, t, n, r, i, a) {
 	let o = e.array("uint16", t);
 	if (o.some((e, t) => t > 0 && e <= o[t - 1])) throw Error("Glyph contour endpoints must increase.");
 	let s = t > 0 ? o[t - 1] + 1 : 0, c = e.uint16(), l = e.bytes(c), u = [];
 	for (; u.length < s;) {
 		let t = e.uint8();
-		if (u.push(t), t & kf) {
+		if (u.push(t), t & Yf) {
 			let n = e.uint8();
 			if (u.length + n > s) throw Error("Glyph flag repeat exceeds point count.");
 			for (let e = 0; e < n; e++) u.push(t);
@@ -12379,28 +12527,28 @@ function Kf(e, t, n, r, i, a) {
 	let d = Array(s), f = 0;
 	for (let t = 0; t < s; t++) {
 		let n = u[t];
-		if (n & Df) {
+		if (n & qf) {
 			let t = e.uint8();
-			f += n & Af ? t : -t;
-		} else n & Af || (f += e.int16());
+			f += n & Xf ? t : -t;
+		} else n & Xf || (f += e.int16());
 		d[t] = f;
 	}
 	let p = Array(s), m = 0;
 	for (let t = 0; t < s; t++) {
 		let n = u[t];
-		if (n & Of) {
+		if (n & Jf) {
 			let t = e.uint8();
-			m += n & jf ? t : -t;
-		} else n & jf || (m += e.int16());
+			m += n & Zf ? t : -t;
+		} else n & Zf || (m += e.int16());
 		p[t] = m;
 	}
-	let h = s > 0 && (u[0] & Mf) !== 0, g = [], _ = 0;
+	let h = s > 0 && (u[0] & Qf) !== 0, g = [], _ = 0;
 	for (let e = 0; e < t; e++) {
 		let t = o[e], n = [];
 		for (; _ <= t;) n.push({
 			x: d[_],
 			y: p[_],
-			onCurve: (u[_] & Ef) !== 0
+			onCurve: (u[_] & Kf) !== 0
 		}), _++;
 		g.push(n);
 	}
@@ -12415,28 +12563,28 @@ function Kf(e, t, n, r, i, a) {
 		overlapSimple: h
 	};
 }
-function qf(e, t, n, r, i) {
+function pp(e, t, n, r, i) {
 	let a = [], o, s = !1;
 	do {
 		o = e.uint16();
 		let t = e.uint16(), n, r;
-		o & Nf ? o & Pf ? (n = e.int16(), r = e.int16()) : (n = e.uint16(), r = e.uint16()) : o & Pf ? (n = e.int8(), r = e.int8()) : (n = e.uint8(), r = e.uint8());
+		o & $f ? o & ep ? (n = e.int16(), r = e.int16()) : (n = e.uint16(), r = e.uint16()) : o & ep ? (n = e.int8(), r = e.int8()) : (n = e.uint8(), r = e.uint8());
 		let i = {
 			glyphIndex: t,
-			flags: Jf(o),
+			flags: mp(o),
 			argument1: n,
 			argument2: r
 		};
-		o & If ? i.transform = { scale: e.f2dot14() } : o & Rf ? i.transform = {
+		o & np ? i.transform = { scale: e.f2dot14() } : o & ip ? i.transform = {
 			xScale: e.f2dot14(),
 			yScale: e.f2dot14()
-		} : o & zf && (i.transform = {
+		} : o & ap && (i.transform = {
 			xScale: e.f2dot14(),
 			scale01: e.f2dot14(),
 			scale10: e.f2dot14(),
 			yScale: e.f2dot14()
-		}), a.push(i), o & Bf && (s = !0);
-	} while (o & Lf);
+		}), a.push(i), o & op && (s = !0);
+	} while (o & rp);
 	let c = [];
 	if (s) {
 		let t = e.uint16();
@@ -12452,18 +12600,18 @@ function qf(e, t, n, r, i) {
 		instructions: c
 	};
 }
-function Jf(e) {
+function mp(e) {
 	let t = {};
-	return e & Nf && (t.argsAreWords = !0), e & Pf && (t.argsAreXYValues = !0), e & Ff && (t.roundXYToGrid = !0), e & If && (t.weHaveAScale = !0), e & Rf && (t.weHaveAnXAndYScale = !0), e & zf && (t.weHaveATwoByTwo = !0), e & Bf && (t.weHaveInstructions = !0), e & Vf && (t.useMyMetrics = !0), e & Hf && (t.overlapCompound = !0), e & Uf && (t.scaledComponentOffset = !0), e & Wf && (t.unscaledComponentOffset = !0), t;
+	return e & $f && (t.argsAreWords = !0), e & ep && (t.argsAreXYValues = !0), e & tp && (t.roundXYToGrid = !0), e & np && (t.weHaveAScale = !0), e & ip && (t.weHaveAnXAndYScale = !0), e & ap && (t.weHaveATwoByTwo = !0), e & op && (t.weHaveInstructions = !0), e & sp && (t.useMyMetrics = !0), e & cp && (t.overlapCompound = !0), e & lp && (t.scaledComponentOffset = !0), e & up && (t.unscaledComponentOffset = !0), t;
 }
-function Yf(e) {
+function hp(e) {
 	let { glyphs: t } = e, n = [];
 	for (let e of t) {
 		if (e === null) {
 			n.push([]);
 			continue;
 		}
-		e.type === "simple" ? n.push(Zf(e)) : n.push($f(e));
+		e.type === "simple" ? n.push(_p(e)) : n.push(yp(e));
 	}
 	let r = [], i = [];
 	for (let e of n) {
@@ -12476,10 +12624,10 @@ function Yf(e) {
 		offsets: i
 	};
 }
-function Xf(e) {
-	return Yf(e).bytes;
+function gp(e) {
+	return hp(e).bytes;
 }
-function Zf(e) {
+function _p(e) {
 	let { contours: t, instructions: n, xMin: r, yMin: i, xMax: a, yMax: o, overlapSimple: s } = e, c = t.length, l = [], u = [];
 	for (let e of t) {
 		for (let t of e) l.push(t);
@@ -12490,51 +12638,51 @@ function Zf(e) {
 	let g = [], _ = [], v = [];
 	for (let e = 0; e < d; e++) {
 		let t = 0;
-		l[e].onCurve && (t |= Ef);
+		l[e].onCurve && (t |= Kf);
 		let n = m[e], r = h[e];
-		n === 0 ? t |= Af : n >= -255 && n <= 255 ? (t |= Df, n > 0 ? (t |= Af, _.push(n)) : _.push(-n)) : _.push(n >> 8 & 255, n & 255), r === 0 ? t |= jf : r >= -255 && r <= 255 ? (t |= Of, r > 0 ? (t |= jf, v.push(r)) : v.push(-r)) : v.push(r >> 8 & 255, r & 255), e === 0 && s && (t |= Mf), g.push(t);
+		n === 0 ? t |= Xf : n >= -255 && n <= 255 ? (t |= qf, n > 0 ? (t |= Xf, _.push(n)) : _.push(-n)) : _.push(n >> 8 & 255, n & 255), r === 0 ? t |= Zf : r >= -255 && r <= 255 ? (t |= Jf, r > 0 ? (t |= Zf, v.push(r)) : v.push(-r)) : v.push(r >> 8 & 255, r & 255), e === 0 && s && (t |= Qf), g.push(t);
 	}
-	let y = Qf(g), b = c * 2, x = n.length, S = new F(10 + b + 2 + x + y.length + _.length + v.length);
+	let y = vp(g), b = c * 2, x = n.length, S = new F(10 + b + 2 + x + y.length + _.length + v.length);
 	return S.int16(c), S.int16(r), S.int16(i), S.int16(a), S.int16(o), S.array("uint16", u), S.uint16(n.length), S.rawBytes(n), S.rawBytes(y), S.rawBytes(_), S.rawBytes(v), S.toArray();
 }
-function Qf(e) {
+function vp(e) {
 	let t = [], n = 0;
 	for (; n < e.length;) {
 		let r = e[n], i = 0;
 		for (; n + 1 + i < e.length && e[n + 1 + i] === r && i < 255;) i++;
-		i > 0 ? (t.push(r | kf, i), n += 1 + i) : (t.push(r), n++);
+		i > 0 ? (t.push(r | Yf, i), n += 1 + i) : (t.push(r), n++);
 	}
 	return t;
 }
-function $f(e) {
+function yp(e) {
 	let { components: t, instructions: n, xMin: r, yMin: i, xMax: a, yMax: o } = e, s = 10;
 	for (let e = 0; e < t.length; e++) {
 		let n = t[e];
 		s += 4;
-		let r = n.flags.argsAreWords || ep(n.argument1, n.argument2, n.flags.argsAreXYValues);
+		let r = n.flags.argsAreWords || bp(n.argument1, n.argument2, n.flags.argsAreXYValues);
 		s += r ? 4 : 2, n.transform && ("scale" in n.transform ? s += 2 : "scale01" in n.transform ? s += 8 : "xScale" in n.transform && (s += 4));
 	}
 	n && n.length > 0 && (s += 2 + n.length);
 	let c = new F(s);
 	c.int16(-1), c.int16(r), c.int16(i), c.int16(a), c.int16(o);
 	for (let e = 0; e < t.length; e++) {
-		let r = t[e], i = e === t.length - 1, a = tp(r.flags), o = r.flags.argsAreWords || ep(r.argument1, r.argument2, r.flags.argsAreXYValues);
-		o ? a |= Nf : a &= -2, i ? a &= -33 : a |= Lf, i && n && n.length > 0 ? a |= Bf : i && (a &= -257), c.uint16(a), c.uint16(r.glyphIndex), o ? r.flags.argsAreXYValues ? (c.int16(r.argument1), c.int16(r.argument2)) : (c.uint16(r.argument1), c.uint16(r.argument2)) : r.flags.argsAreXYValues ? (c.int8(r.argument1), c.int8(r.argument2)) : (c.uint8(r.argument1), c.uint8(r.argument2)), r.transform && ("scale" in r.transform ? c.f2dot14(r.transform.scale) : "scale01" in r.transform ? (c.f2dot14(r.transform.xScale), c.f2dot14(r.transform.scale01), c.f2dot14(r.transform.scale10), c.f2dot14(r.transform.yScale)) : "xScale" in r.transform && (c.f2dot14(r.transform.xScale), c.f2dot14(r.transform.yScale)));
+		let r = t[e], i = e === t.length - 1, a = xp(r.flags), o = r.flags.argsAreWords || bp(r.argument1, r.argument2, r.flags.argsAreXYValues);
+		o ? a |= $f : a &= -2, i ? a &= -33 : a |= rp, i && n && n.length > 0 ? a |= op : i && (a &= -257), c.uint16(a), c.uint16(r.glyphIndex), o ? r.flags.argsAreXYValues ? (c.int16(r.argument1), c.int16(r.argument2)) : (c.uint16(r.argument1), c.uint16(r.argument2)) : r.flags.argsAreXYValues ? (c.int8(r.argument1), c.int8(r.argument2)) : (c.uint8(r.argument1), c.uint8(r.argument2)), r.transform && ("scale" in r.transform ? c.f2dot14(r.transform.scale) : "scale01" in r.transform ? (c.f2dot14(r.transform.xScale), c.f2dot14(r.transform.scale01), c.f2dot14(r.transform.scale10), c.f2dot14(r.transform.yScale)) : "xScale" in r.transform && (c.f2dot14(r.transform.xScale), c.f2dot14(r.transform.yScale)));
 	}
 	return n && n.length > 0 && (c.uint16(n.length), c.rawBytes(n)), c.toArray();
 }
-function ep(e, t, n) {
+function bp(e, t, n) {
 	return n ? e < -128 || e > 127 || t < -128 || t > 127 : e > 255 || t > 255;
 }
-function tp(e) {
+function xp(e) {
 	let t = 0;
-	return e.argsAreWords && (t |= Nf), e.argsAreXYValues && (t |= Pf), e.roundXYToGrid && (t |= Ff), e.weHaveAScale && (t |= If), e.weHaveAnXAndYScale && (t |= Rf), e.weHaveATwoByTwo && (t |= zf), e.weHaveInstructions && (t |= Bf), e.useMyMetrics && (t |= Vf), e.overlapCompound && (t |= Hf), e.scaledComponentOffset && (t |= Uf), e.unscaledComponentOffset && (t |= Wf), t;
+	return e.argsAreWords && (t |= $f), e.argsAreXYValues && (t |= ep), e.roundXYToGrid && (t |= tp), e.weHaveAScale && (t |= np), e.weHaveAnXAndYScale && (t |= ip), e.weHaveATwoByTwo && (t |= ap), e.weHaveInstructions && (t |= op), e.useMyMetrics && (t |= sp), e.overlapCompound && (t |= cp), e.scaledComponentOffset && (t |= lp), e.unscaledComponentOffset && (t |= up), t;
 }
 //#endregion
 //#region src/ttf/table_gvar.js
-var np = 20, rp = 1;
-function ip(e, t = {}) {
-	let n = new N(e), r = n.uint16(), i = n.uint16(), a = n.uint16(), o = n.uint16(), s = n.offset32(), c = n.uint16(), l = n.uint16(), u = n.offset32(), d = (l & rp) !== 0, f = c + 1, p = [];
+var Sp = 20, Cp = 1;
+function wp(e, t = {}) {
+	let n = new N(e), r = n.uint16(), i = n.uint16(), a = n.uint16(), o = n.uint16(), s = n.offset32(), c = n.uint16(), l = n.uint16(), u = n.offset32(), d = (l & Cp) !== 0, f = c + 1, p = [];
 	for (let e = 0; e < f; e++) d ? p.push(n.uint32()) : p.push(n.uint16() * 2);
 	let m = [];
 	if (o > 0 && s > 0) {
@@ -12552,8 +12700,8 @@ function ip(e, t = {}) {
 			h.push([]);
 			continue;
 		}
-		let s = u + r, c = e.slice(s, s + o), l = ap(t, n);
-		h.push(mf(c, a, m, l));
+		let s = u + r, c = e.slice(s, s + o), l = Tp(t, n);
+		h.push(Pf(c, a, m, l));
 	}
 	return {
 		majorVersion: r,
@@ -12564,7 +12712,7 @@ function ip(e, t = {}) {
 		glyphVariationData: h
 	};
 }
-function ap(e, t) {
+function Tp(e, t) {
 	let n = e.glyf?.glyphs?.[t];
 	if (!n) return e.glyf?.glyphs ? 4 : 0;
 	if (n.type === "simple" && n.contours) {
@@ -12574,17 +12722,17 @@ function ap(e, t) {
 	}
 	return n.type === "composite" && n.components ? n.components.length + 4 : 4;
 }
-function op(e) {
-	let t = e.majorVersion ?? 1, n = e.minorVersion ?? 0, r = e.axisCount ?? 0, i = e.glyphVariationData ?? [], a = i.length, o = i.map((e) => Array.isArray(e) && (e.length === 0 || typeof e[0] == "number") ? e : Array.isArray(e) ? hf(e, r) : []), s = e.sharedTuples ?? sp(i, r), c = s.length, l = c * r * 2, u = [0], d = 0;
+function Ep(e) {
+	let t = e.majorVersion ?? 1, n = e.minorVersion ?? 0, r = e.axisCount ?? 0, i = e.glyphVariationData ?? [], a = i.length, o = i.map((e) => Array.isArray(e) && (e.length === 0 || typeof e[0] == "number") ? e : Array.isArray(e) ? Ff(e, r) : []), s = e.sharedTuples ?? Dp(i, r), c = s.length, l = c * r * 2, u = [0], d = 0;
 	for (let e of o) d += e.length, u.push(d);
-	let f = u.every((e) => e % 2 == 0 && e / 2 <= 65535), p = f ? 2 : 4, m = np + (a + 1) * p, h = m + l, g = h + d, _ = e.flags ?? 0, v = f ? _ & -2 : _ | rp, y = new F(g);
+	let f = u.every((e) => e % 2 == 0 && e / 2 <= 65535), p = f ? 2 : 4, m = Sp + (a + 1) * p, h = m + l, g = h + d, _ = e.flags ?? 0, v = f ? _ & -2 : _ | Cp, y = new F(g);
 	y.uint16(t), y.uint16(n), y.uint16(r), y.uint16(c), y.offset32(m), y.uint16(a), y.uint16(v), y.offset32(h);
 	for (let e of u) f ? y.uint16(e / 2) : y.uint32(e);
 	for (let e of s) for (let t = 0; t < r; t++) y.f2dot14(e[t] ?? 0);
 	for (let e of o) y.rawBytes(e);
 	return y.toArray();
 }
-function sp(e, t) {
+function Dp(e, t) {
 	if (t === 0) return [];
 	let n = /* @__PURE__ */ new Set(), r = [];
 	for (let t of e) if (Array.isArray(t)) for (let e of t) {
@@ -12595,40 +12743,21 @@ function sp(e, t) {
 	return r;
 }
 //#endregion
-//#region src/ttf/table_loca.js
-function cp(e, t) {
-	let n = t.head.indexToLocFormat, r = t.maxp.numGlyphs + 1, i = new N(e), a = [];
-	if (n === 0) for (let e = 0; e < r; e++) a.push(i.uint16() * 2);
-	else for (let e = 0; e < r; e++) a.push(i.uint32());
-	return { offsets: a };
-}
-function lp(e) {
-	let { offsets: t } = e;
-	if (t.every((e) => e % 2 == 0 && e / 2 <= 65535)) {
-		let e = new F(t.length * 2);
-		for (let n of t) e.uint16(n / 2);
-		return e.toArray();
-	}
-	let n = new F(t.length * 4);
-	for (let e of t) n.uint32(e);
-	return n.toArray();
-}
-//#endregion
 //#region src/ttf/table_prep.js
-function up(e) {
+function Op(e) {
 	return { instructions: Array.from(e) };
 }
-function dp(e) {
+function kp(e) {
 	return Array.from(e.instructions);
 }
 //#endregion
 //#region node_modules/pako/dist/pako.esm.mjs
-var fp = 4, pp = 0, mp = 1, hp = 2;
-function gp(e) {
+var Ap = 4, jp = 0, Mp = 1, Np = 2;
+function Pp(e) {
 	let t = e.length;
 	for (; --t >= 0;) e[t] = 0;
 }
-var _p = 29, vp = 256, yp = 286, bp = 30, xp = 19, Sp = 573, Cp = 15, wp = 16, Tp = 7, Ep = 256, Dp = 16, Op = 17, kp = 18, Ap = new Uint8Array([
+var Fp = 29, Ip = 256, Lp = 286, Rp = 30, zp = 19, Bp = 573, Vp = 15, Hp = 16, Up = 7, Wp = 256, Gp = 16, Kp = 17, qp = 18, Jp = new Uint8Array([
 	0,
 	0,
 	0,
@@ -12658,7 +12787,7 @@ var _p = 29, vp = 256, yp = 286, bp = 30, xp = 19, Sp = 573, Cp = 15, wp = 16, T
 	5,
 	5,
 	0
-]), jp = new Uint8Array([
+]), Yp = new Uint8Array([
 	0,
 	0,
 	0,
@@ -12689,7 +12818,7 @@ var _p = 29, vp = 256, yp = 286, bp = 30, xp = 19, Sp = 573, Cp = 15, wp = 16, T
 	12,
 	13,
 	13
-]), Mp = new Uint8Array([
+]), Xp = new Uint8Array([
 	0,
 	0,
 	0,
@@ -12709,7 +12838,7 @@ var _p = 29, vp = 256, yp = 286, bp = 30, xp = 19, Sp = 573, Cp = 15, wp = 16, T
 	2,
 	3,
 	7
-]), Np = new Uint8Array([
+]), Zp = new Uint8Array([
 	16,
 	17,
 	18,
@@ -12729,43 +12858,43 @@ var _p = 29, vp = 256, yp = 286, bp = 30, xp = 19, Sp = 573, Cp = 15, wp = 16, T
 	14,
 	1,
 	15
-]), Pp = 512, Fp = Array(576);
-gp(Fp);
-var Ip = Array(60);
-gp(Ip);
-var Lp = Array(Pp);
-gp(Lp);
-var Rp = Array(256);
-gp(Rp);
-var zp = Array(_p);
-gp(zp);
-var Bp = Array(bp);
-gp(Bp);
-function Vp(e, t, n, r, i) {
+]), Qp = 512, $p = Array(576);
+Pp($p);
+var em = Array(60);
+Pp(em);
+var tm = Array(Qp);
+Pp(tm);
+var nm = Array(256);
+Pp(nm);
+var rm = Array(Fp);
+Pp(rm);
+var im = Array(Rp);
+Pp(im);
+function am(e, t, n, r, i) {
 	this.static_tree = e, this.extra_bits = t, this.extra_base = n, this.elems = r, this.max_length = i, this.has_stree = e && e.length;
 }
-var Hp, Up, Wp;
-function Gp(e, t) {
+var om, sm, cm;
+function lm(e, t) {
 	this.dyn_tree = e, this.max_code = 0, this.stat_desc = t;
 }
-var Kp = (e) => e < 256 ? Lp[e] : Lp[256 + (e >>> 7)], qp = (e, t) => {
+var um = (e) => e < 256 ? tm[e] : tm[256 + (e >>> 7)], dm = (e, t) => {
 	e.pending_buf[e.pending++] = t & 255, e.pending_buf[e.pending++] = t >>> 8 & 255;
-}, Jp = (e, t, n) => {
-	e.bi_valid > wp - n ? (e.bi_buf |= t << e.bi_valid & 65535, qp(e, e.bi_buf), e.bi_buf = t >> wp - e.bi_valid, e.bi_valid += n - wp) : (e.bi_buf |= t << e.bi_valid & 65535, e.bi_valid += n);
-}, Yp = (e, t, n) => {
-	Jp(e, n[t * 2], n[t * 2 + 1]);
-}, Xp = (e, t) => {
+}, fm = (e, t, n) => {
+	e.bi_valid > Hp - n ? (e.bi_buf |= t << e.bi_valid & 65535, dm(e, e.bi_buf), e.bi_buf = t >> Hp - e.bi_valid, e.bi_valid += n - Hp) : (e.bi_buf |= t << e.bi_valid & 65535, e.bi_valid += n);
+}, pm = (e, t, n) => {
+	fm(e, n[t * 2], n[t * 2 + 1]);
+}, mm = (e, t) => {
 	let n = 0;
 	do
 		n |= e & 1, e >>>= 1, n <<= 1;
 	while (--t > 0);
 	return n >>> 1;
-}, Zp = (e) => {
-	e.bi_valid === 16 ? (qp(e, e.bi_buf), e.bi_buf = 0, e.bi_valid = 0) : e.bi_valid >= 8 && (e.pending_buf[e.pending++] = e.bi_buf & 255, e.bi_buf >>= 8, e.bi_valid -= 8);
-}, Qp = (e, t) => {
+}, hm = (e) => {
+	e.bi_valid === 16 ? (dm(e, e.bi_buf), e.bi_buf = 0, e.bi_valid = 0) : e.bi_valid >= 8 && (e.pending_buf[e.pending++] = e.bi_buf & 255, e.bi_buf >>= 8, e.bi_valid -= 8);
+}, gm = (e, t) => {
 	let n = t.dyn_tree, r = t.max_code, i = t.stat_desc.static_tree, a = t.stat_desc.has_stree, o = t.stat_desc.extra_bits, s = t.stat_desc.extra_base, c = t.stat_desc.max_length, l, u, d, f, p, m, h = 0;
-	for (f = 0; f <= Cp; f++) e.bl_count[f] = 0;
-	for (n[e.heap[e.heap_max] * 2 + 1] = 0, l = e.heap_max + 1; l < Sp; l++) u = e.heap[l], f = n[n[u * 2 + 1] * 2 + 1] + 1, f > c && (f = c, h++), n[u * 2 + 1] = f, !(u > r) && (e.bl_count[f]++, p = 0, u >= s && (p = o[u - s]), m = n[u * 2], e.opt_len += m * (f + p), a && (e.static_len += m * (i[u * 2 + 1] + p)));
+	for (f = 0; f <= Vp; f++) e.bl_count[f] = 0;
+	for (n[e.heap[e.heap_max] * 2 + 1] = 0, l = e.heap_max + 1; l < Bp; l++) u = e.heap[l], f = n[n[u * 2 + 1] * 2 + 1] + 1, f > c && (f = c, h++), n[u * 2 + 1] = f, !(u > r) && (e.bl_count[f]++, p = 0, u >= s && (p = o[u - s]), m = n[u * 2], e.opt_len += m * (f + p), a && (e.static_len += m * (i[u * 2 + 1] + p)));
 	if (h !== 0) {
 		do {
 			for (f = c - 1; e.bl_count[f] === 0;) f--;
@@ -12773,98 +12902,98 @@ var Kp = (e) => e < 256 ? Lp[e] : Lp[256 + (e >>> 7)], qp = (e, t) => {
 		} while (h > 0);
 		for (f = c; f !== 0; f--) for (u = e.bl_count[f]; u !== 0;) d = e.heap[--l], !(d > r) && (n[d * 2 + 1] !== f && (e.opt_len += (f - n[d * 2 + 1]) * n[d * 2], n[d * 2 + 1] = f), u--);
 	}
-}, $p = (e, t, n) => {
+}, _m = (e, t, n) => {
 	let r = Array(16), i = 0, a, o;
-	for (a = 1; a <= Cp; a++) i = i + n[a - 1] << 1, r[a] = i;
+	for (a = 1; a <= Vp; a++) i = i + n[a - 1] << 1, r[a] = i;
 	for (o = 0; o <= t; o++) {
 		let t = e[o * 2 + 1];
-		t !== 0 && (e[o * 2] = Xp(r[t]++, t));
+		t !== 0 && (e[o * 2] = mm(r[t]++, t));
 	}
-}, em = () => {
+}, vm = () => {
 	let e, t, n, r, i, a = Array(16);
-	for (n = 0, r = 0; r < 28; r++) for (zp[r] = n, e = 0; e < 1 << Ap[r]; e++) Rp[n++] = r;
-	for (Rp[n - 1] = r, i = 0, r = 0; r < 16; r++) for (Bp[r] = i, e = 0; e < 1 << jp[r]; e++) Lp[i++] = r;
-	for (i >>= 7; r < bp; r++) for (Bp[r] = i << 7, e = 0; e < 1 << jp[r] - 7; e++) Lp[256 + i++] = r;
-	for (t = 0; t <= Cp; t++) a[t] = 0;
-	for (e = 0; e <= 143;) Fp[e * 2 + 1] = 8, e++, a[8]++;
-	for (; e <= 255;) Fp[e * 2 + 1] = 9, e++, a[9]++;
-	for (; e <= 279;) Fp[e * 2 + 1] = 7, e++, a[7]++;
-	for (; e <= 287;) Fp[e * 2 + 1] = 8, e++, a[8]++;
-	for ($p(Fp, 287, a), e = 0; e < bp; e++) Ip[e * 2 + 1] = 5, Ip[e * 2] = Xp(e, 5);
-	Hp = new Vp(Fp, Ap, 257, yp, Cp), Up = new Vp(Ip, jp, 0, bp, Cp), Wp = new Vp([], Mp, 0, xp, Tp);
-}, tm = (e) => {
+	for (n = 0, r = 0; r < 28; r++) for (rm[r] = n, e = 0; e < 1 << Jp[r]; e++) nm[n++] = r;
+	for (nm[n - 1] = r, i = 0, r = 0; r < 16; r++) for (im[r] = i, e = 0; e < 1 << Yp[r]; e++) tm[i++] = r;
+	for (i >>= 7; r < Rp; r++) for (im[r] = i << 7, e = 0; e < 1 << Yp[r] - 7; e++) tm[256 + i++] = r;
+	for (t = 0; t <= Vp; t++) a[t] = 0;
+	for (e = 0; e <= 143;) $p[e * 2 + 1] = 8, e++, a[8]++;
+	for (; e <= 255;) $p[e * 2 + 1] = 9, e++, a[9]++;
+	for (; e <= 279;) $p[e * 2 + 1] = 7, e++, a[7]++;
+	for (; e <= 287;) $p[e * 2 + 1] = 8, e++, a[8]++;
+	for (_m($p, 287, a), e = 0; e < Rp; e++) em[e * 2 + 1] = 5, em[e * 2] = mm(e, 5);
+	om = new am($p, Jp, 257, Lp, Vp), sm = new am(em, Yp, 0, Rp, Vp), cm = new am([], Xp, 0, zp, Up);
+}, ym = (e) => {
 	let t;
-	for (t = 0; t < yp; t++) e.dyn_ltree[t * 2] = 0;
-	for (t = 0; t < bp; t++) e.dyn_dtree[t * 2] = 0;
-	for (t = 0; t < xp; t++) e.bl_tree[t * 2] = 0;
-	e.dyn_ltree[Ep * 2] = 1, e.opt_len = e.static_len = 0, e.sym_next = e.matches = 0;
-}, nm = (e) => {
-	e.bi_valid > 8 ? qp(e, e.bi_buf) : e.bi_valid > 0 && (e.pending_buf[e.pending++] = e.bi_buf), e.bi_buf = 0, e.bi_valid = 0;
-}, rm = (e, t, n, r) => {
+	for (t = 0; t < Lp; t++) e.dyn_ltree[t * 2] = 0;
+	for (t = 0; t < Rp; t++) e.dyn_dtree[t * 2] = 0;
+	for (t = 0; t < zp; t++) e.bl_tree[t * 2] = 0;
+	e.dyn_ltree[Wp * 2] = 1, e.opt_len = e.static_len = 0, e.sym_next = e.matches = 0;
+}, bm = (e) => {
+	e.bi_valid > 8 ? dm(e, e.bi_buf) : e.bi_valid > 0 && (e.pending_buf[e.pending++] = e.bi_buf), e.bi_buf = 0, e.bi_valid = 0;
+}, xm = (e, t, n, r) => {
 	let i = t * 2, a = n * 2;
 	return e[i] < e[a] || e[i] === e[a] && r[t] <= r[n];
-}, im = (e, t, n) => {
+}, Sm = (e, t, n) => {
 	let r = e.heap[n], i = n << 1;
-	for (; i <= e.heap_len && (i < e.heap_len && rm(t, e.heap[i + 1], e.heap[i], e.depth) && i++, !rm(t, r, e.heap[i], e.depth));) e.heap[n] = e.heap[i], n = i, i <<= 1;
+	for (; i <= e.heap_len && (i < e.heap_len && xm(t, e.heap[i + 1], e.heap[i], e.depth) && i++, !xm(t, r, e.heap[i], e.depth));) e.heap[n] = e.heap[i], n = i, i <<= 1;
 	e.heap[n] = r;
-}, am = (e, t, n) => {
+}, Cm = (e, t, n) => {
 	let r, i, a = 0, o, s;
 	if (e.sym_next !== 0) do
-		r = e.pending_buf[e.sym_buf + a++] & 255, r += (e.pending_buf[e.sym_buf + a++] & 255) << 8, i = e.pending_buf[e.sym_buf + a++], r === 0 ? Yp(e, i, t) : (o = Rp[i], Yp(e, o + vp + 1, t), s = Ap[o], s !== 0 && (i -= zp[o], Jp(e, i, s)), r--, o = Kp(r), Yp(e, o, n), s = jp[o], s !== 0 && (r -= Bp[o], Jp(e, r, s)));
+		r = e.pending_buf[e.sym_buf + a++] & 255, r += (e.pending_buf[e.sym_buf + a++] & 255) << 8, i = e.pending_buf[e.sym_buf + a++], r === 0 ? pm(e, i, t) : (o = nm[i], pm(e, o + Ip + 1, t), s = Jp[o], s !== 0 && (i -= rm[o], fm(e, i, s)), r--, o = um(r), pm(e, o, n), s = Yp[o], s !== 0 && (r -= im[o], fm(e, r, s)));
 	while (a < e.sym_next);
-	Yp(e, Ep, t);
-}, om = (e, t) => {
+	pm(e, Wp, t);
+}, wm = (e, t) => {
 	let n = t.dyn_tree, r = t.stat_desc.static_tree, i = t.stat_desc.has_stree, a = t.stat_desc.elems, o, s, c = -1, l;
-	for (e.heap_len = 0, e.heap_max = Sp, o = 0; o < a; o++) n[o * 2] === 0 ? n[o * 2 + 1] = 0 : (e.heap[++e.heap_len] = c = o, e.depth[o] = 0);
+	for (e.heap_len = 0, e.heap_max = Bp, o = 0; o < a; o++) n[o * 2] === 0 ? n[o * 2 + 1] = 0 : (e.heap[++e.heap_len] = c = o, e.depth[o] = 0);
 	for (; e.heap_len < 2;) l = e.heap[++e.heap_len] = c < 2 ? ++c : 0, n[l * 2] = 1, e.depth[l] = 0, e.opt_len--, i && (e.static_len -= r[l * 2 + 1]);
-	for (t.max_code = c, o = e.heap_len >> 1; o >= 1; o--) im(e, n, o);
+	for (t.max_code = c, o = e.heap_len >> 1; o >= 1; o--) Sm(e, n, o);
 	l = a;
 	do
-		o = e.heap[1], e.heap[1] = e.heap[e.heap_len--], im(e, n, 1), s = e.heap[1], e.heap[--e.heap_max] = o, e.heap[--e.heap_max] = s, n[l * 2] = n[o * 2] + n[s * 2], e.depth[l] = (e.depth[o] >= e.depth[s] ? e.depth[o] : e.depth[s]) + 1, n[o * 2 + 1] = n[s * 2 + 1] = l, e.heap[1] = l++, im(e, n, 1);
+		o = e.heap[1], e.heap[1] = e.heap[e.heap_len--], Sm(e, n, 1), s = e.heap[1], e.heap[--e.heap_max] = o, e.heap[--e.heap_max] = s, n[l * 2] = n[o * 2] + n[s * 2], e.depth[l] = (e.depth[o] >= e.depth[s] ? e.depth[o] : e.depth[s]) + 1, n[o * 2 + 1] = n[s * 2 + 1] = l, e.heap[1] = l++, Sm(e, n, 1);
 	while (e.heap_len >= 2);
-	e.heap[--e.heap_max] = e.heap[1], Qp(e, t), $p(n, c, e.bl_count);
-}, sm = (e, t, n) => {
+	e.heap[--e.heap_max] = e.heap[1], gm(e, t), _m(n, c, e.bl_count);
+}, Tm = (e, t, n) => {
 	let r, i = -1, a, o = t[1], s = 0, c = 7, l = 4;
 	for (o === 0 && (c = 138, l = 3), t[(n + 1) * 2 + 1] = 65535, r = 0; r <= n; r++) a = o, o = t[(r + 1) * 2 + 1], !(++s < c && a === o) && (s < l ? e.bl_tree[a * 2] += s : a === 0 ? s <= 10 ? e.bl_tree[34]++ : e.bl_tree[36]++ : (a !== i && e.bl_tree[a * 2]++, e.bl_tree[32]++), s = 0, i = a, o === 0 ? (c = 138, l = 3) : a === o ? (c = 6, l = 3) : (c = 7, l = 4));
-}, cm = (e, t, n) => {
+}, Em = (e, t, n) => {
 	let r, i = -1, a, o = t[1], s = 0, c = 7, l = 4;
 	for (o === 0 && (c = 138, l = 3), r = 0; r <= n; r++) if (a = o, o = t[(r + 1) * 2 + 1], !(++s < c && a === o)) {
 		if (s < l) do
-			Yp(e, a, e.bl_tree);
+			pm(e, a, e.bl_tree);
 		while (--s !== 0);
-		else a === 0 ? s <= 10 ? (Yp(e, Op, e.bl_tree), Jp(e, s - 3, 3)) : (Yp(e, kp, e.bl_tree), Jp(e, s - 11, 7)) : (a !== i && (Yp(e, a, e.bl_tree), s--), Yp(e, Dp, e.bl_tree), Jp(e, s - 3, 2));
+		else a === 0 ? s <= 10 ? (pm(e, Kp, e.bl_tree), fm(e, s - 3, 3)) : (pm(e, qp, e.bl_tree), fm(e, s - 11, 7)) : (a !== i && (pm(e, a, e.bl_tree), s--), pm(e, Gp, e.bl_tree), fm(e, s - 3, 2));
 		s = 0, i = a, o === 0 ? (c = 138, l = 3) : a === o ? (c = 6, l = 3) : (c = 7, l = 4);
 	}
-}, lm = (e) => {
+}, Dm = (e) => {
 	let t;
-	for (sm(e, e.dyn_ltree, e.l_desc.max_code), sm(e, e.dyn_dtree, e.d_desc.max_code), om(e, e.bl_desc), t = 18; t >= 3 && e.bl_tree[Np[t] * 2 + 1] === 0; t--);
+	for (Tm(e, e.dyn_ltree, e.l_desc.max_code), Tm(e, e.dyn_dtree, e.d_desc.max_code), wm(e, e.bl_desc), t = 18; t >= 3 && e.bl_tree[Zp[t] * 2 + 1] === 0; t--);
 	return e.opt_len += 3 * (t + 1) + 5 + 5 + 4, t;
-}, um = (e, t, n, r) => {
+}, Om = (e, t, n, r) => {
 	let i;
-	for (Jp(e, t - 257, 5), Jp(e, n - 1, 5), Jp(e, r - 4, 4), i = 0; i < r; i++) Jp(e, e.bl_tree[Np[i] * 2 + 1], 3);
-	cm(e, e.dyn_ltree, t - 1), cm(e, e.dyn_dtree, n - 1);
-}, dm = (e) => {
+	for (fm(e, t - 257, 5), fm(e, n - 1, 5), fm(e, r - 4, 4), i = 0; i < r; i++) fm(e, e.bl_tree[Zp[i] * 2 + 1], 3);
+	Em(e, e.dyn_ltree, t - 1), Em(e, e.dyn_dtree, n - 1);
+}, km = (e) => {
 	let t = 4093624447, n;
-	for (n = 0; n <= 31; n++, t >>>= 1) if (t & 1 && e.dyn_ltree[n * 2] !== 0) return pp;
-	if (e.dyn_ltree[18] !== 0 || e.dyn_ltree[20] !== 0 || e.dyn_ltree[26] !== 0) return mp;
-	for (n = 32; n < vp; n++) if (e.dyn_ltree[n * 2] !== 0) return mp;
-	return pp;
-}, fm = !1, pm = (e) => {
-	fm ||= (em(), !0), e.l_desc = new Gp(e.dyn_ltree, Hp), e.d_desc = new Gp(e.dyn_dtree, Up), e.bl_desc = new Gp(e.bl_tree, Wp), e.bi_buf = 0, e.bi_valid = 0, tm(e);
-}, mm = (e, t, n, r) => {
-	Jp(e, 0 + +!!r, 3), nm(e), qp(e, n), qp(e, ~n), n && e.pending_buf.set(e.window.subarray(t, t + n), e.pending), e.pending += n;
-}, hm = {
-	_tr_init: pm,
-	_tr_stored_block: mm,
+	for (n = 0; n <= 31; n++, t >>>= 1) if (t & 1 && e.dyn_ltree[n * 2] !== 0) return jp;
+	if (e.dyn_ltree[18] !== 0 || e.dyn_ltree[20] !== 0 || e.dyn_ltree[26] !== 0) return Mp;
+	for (n = 32; n < Ip; n++) if (e.dyn_ltree[n * 2] !== 0) return Mp;
+	return jp;
+}, Am = !1, jm = (e) => {
+	Am ||= (vm(), !0), e.l_desc = new lm(e.dyn_ltree, om), e.d_desc = new lm(e.dyn_dtree, sm), e.bl_desc = new lm(e.bl_tree, cm), e.bi_buf = 0, e.bi_valid = 0, ym(e);
+}, Mm = (e, t, n, r) => {
+	fm(e, 0 + +!!r, 3), bm(e), dm(e, n), dm(e, ~n), n && e.pending_buf.set(e.window.subarray(t, t + n), e.pending), e.pending += n;
+}, Nm = {
+	_tr_init: jm,
+	_tr_stored_block: Mm,
 	_tr_flush_block: (e, t, n, r) => {
 		let i, a, o = 0;
-		e.level > 0 ? (e.strm.data_type === hp && (e.strm.data_type = dm(e)), om(e, e.l_desc), om(e, e.d_desc), o = lm(e), i = e.opt_len + 3 + 7 >>> 3, a = e.static_len + 3 + 7 >>> 3, a <= i && (i = a)) : i = a = n + 5, n + 4 <= i && t !== -1 ? mm(e, t, n, r) : e.strategy === fp || a === i ? (Jp(e, 2 + +!!r, 3), am(e, Fp, Ip)) : (Jp(e, 4 + +!!r, 3), um(e, e.l_desc.max_code + 1, e.d_desc.max_code + 1, o + 1), am(e, e.dyn_ltree, e.dyn_dtree)), tm(e), r && nm(e);
+		e.level > 0 ? (e.strm.data_type === Np && (e.strm.data_type = km(e)), wm(e, e.l_desc), wm(e, e.d_desc), o = Dm(e), i = e.opt_len + 3 + 7 >>> 3, a = e.static_len + 3 + 7 >>> 3, a <= i && (i = a)) : i = a = n + 5, n + 4 <= i && t !== -1 ? Mm(e, t, n, r) : e.strategy === Ap || a === i ? (fm(e, 2 + +!!r, 3), Cm(e, $p, em)) : (fm(e, 4 + +!!r, 3), Om(e, e.l_desc.max_code + 1, e.d_desc.max_code + 1, o + 1), Cm(e, e.dyn_ltree, e.dyn_dtree)), ym(e), r && bm(e);
 	},
-	_tr_tally: (e, t, n) => (e.pending_buf[e.sym_buf + e.sym_next++] = t, e.pending_buf[e.sym_buf + e.sym_next++] = t >> 8, e.pending_buf[e.sym_buf + e.sym_next++] = n, t === 0 ? e.dyn_ltree[n * 2]++ : (e.matches++, t--, e.dyn_ltree[(Rp[n] + vp + 1) * 2]++, e.dyn_dtree[Kp(t) * 2]++), e.sym_next === e.sym_end),
+	_tr_tally: (e, t, n) => (e.pending_buf[e.sym_buf + e.sym_next++] = t, e.pending_buf[e.sym_buf + e.sym_next++] = t >> 8, e.pending_buf[e.sym_buf + e.sym_next++] = n, t === 0 ? e.dyn_ltree[n * 2]++ : (e.matches++, t--, e.dyn_ltree[(nm[n] + Ip + 1) * 2]++, e.dyn_dtree[um(t) * 2]++), e.sym_next === e.sym_end),
 	_tr_align: (e) => {
-		Jp(e, 2, 3), Yp(e, Ep, Fp), Zp(e);
+		fm(e, 2, 3), pm(e, Wp, $p), hm(e);
 	}
-}, gm = (e, t, n, r) => {
+}, Pm = (e, t, n, r) => {
 	let i = e & 65535 | 0, a = e >>> 16 & 65535 | 0, o = 0;
 	for (; n !== 0;) {
 		o = n > 2e3 ? 2e3 : n, n -= o;
@@ -12874,7 +13003,7 @@ var Kp = (e) => e < 256 ? Lp[e] : Lp[256 + (e >>> 7)], qp = (e, t) => {
 		i %= 65521, a %= 65521;
 	}
 	return i | a << 16 | 0;
-}, _m = new Uint32Array((() => {
+}, Fm = new Uint32Array((() => {
 	let e, t = [];
 	for (var n = 0; n < 256; n++) {
 		e = n;
@@ -12882,12 +13011,12 @@ var Kp = (e) => e < 256 ? Lp[e] : Lp[256 + (e >>> 7)], qp = (e, t) => {
 		t[n] = e;
 	}
 	return t;
-})()), vm = (e, t, n, r) => {
-	let i = _m, a = r + n;
+})()), Im = (e, t, n, r) => {
+	let i = Fm, a = r + n;
 	e ^= -1;
 	for (let n = r; n < a; n++) e = e >>> 8 ^ i[(e ^ t[n]) & 255];
 	return e ^ -1;
-}, ym = {
+}, Lm = {
 	2: "need dictionary",
 	1: "stream end",
 	0: "",
@@ -12897,7 +13026,7 @@ var Kp = (e) => e < 256 ? Lp[e] : Lp[256 + (e >>> 7)], qp = (e, t) => {
 	"-4": "insufficient memory",
 	"-5": "buffer error",
 	"-6": "incompatible version"
-}, bm = {
+}, Rm = {
 	Z_NO_FLUSH: 0,
 	Z_PARTIAL_FLUSH: 1,
 	Z_SYNC_FLUSH: 2,
@@ -12926,10 +13055,10 @@ var Kp = (e) => e < 256 ? Lp[e] : Lp[256 + (e >>> 7)], qp = (e, t) => {
 	Z_TEXT: 1,
 	Z_UNKNOWN: 2,
 	Z_DEFLATED: 8
-}, { _tr_init: xm, _tr_stored_block: Sm, _tr_flush_block: Cm, _tr_tally: wm, _tr_align: Tm } = hm, { Z_NO_FLUSH: Em, Z_PARTIAL_FLUSH: Dm, Z_FULL_FLUSH: Om, Z_FINISH: km, Z_BLOCK: Am, Z_OK: jm, Z_STREAM_END: Mm, Z_STREAM_ERROR: Nm, Z_DATA_ERROR: Pm, Z_BUF_ERROR: Fm, Z_DEFAULT_COMPRESSION: Im, Z_FILTERED: Lm, Z_HUFFMAN_ONLY: Rm, Z_RLE: zm, Z_FIXED: Bm, Z_DEFAULT_STRATEGY: Vm, Z_UNKNOWN: Hm, Z_DEFLATED: Um } = bm, Wm = 9, Gm = 15, Km = 8, qm = 573, B = 3, Jm = 258, Ym = 262, Xm = 32, Zm = 42, Qm = 57, $m = 69, eh = 73, th = 91, nh = 103, rh = 113, ih = 666, ah = 1, oh = 2, sh = 3, ch = 4, lh = 3, uh = (e, t) => (e.msg = ym[t], t), dh = (e) => e * 2 - (e > 4 ? 9 : 0), fh = (e) => {
+}, { _tr_init: zm, _tr_stored_block: Bm, _tr_flush_block: Vm, _tr_tally: Hm, _tr_align: Um } = Nm, { Z_NO_FLUSH: Wm, Z_PARTIAL_FLUSH: Gm, Z_FULL_FLUSH: Km, Z_FINISH: qm, Z_BLOCK: Jm, Z_OK: Ym, Z_STREAM_END: Xm, Z_STREAM_ERROR: Zm, Z_DATA_ERROR: Qm, Z_BUF_ERROR: $m, Z_DEFAULT_COMPRESSION: eh, Z_FILTERED: th, Z_HUFFMAN_ONLY: nh, Z_RLE: rh, Z_FIXED: ih, Z_DEFAULT_STRATEGY: ah, Z_UNKNOWN: oh, Z_DEFLATED: sh } = Rm, ch = 9, lh = 15, uh = 8, dh = 573, B = 3, fh = 258, ph = 262, mh = 32, hh = 42, gh = 57, _h = 69, vh = 73, yh = 91, bh = 103, xh = 113, Sh = 666, Ch = 1, wh = 2, Th = 3, Eh = 4, Dh = 3, Oh = (e, t) => (e.msg = Lm[t], t), kh = (e) => e * 2 - (e > 4 ? 9 : 0), Ah = (e) => {
 	let t = e.length;
 	for (; --t >= 0;) e[t] = 0;
-}, ph = (e) => {
+}, jh = (e) => {
 	let t, n, r, i = e.w_size;
 	t = e.hash_size, r = t;
 	do
@@ -12939,272 +13068,272 @@ var Kp = (e) => e < 256 ? Lp[e] : Lp[256 + (e >>> 7)], qp = (e, t) => {
 	do
 		n = e.prev[--r], e.prev[r] = n >= i ? n - i : 0;
 	while (--t);
-}, mh = (e, t, n) => (t << e.hash_shift ^ n) & e.hash_mask, hh = (e, t) => {
+}, Mh = (e, t, n) => (t << e.hash_shift ^ n) & e.hash_mask, Nh = (e, t) => {
 	let n;
-	if (e.legacy_hash) n = e.ins_h = mh(e, e.ins_h, e.window[t + B - 1]);
+	if (e.legacy_hash) n = e.ins_h = Mh(e, e.ins_h, e.window[t + B - 1]);
 	else {
 		let r = e.window, i = r[t] | r[t + 1] << 8 | r[t + 2] << 16 | r[t + 3] << 24;
 		n = e.ins_h = Math.imul(i, 66521) + 66521 >>> 16 & e.hash_mask;
 	}
 	let r = e.prev[t & e.w_mask] = e.head[n];
 	return e.head[n] = t, r;
-}, gh = (e) => {
+}, Ph = (e) => {
 	let t = e.state, n = t.pending;
 	n > e.avail_out && (n = e.avail_out), n !== 0 && (e.output.set(t.pending_buf.subarray(t.pending_out, t.pending_out + n), e.next_out), e.next_out += n, t.pending_out += n, e.total_out += n, e.avail_out -= n, t.pending -= n, t.pending === 0 && (t.pending_out = 0));
-}, _h = (e, t) => {
-	Cm(e, e.block_start >= 0 ? e.block_start : -1, e.strstart - e.block_start, t), e.block_start = e.strstart, gh(e.strm);
+}, Fh = (e, t) => {
+	Vm(e, e.block_start >= 0 ? e.block_start : -1, e.strstart - e.block_start, t), e.block_start = e.strstart, Ph(e.strm);
 }, V = (e, t) => {
 	e.pending_buf[e.pending++] = t;
-}, vh = (e, t) => {
+}, Ih = (e, t) => {
 	e.pending_buf[e.pending++] = t >>> 8 & 255, e.pending_buf[e.pending++] = t & 255;
-}, yh = (e, t, n, r) => {
+}, Lh = (e, t, n, r) => {
 	let i = e.avail_in;
-	return i > r && (i = r), i === 0 ? 0 : (e.avail_in -= i, t.set(e.input.subarray(e.next_in, e.next_in + i), n), e.state.wrap === 1 ? e.adler = gm(e.adler, t, i, n) : e.state.wrap === 2 && (e.adler = vm(e.adler, t, i, n)), e.next_in += i, e.total_in += i, i);
-}, bh = (e, t) => {
-	let n = e.max_chain_length, r = e.strstart, i, a, o = e.prev_length, s = e.nice_match, c = e.strstart > e.w_size - Ym ? e.strstart - (e.w_size - Ym) : 0, l = e.window, u = e.w_mask, d = e.prev, f = e.strstart + Jm, p = l[r + o - 1], m = l[r + o];
+	return i > r && (i = r), i === 0 ? 0 : (e.avail_in -= i, t.set(e.input.subarray(e.next_in, e.next_in + i), n), e.state.wrap === 1 ? e.adler = Pm(e.adler, t, i, n) : e.state.wrap === 2 && (e.adler = Im(e.adler, t, i, n)), e.next_in += i, e.total_in += i, i);
+}, Rh = (e, t) => {
+	let n = e.max_chain_length, r = e.strstart, i, a, o = e.prev_length, s = e.nice_match, c = e.strstart > e.w_size - ph ? e.strstart - (e.w_size - ph) : 0, l = e.window, u = e.w_mask, d = e.prev, f = e.strstart + fh, p = l[r + o - 1], m = l[r + o];
 	e.prev_length >= e.good_match && (n >>= 2), s > e.lookahead && (s = e.lookahead);
 	do
 		if (i = t, l[i + o] === m && l[i + o - 1] === p && l[i] === l[r] && l[++i] === l[r + 1]) {
 			r += 2, i++;
 			do			;
 while (l[++r] === l[++i] && l[++r] === l[++i] && l[++r] === l[++i] && l[++r] === l[++i] && l[++r] === l[++i] && l[++r] === l[++i] && l[++r] === l[++i] && l[++r] === l[++i] && r < f);
-			if (a = Jm - (f - r), r = f - Jm, a > o) {
+			if (a = fh - (f - r), r = f - fh, a > o) {
 				if (e.match_start = t, o = a, a >= s) break;
 				p = l[r + o - 1], m = l[r + o];
 			}
 		}
 	while ((t = d[t & u]) > c && --n !== 0);
 	return o <= e.lookahead ? o : e.lookahead;
-}, xh = (e) => {
+}, zh = (e) => {
 	let t = e.w_size, n, r, i;
 	do {
-		if (r = e.window_size - e.lookahead - e.strstart, e.strstart >= t + (t - Ym) && (e.window.set(e.window.subarray(t, t + t - r), 0), e.match_start -= t, e.strstart -= t, e.block_start -= t, e.insert > e.strstart && (e.insert = e.strstart), ph(e), r += t), e.strm.avail_in === 0) break;
-		if (n = yh(e.strm, e.window, e.strstart + e.lookahead, r), e.lookahead += n, !e.legacy_hash) {
-			if (e.lookahead + e.insert > B) for (i = e.strstart - e.insert; e.insert && (hh(e, i), i++, e.insert--, !(e.lookahead + e.insert <= B)););
-		} else if (e.lookahead + e.insert >= B) for (i = e.strstart - e.insert, e.ins_h = e.window[i], e.ins_h = mh(e, e.ins_h, e.window[i + 1]); e.insert && (hh(e, i), i++, e.insert--, !(e.lookahead + e.insert < B)););
-	} while (e.lookahead < Ym && e.strm.avail_in !== 0);
-}, Sh = (e, t) => {
+		if (r = e.window_size - e.lookahead - e.strstart, e.strstart >= t + (t - ph) && (e.window.set(e.window.subarray(t, t + t - r), 0), e.match_start -= t, e.strstart -= t, e.block_start -= t, e.insert > e.strstart && (e.insert = e.strstart), jh(e), r += t), e.strm.avail_in === 0) break;
+		if (n = Lh(e.strm, e.window, e.strstart + e.lookahead, r), e.lookahead += n, !e.legacy_hash) {
+			if (e.lookahead + e.insert > B) for (i = e.strstart - e.insert; e.insert && (Nh(e, i), i++, e.insert--, !(e.lookahead + e.insert <= B)););
+		} else if (e.lookahead + e.insert >= B) for (i = e.strstart - e.insert, e.ins_h = e.window[i], e.ins_h = Mh(e, e.ins_h, e.window[i + 1]); e.insert && (Nh(e, i), i++, e.insert--, !(e.lookahead + e.insert < B)););
+	} while (e.lookahead < ph && e.strm.avail_in !== 0);
+}, Bh = (e, t) => {
 	let n = e.pending_buf_size - 5 > e.w_size ? e.w_size : e.pending_buf_size - 5, r, i, a, o = 0, s = e.strm.avail_in;
 	do {
-		if (r = 65535, a = e.bi_valid + 42 >> 3, e.strm.avail_out < a || (a = e.strm.avail_out - a, i = e.strstart - e.block_start, r > i + e.strm.avail_in && (r = i + e.strm.avail_in), r > a && (r = a), r < n && (r === 0 && t !== km || t === Em || r !== i + e.strm.avail_in))) break;
-		o = +(t === km && r === i + e.strm.avail_in), Sm(e, 0, 0, o), e.pending_buf[e.pending - 4] = r, e.pending_buf[e.pending - 3] = r >> 8, e.pending_buf[e.pending - 2] = ~r, e.pending_buf[e.pending - 1] = ~r >> 8, gh(e.strm), i && (i > r && (i = r), e.strm.output.set(e.window.subarray(e.block_start, e.block_start + i), e.strm.next_out), e.strm.next_out += i, e.strm.avail_out -= i, e.strm.total_out += i, e.block_start += i, r -= i), r && (yh(e.strm, e.strm.output, e.strm.next_out, r), e.strm.next_out += r, e.strm.avail_out -= r, e.strm.total_out += r);
+		if (r = 65535, a = e.bi_valid + 42 >> 3, e.strm.avail_out < a || (a = e.strm.avail_out - a, i = e.strstart - e.block_start, r > i + e.strm.avail_in && (r = i + e.strm.avail_in), r > a && (r = a), r < n && (r === 0 && t !== qm || t === Wm || r !== i + e.strm.avail_in))) break;
+		o = +(t === qm && r === i + e.strm.avail_in), Bm(e, 0, 0, o), e.pending_buf[e.pending - 4] = r, e.pending_buf[e.pending - 3] = r >> 8, e.pending_buf[e.pending - 2] = ~r, e.pending_buf[e.pending - 1] = ~r >> 8, Ph(e.strm), i && (i > r && (i = r), e.strm.output.set(e.window.subarray(e.block_start, e.block_start + i), e.strm.next_out), e.strm.next_out += i, e.strm.avail_out -= i, e.strm.total_out += i, e.block_start += i, r -= i), r && (Lh(e.strm, e.strm.output, e.strm.next_out, r), e.strm.next_out += r, e.strm.avail_out -= r, e.strm.total_out += r);
 	} while (o === 0);
-	return s -= e.strm.avail_in, s && (s >= e.w_size ? (e.matches = 2, e.window.set(e.strm.input.subarray(e.strm.next_in - e.w_size, e.strm.next_in), 0), e.strstart = e.w_size, e.insert = e.strstart) : (e.window_size - e.strstart <= s && (e.strstart -= e.w_size, e.window.set(e.window.subarray(e.w_size, e.w_size + e.strstart), 0), e.matches < 2 && e.matches++, e.insert > e.strstart && (e.insert = e.strstart)), e.window.set(e.strm.input.subarray(e.strm.next_in - s, e.strm.next_in), e.strstart), e.strstart += s, e.insert += s > e.w_size - e.insert ? e.w_size - e.insert : s), e.block_start = e.strstart), e.high_water < e.strstart && (e.high_water = e.strstart), o ? ch : t !== Em && t !== km && e.strm.avail_in === 0 && e.strstart === e.block_start ? oh : (a = e.window_size - e.strstart, e.strm.avail_in > a && e.block_start >= e.w_size && (e.block_start -= e.w_size, e.strstart -= e.w_size, e.window.set(e.window.subarray(e.w_size, e.w_size + e.strstart), 0), e.matches < 2 && e.matches++, a += e.w_size, e.insert > e.strstart && (e.insert = e.strstart)), a > e.strm.avail_in && (a = e.strm.avail_in), a && (yh(e.strm, e.window, e.strstart, a), e.strstart += a, e.insert += a > e.w_size - e.insert ? e.w_size - e.insert : a), e.high_water < e.strstart && (e.high_water = e.strstart), a = e.bi_valid + 42 >> 3, a = e.pending_buf_size - a > 65535 ? 65535 : e.pending_buf_size - a, n = a > e.w_size ? e.w_size : a, i = e.strstart - e.block_start, (i >= n || (i || t === km) && t !== Em && e.strm.avail_in === 0 && i <= a) && (r = i > a ? a : i, o = +(t === km && e.strm.avail_in === 0 && r === i), Sm(e, e.block_start, r, o), e.block_start += r, gh(e.strm)), o ? sh : ah);
-}, Ch = (e, t) => {
+	return s -= e.strm.avail_in, s && (s >= e.w_size ? (e.matches = 2, e.window.set(e.strm.input.subarray(e.strm.next_in - e.w_size, e.strm.next_in), 0), e.strstart = e.w_size, e.insert = e.strstart) : (e.window_size - e.strstart <= s && (e.strstart -= e.w_size, e.window.set(e.window.subarray(e.w_size, e.w_size + e.strstart), 0), e.matches < 2 && e.matches++, e.insert > e.strstart && (e.insert = e.strstart)), e.window.set(e.strm.input.subarray(e.strm.next_in - s, e.strm.next_in), e.strstart), e.strstart += s, e.insert += s > e.w_size - e.insert ? e.w_size - e.insert : s), e.block_start = e.strstart), e.high_water < e.strstart && (e.high_water = e.strstart), o ? Eh : t !== Wm && t !== qm && e.strm.avail_in === 0 && e.strstart === e.block_start ? wh : (a = e.window_size - e.strstart, e.strm.avail_in > a && e.block_start >= e.w_size && (e.block_start -= e.w_size, e.strstart -= e.w_size, e.window.set(e.window.subarray(e.w_size, e.w_size + e.strstart), 0), e.matches < 2 && e.matches++, a += e.w_size, e.insert > e.strstart && (e.insert = e.strstart)), a > e.strm.avail_in && (a = e.strm.avail_in), a && (Lh(e.strm, e.window, e.strstart, a), e.strstart += a, e.insert += a > e.w_size - e.insert ? e.w_size - e.insert : a), e.high_water < e.strstart && (e.high_water = e.strstart), a = e.bi_valid + 42 >> 3, a = e.pending_buf_size - a > 65535 ? 65535 : e.pending_buf_size - a, n = a > e.w_size ? e.w_size : a, i = e.strstart - e.block_start, (i >= n || (i || t === qm) && t !== Wm && e.strm.avail_in === 0 && i <= a) && (r = i > a ? a : i, o = +(t === qm && e.strm.avail_in === 0 && r === i), Bm(e, e.block_start, r, o), e.block_start += r, Ph(e.strm)), o ? Th : Ch);
+}, Vh = (e, t) => {
 	let n, r;
 	for (;;) {
-		if (e.lookahead < Ym) {
-			if (xh(e), e.lookahead < Ym && t === Em) return ah;
+		if (e.lookahead < ph) {
+			if (zh(e), e.lookahead < ph && t === Wm) return Ch;
 			if (e.lookahead === 0) break;
 		}
-		if (n = 0, e.lookahead >= B && (n = hh(e, e.strstart)), n !== 0 && e.strstart - n <= e.w_size - Ym && (e.match_length = bh(e, n)), e.match_length >= B) {
-			if (r = wm(e, e.strstart - e.match_start, e.match_length - B), e.lookahead -= e.match_length, e.match_length <= e.max_lazy_match && e.lookahead >= B) {
+		if (n = 0, e.lookahead >= B && (n = Nh(e, e.strstart)), n !== 0 && e.strstart - n <= e.w_size - ph && (e.match_length = Rh(e, n)), e.match_length >= B) {
+			if (r = Hm(e, e.strstart - e.match_start, e.match_length - B), e.lookahead -= e.match_length, e.match_length <= e.max_lazy_match && e.lookahead >= B) {
 				e.match_length--;
 				do
-					e.strstart++, n = hh(e, e.strstart);
+					e.strstart++, n = Nh(e, e.strstart);
 				while (--e.match_length !== 0);
 				e.strstart++;
-			} else e.strstart += e.match_length, e.match_length = 0, e.legacy_hash && (e.ins_h = e.window[e.strstart], e.ins_h = mh(e, e.ins_h, e.window[e.strstart + 1]));
-		} else r = wm(e, 0, e.window[e.strstart]), e.lookahead--, e.strstart++;
-		if (r && (_h(e, !1), e.strm.avail_out === 0)) return ah;
+			} else e.strstart += e.match_length, e.match_length = 0, e.legacy_hash && (e.ins_h = e.window[e.strstart], e.ins_h = Mh(e, e.ins_h, e.window[e.strstart + 1]));
+		} else r = Hm(e, 0, e.window[e.strstart]), e.lookahead--, e.strstart++;
+		if (r && (Fh(e, !1), e.strm.avail_out === 0)) return Ch;
 	}
-	return e.insert = e.strstart < 2 ? e.strstart : 2, t === km ? (_h(e, !0), e.strm.avail_out === 0 ? sh : ch) : e.sym_next && (_h(e, !1), e.strm.avail_out === 0) ? ah : oh;
-}, wh = (e, t) => {
+	return e.insert = e.strstart < 2 ? e.strstart : 2, t === qm ? (Fh(e, !0), e.strm.avail_out === 0 ? Th : Eh) : e.sym_next && (Fh(e, !1), e.strm.avail_out === 0) ? Ch : wh;
+}, Hh = (e, t) => {
 	let n, r, i;
 	for (;;) {
-		if (e.lookahead < Ym) {
-			if (xh(e), e.lookahead < Ym && t === Em) return ah;
+		if (e.lookahead < ph) {
+			if (zh(e), e.lookahead < ph && t === Wm) return Ch;
 			if (e.lookahead === 0) break;
 		}
-		if (n = 0, e.lookahead >= B && (n = hh(e, e.strstart)), e.prev_length = e.match_length, e.prev_match = e.match_start, e.match_length = 2, n !== 0 && e.prev_length < e.max_lazy_match && e.strstart - n <= e.w_size - Ym && (e.match_length = bh(e, n), e.match_length <= 5 && (e.strategy === Lm || e.match_length === B && e.strstart - e.match_start > 4096) && (e.match_length = 2)), e.prev_length >= B && e.match_length <= e.prev_length) {
-			i = e.strstart + e.lookahead - B, r = wm(e, e.strstart - 1 - e.prev_match, e.prev_length - B), e.lookahead -= e.prev_length - 1, e.prev_length -= 2;
+		if (n = 0, e.lookahead >= B && (n = Nh(e, e.strstart)), e.prev_length = e.match_length, e.prev_match = e.match_start, e.match_length = 2, n !== 0 && e.prev_length < e.max_lazy_match && e.strstart - n <= e.w_size - ph && (e.match_length = Rh(e, n), e.match_length <= 5 && (e.strategy === th || e.match_length === B && e.strstart - e.match_start > 4096) && (e.match_length = 2)), e.prev_length >= B && e.match_length <= e.prev_length) {
+			i = e.strstart + e.lookahead - B, r = Hm(e, e.strstart - 1 - e.prev_match, e.prev_length - B), e.lookahead -= e.prev_length - 1, e.prev_length -= 2;
 			do
-				++e.strstart <= i && (n = hh(e, e.strstart));
+				++e.strstart <= i && (n = Nh(e, e.strstart));
 			while (--e.prev_length !== 0);
-			if (e.match_available = 0, e.match_length = 2, e.strstart++, r && (_h(e, !1), e.strm.avail_out === 0)) return ah;
+			if (e.match_available = 0, e.match_length = 2, e.strstart++, r && (Fh(e, !1), e.strm.avail_out === 0)) return Ch;
 		} else if (e.match_available) {
-			if (r = wm(e, 0, e.window[e.strstart - 1]), r && _h(e, !1), e.strstart++, e.lookahead--, e.strm.avail_out === 0) return ah;
+			if (r = Hm(e, 0, e.window[e.strstart - 1]), r && Fh(e, !1), e.strstart++, e.lookahead--, e.strm.avail_out === 0) return Ch;
 		} else e.match_available = 1, e.strstart++, e.lookahead--;
 	}
-	return e.match_available &&= (r = wm(e, 0, e.window[e.strstart - 1]), 0), e.insert = e.strstart < 2 ? e.strstart : 2, t === km ? (_h(e, !0), e.strm.avail_out === 0 ? sh : ch) : e.sym_next && (_h(e, !1), e.strm.avail_out === 0) ? ah : oh;
-}, Th = (e, t) => {
+	return e.match_available &&= (r = Hm(e, 0, e.window[e.strstart - 1]), 0), e.insert = e.strstart < 2 ? e.strstart : 2, t === qm ? (Fh(e, !0), e.strm.avail_out === 0 ? Th : Eh) : e.sym_next && (Fh(e, !1), e.strm.avail_out === 0) ? Ch : wh;
+}, Uh = (e, t) => {
 	let n, r, i, a, o = e.window;
 	for (;;) {
-		if (e.lookahead <= Jm) {
-			if (xh(e), e.lookahead <= Jm && t === Em) return ah;
+		if (e.lookahead <= fh) {
+			if (zh(e), e.lookahead <= fh && t === Wm) return Ch;
 			if (e.lookahead === 0) break;
 		}
 		if (e.match_length = 0, e.lookahead >= B && e.strstart > 0 && (i = e.strstart - 1, r = o[i], r === o[++i] && r === o[++i] && r === o[++i])) {
-			a = e.strstart + Jm;
+			a = e.strstart + fh;
 			do			;
 while (r === o[++i] && r === o[++i] && r === o[++i] && r === o[++i] && r === o[++i] && r === o[++i] && r === o[++i] && r === o[++i] && i < a);
-			e.match_length = Jm - (a - i), e.match_length > e.lookahead && (e.match_length = e.lookahead);
+			e.match_length = fh - (a - i), e.match_length > e.lookahead && (e.match_length = e.lookahead);
 		}
-		if (e.match_length >= B ? (n = wm(e, 1, e.match_length - B), e.lookahead -= e.match_length, e.strstart += e.match_length, e.match_length = 0) : (n = wm(e, 0, e.window[e.strstart]), e.lookahead--, e.strstart++), n && (_h(e, !1), e.strm.avail_out === 0)) return ah;
+		if (e.match_length >= B ? (n = Hm(e, 1, e.match_length - B), e.lookahead -= e.match_length, e.strstart += e.match_length, e.match_length = 0) : (n = Hm(e, 0, e.window[e.strstart]), e.lookahead--, e.strstart++), n && (Fh(e, !1), e.strm.avail_out === 0)) return Ch;
 	}
-	return e.insert = 0, t === km ? (_h(e, !0), e.strm.avail_out === 0 ? sh : ch) : e.sym_next && (_h(e, !1), e.strm.avail_out === 0) ? ah : oh;
-}, Eh = (e, t) => {
+	return e.insert = 0, t === qm ? (Fh(e, !0), e.strm.avail_out === 0 ? Th : Eh) : e.sym_next && (Fh(e, !1), e.strm.avail_out === 0) ? Ch : wh;
+}, Wh = (e, t) => {
 	let n;
 	for (;;) {
-		if (e.lookahead === 0 && (xh(e), e.lookahead === 0)) {
-			if (t === Em) return ah;
+		if (e.lookahead === 0 && (zh(e), e.lookahead === 0)) {
+			if (t === Wm) return Ch;
 			break;
 		}
-		if (e.match_length = 0, n = wm(e, 0, e.window[e.strstart]), e.lookahead--, e.strstart++, n && (_h(e, !1), e.strm.avail_out === 0)) return ah;
+		if (e.match_length = 0, n = Hm(e, 0, e.window[e.strstart]), e.lookahead--, e.strstart++, n && (Fh(e, !1), e.strm.avail_out === 0)) return Ch;
 	}
-	return e.insert = 0, t === km ? (_h(e, !0), e.strm.avail_out === 0 ? sh : ch) : e.sym_next && (_h(e, !1), e.strm.avail_out === 0) ? ah : oh;
+	return e.insert = 0, t === qm ? (Fh(e, !0), e.strm.avail_out === 0 ? Th : Eh) : e.sym_next && (Fh(e, !1), e.strm.avail_out === 0) ? Ch : wh;
 };
-function Dh(e, t, n, r, i) {
+function Gh(e, t, n, r, i) {
 	this.good_length = e, this.max_lazy = t, this.nice_length = n, this.max_chain = r, this.func = i;
 }
-var Oh = [
-	new Dh(0, 0, 0, 0, Sh),
-	new Dh(4, 4, 8, 4, Ch),
-	new Dh(4, 5, 16, 8, Ch),
-	new Dh(4, 6, 32, 32, Ch),
-	new Dh(4, 4, 16, 16, wh),
-	new Dh(8, 16, 32, 32, wh),
-	new Dh(8, 16, 128, 128, wh),
-	new Dh(8, 32, 128, 256, wh),
-	new Dh(32, 128, 258, 1024, wh),
-	new Dh(32, 258, 258, 4096, wh)
-], kh = (e) => {
-	e.window_size = 2 * e.w_size, fh(e.head), e.max_lazy_match = Oh[e.level].max_lazy, e.good_match = Oh[e.level].good_length, e.nice_match = Oh[e.level].nice_length, e.max_chain_length = Oh[e.level].max_chain, e.strstart = 0, e.block_start = 0, e.lookahead = 0, e.insert = 0, e.match_length = e.prev_length = 2, e.match_available = 0, e.ins_h = 0;
+var Kh = [
+	new Gh(0, 0, 0, 0, Bh),
+	new Gh(4, 4, 8, 4, Vh),
+	new Gh(4, 5, 16, 8, Vh),
+	new Gh(4, 6, 32, 32, Vh),
+	new Gh(4, 4, 16, 16, Hh),
+	new Gh(8, 16, 32, 32, Hh),
+	new Gh(8, 16, 128, 128, Hh),
+	new Gh(8, 32, 128, 256, Hh),
+	new Gh(32, 128, 258, 1024, Hh),
+	new Gh(32, 258, 258, 4096, Hh)
+], qh = (e) => {
+	e.window_size = 2 * e.w_size, Ah(e.head), e.max_lazy_match = Kh[e.level].max_lazy, e.good_match = Kh[e.level].good_length, e.nice_match = Kh[e.level].nice_length, e.max_chain_length = Kh[e.level].max_chain, e.strstart = 0, e.block_start = 0, e.lookahead = 0, e.insert = 0, e.match_length = e.prev_length = 2, e.match_available = 0, e.ins_h = 0;
 };
-function Ah() {
-	this.strm = null, this.status = 0, this.pending_buf = null, this.pending_buf_size = 0, this.pending_out = 0, this.pending = 0, this.wrap = 0, this.gzhead = null, this.gzindex = 0, this.method = Um, this.last_flush = -1, this.w_size = 0, this.w_bits = 0, this.w_mask = 0, this.window = null, this.window_size = 0, this.prev = null, this.head = null, this.ins_h = 0, this.legacy_hash = 0, this.hash_size = 0, this.hash_bits = 0, this.hash_mask = 0, this.hash_shift = 0, this.block_start = 0, this.match_length = 0, this.prev_match = 0, this.match_available = 0, this.strstart = 0, this.match_start = 0, this.lookahead = 0, this.prev_length = 0, this.max_chain_length = 0, this.max_lazy_match = 0, this.level = 0, this.strategy = 0, this.good_match = 0, this.nice_match = 0, this.dyn_ltree = new Uint16Array(qm * 2), this.dyn_dtree = /* @__PURE__ */ new Uint16Array(122), this.bl_tree = /* @__PURE__ */ new Uint16Array(78), fh(this.dyn_ltree), fh(this.dyn_dtree), fh(this.bl_tree), this.l_desc = null, this.d_desc = null, this.bl_desc = null, this.bl_count = /* @__PURE__ */ new Uint16Array(16), this.heap = /* @__PURE__ */ new Uint16Array(573), fh(this.heap), this.heap_len = 0, this.heap_max = 0, this.depth = /* @__PURE__ */ new Uint16Array(573), fh(this.depth), this.sym_buf = 0, this.lit_bufsize = 0, this.sym_next = 0, this.sym_end = 0, this.opt_len = 0, this.static_len = 0, this.matches = 0, this.insert = 0, this.bi_buf = 0, this.bi_valid = 0;
+function Jh() {
+	this.strm = null, this.status = 0, this.pending_buf = null, this.pending_buf_size = 0, this.pending_out = 0, this.pending = 0, this.wrap = 0, this.gzhead = null, this.gzindex = 0, this.method = sh, this.last_flush = -1, this.w_size = 0, this.w_bits = 0, this.w_mask = 0, this.window = null, this.window_size = 0, this.prev = null, this.head = null, this.ins_h = 0, this.legacy_hash = 0, this.hash_size = 0, this.hash_bits = 0, this.hash_mask = 0, this.hash_shift = 0, this.block_start = 0, this.match_length = 0, this.prev_match = 0, this.match_available = 0, this.strstart = 0, this.match_start = 0, this.lookahead = 0, this.prev_length = 0, this.max_chain_length = 0, this.max_lazy_match = 0, this.level = 0, this.strategy = 0, this.good_match = 0, this.nice_match = 0, this.dyn_ltree = new Uint16Array(dh * 2), this.dyn_dtree = /* @__PURE__ */ new Uint16Array(122), this.bl_tree = /* @__PURE__ */ new Uint16Array(78), Ah(this.dyn_ltree), Ah(this.dyn_dtree), Ah(this.bl_tree), this.l_desc = null, this.d_desc = null, this.bl_desc = null, this.bl_count = /* @__PURE__ */ new Uint16Array(16), this.heap = /* @__PURE__ */ new Uint16Array(573), Ah(this.heap), this.heap_len = 0, this.heap_max = 0, this.depth = /* @__PURE__ */ new Uint16Array(573), Ah(this.depth), this.sym_buf = 0, this.lit_bufsize = 0, this.sym_next = 0, this.sym_end = 0, this.opt_len = 0, this.static_len = 0, this.matches = 0, this.insert = 0, this.bi_buf = 0, this.bi_valid = 0;
 }
-var jh = (e) => {
+var Yh = (e) => {
 	if (!e) return 1;
 	let t = e.state;
-	return +(!t || t.strm !== e || t.status !== Zm && t.status !== Qm && t.status !== $m && t.status !== eh && t.status !== th && t.status !== nh && t.status !== rh && t.status !== ih);
-}, Mh = (e) => {
-	if (jh(e)) return uh(e, Nm);
-	e.total_in = e.total_out = 0, e.data_type = Hm;
+	return +(!t || t.strm !== e || t.status !== hh && t.status !== gh && t.status !== _h && t.status !== vh && t.status !== yh && t.status !== bh && t.status !== xh && t.status !== Sh);
+}, Xh = (e) => {
+	if (Yh(e)) return Oh(e, Zm);
+	e.total_in = e.total_out = 0, e.data_type = oh;
 	let t = e.state;
-	return t.pending = 0, t.pending_out = 0, t.wrap < 0 && (t.wrap = -t.wrap), t.status = t.wrap === 2 ? Qm : t.wrap ? Zm : rh, e.adler = t.wrap === 2 ? 0 : 1, t.last_flush = -2, xm(t), jm;
-}, Nh = (e) => {
-	let t = Mh(e);
-	return t === jm && kh(e.state), t;
-}, Ph = (e, t) => jh(e) || e.state.wrap !== 2 ? Nm : (e.state.gzhead = t, jm), Fh = (e, t, n, r, i, a, o) => {
-	if (!e) return Nm;
+	return t.pending = 0, t.pending_out = 0, t.wrap < 0 && (t.wrap = -t.wrap), t.status = t.wrap === 2 ? gh : t.wrap ? hh : xh, e.adler = t.wrap === 2 ? 0 : 1, t.last_flush = -2, zm(t), Ym;
+}, Zh = (e) => {
+	let t = Xh(e);
+	return t === Ym && qh(e.state), t;
+}, Qh = (e, t) => Yh(e) || e.state.wrap !== 2 ? Zm : (e.state.gzhead = t, Ym), $h = (e, t, n, r, i, a, o) => {
+	if (!e) return Zm;
 	let s = 1;
-	if (t === Im && (t = 6), r < 0 ? (s = 0, r = -r) : r > 15 && (s = 2, r -= 16), i < 1 || i > Wm || n !== Um || r < 8 || r > 15 || t < 0 || t > 9 || a < 0 || a > Bm || r === 8 && s !== 1) return uh(e, Nm);
+	if (t === eh && (t = 6), r < 0 ? (s = 0, r = -r) : r > 15 && (s = 2, r -= 16), i < 1 || i > ch || n !== sh || r < 8 || r > 15 || t < 0 || t > 9 || a < 0 || a > ih || r === 8 && s !== 1) return Oh(e, Zm);
 	r === 8 && (r = 9);
-	let c = new Ah();
-	return e.state = c, c.strm = e, c.status = Zm, c.wrap = s, c.gzhead = null, c.w_bits = r, c.w_size = 1 << c.w_bits, c.w_mask = c.w_size - 1, c.legacy_hash = +!!o, c.hash_bits = i + 7, !c.legacy_hash && c.hash_bits < 15 && (c.hash_bits = 15), c.hash_size = 1 << c.hash_bits, c.hash_mask = c.hash_size - 1, c.hash_shift = ~~((c.hash_bits + B - 1) / B), c.window = new Uint8Array(c.w_size * 2), c.head = new Uint16Array(c.hash_size), c.prev = new Uint16Array(c.w_size), c.lit_bufsize = 1 << i + 6, c.pending_buf_size = c.lit_bufsize * 4, c.pending_buf = new Uint8Array(c.pending_buf_size), c.sym_buf = c.lit_bufsize, c.sym_end = (c.lit_bufsize - 1) * 3, c.level = t, c.strategy = a, c.method = n, Nh(e);
-}, Ih = {
-	deflateInit: (e, t) => Fh(e, t, Um, Gm, Km, Vm),
-	deflateInit2: Fh,
-	deflateReset: Nh,
-	deflateResetKeep: Mh,
-	deflateSetHeader: Ph,
+	let c = new Jh();
+	return e.state = c, c.strm = e, c.status = hh, c.wrap = s, c.gzhead = null, c.w_bits = r, c.w_size = 1 << c.w_bits, c.w_mask = c.w_size - 1, c.legacy_hash = +!!o, c.hash_bits = i + 7, !c.legacy_hash && c.hash_bits < 15 && (c.hash_bits = 15), c.hash_size = 1 << c.hash_bits, c.hash_mask = c.hash_size - 1, c.hash_shift = ~~((c.hash_bits + B - 1) / B), c.window = new Uint8Array(c.w_size * 2), c.head = new Uint16Array(c.hash_size), c.prev = new Uint16Array(c.w_size), c.lit_bufsize = 1 << i + 6, c.pending_buf_size = c.lit_bufsize * 4, c.pending_buf = new Uint8Array(c.pending_buf_size), c.sym_buf = c.lit_bufsize, c.sym_end = (c.lit_bufsize - 1) * 3, c.level = t, c.strategy = a, c.method = n, Zh(e);
+}, eg = {
+	deflateInit: (e, t) => $h(e, t, sh, lh, uh, ah),
+	deflateInit2: $h,
+	deflateReset: Zh,
+	deflateResetKeep: Xh,
+	deflateSetHeader: Qh,
 	deflate: (e, t) => {
-		if (jh(e) || t > Am || t < 0) return e ? uh(e, Nm) : Nm;
+		if (Yh(e) || t > Jm || t < 0) return e ? Oh(e, Zm) : Zm;
 		let n = e.state;
-		if (!e.output || e.avail_in !== 0 && !e.input || n.status === ih && t !== km) return uh(e, e.avail_out === 0 ? Fm : Nm);
+		if (!e.output || e.avail_in !== 0 && !e.input || n.status === Sh && t !== qm) return Oh(e, e.avail_out === 0 ? $m : Zm);
 		let r = n.last_flush;
 		if (n.last_flush = t, n.pending !== 0) {
-			if (gh(e), e.avail_out === 0) return n.last_flush = -1, jm;
-		} else if (e.avail_in === 0 && dh(t) <= dh(r) && t !== km) return uh(e, Fm);
-		if (n.status === ih && e.avail_in !== 0) return uh(e, Fm);
-		if (n.status === Zm && n.wrap === 0 && (n.status = rh), n.status === Zm) {
-			let t = Um + (n.w_bits - 8 << 4) << 8, r = -1;
-			if (r = n.strategy >= Rm || n.level < 2 ? 0 : n.level < 6 ? 1 : n.level === 6 ? 2 : 3, t |= r << 6, n.strstart !== 0 && (t |= Xm), t += 31 - t % 31, vh(n, t), n.strstart !== 0 && (vh(n, e.adler >>> 16), vh(n, e.adler & 65535)), e.adler = 1, n.status = rh, gh(e), n.pending !== 0) return n.last_flush = -1, jm;
+			if (Ph(e), e.avail_out === 0) return n.last_flush = -1, Ym;
+		} else if (e.avail_in === 0 && kh(t) <= kh(r) && t !== qm) return Oh(e, $m);
+		if (n.status === Sh && e.avail_in !== 0) return Oh(e, $m);
+		if (n.status === hh && n.wrap === 0 && (n.status = xh), n.status === hh) {
+			let t = sh + (n.w_bits - 8 << 4) << 8, r = -1;
+			if (r = n.strategy >= nh || n.level < 2 ? 0 : n.level < 6 ? 1 : n.level === 6 ? 2 : 3, t |= r << 6, n.strstart !== 0 && (t |= mh), t += 31 - t % 31, Ih(n, t), n.strstart !== 0 && (Ih(n, e.adler >>> 16), Ih(n, e.adler & 65535)), e.adler = 1, n.status = xh, Ph(e), n.pending !== 0) return n.last_flush = -1, Ym;
 		}
-		if (n.status === Qm) {
-			if (e.adler = 0, V(n, 31), V(n, 139), V(n, 8), n.gzhead) V(n, +!!n.gzhead.text + (n.gzhead.hcrc ? 2 : 0) + (n.gzhead.extra ? 4 : 0) + (n.gzhead.name ? 8 : 0) + (n.gzhead.comment ? 16 : 0)), V(n, n.gzhead.time & 255), V(n, n.gzhead.time >> 8 & 255), V(n, n.gzhead.time >> 16 & 255), V(n, n.gzhead.time >> 24 & 255), V(n, n.level === 9 ? 2 : n.strategy >= Rm || n.level < 2 ? 4 : 0), V(n, n.gzhead.os & 255), n.gzhead.extra && n.gzhead.extra.length && (V(n, n.gzhead.extra.length & 255), V(n, n.gzhead.extra.length >> 8 & 255)), n.gzhead.hcrc && (e.adler = vm(e.adler, n.pending_buf, n.pending, 0)), n.gzindex = 0, n.status = $m;
-			else if (V(n, 0), V(n, 0), V(n, 0), V(n, 0), V(n, 0), V(n, n.level === 9 ? 2 : n.strategy >= Rm || n.level < 2 ? 4 : 0), V(n, lh), n.status = rh, gh(e), n.pending !== 0) return n.last_flush = -1, jm;
+		if (n.status === gh) {
+			if (e.adler = 0, V(n, 31), V(n, 139), V(n, 8), n.gzhead) V(n, +!!n.gzhead.text + (n.gzhead.hcrc ? 2 : 0) + (n.gzhead.extra ? 4 : 0) + (n.gzhead.name ? 8 : 0) + (n.gzhead.comment ? 16 : 0)), V(n, n.gzhead.time & 255), V(n, n.gzhead.time >> 8 & 255), V(n, n.gzhead.time >> 16 & 255), V(n, n.gzhead.time >> 24 & 255), V(n, n.level === 9 ? 2 : n.strategy >= nh || n.level < 2 ? 4 : 0), V(n, n.gzhead.os & 255), n.gzhead.extra && n.gzhead.extra.length && (V(n, n.gzhead.extra.length & 255), V(n, n.gzhead.extra.length >> 8 & 255)), n.gzhead.hcrc && (e.adler = Im(e.adler, n.pending_buf, n.pending, 0)), n.gzindex = 0, n.status = _h;
+			else if (V(n, 0), V(n, 0), V(n, 0), V(n, 0), V(n, 0), V(n, n.level === 9 ? 2 : n.strategy >= nh || n.level < 2 ? 4 : 0), V(n, Dh), n.status = xh, Ph(e), n.pending !== 0) return n.last_flush = -1, Ym;
 		}
-		if (n.status === $m) {
+		if (n.status === _h) {
 			if (n.gzhead.extra) {
 				let t = n.pending, r = (n.gzhead.extra.length & 65535) - n.gzindex;
 				for (; n.pending + r > n.pending_buf_size;) {
 					let i = n.pending_buf_size - n.pending;
-					if (n.pending_buf.set(n.gzhead.extra.subarray(n.gzindex, n.gzindex + i), n.pending), n.pending = n.pending_buf_size, n.gzhead.hcrc && n.pending > t && (e.adler = vm(e.adler, n.pending_buf, n.pending - t, t)), n.gzindex += i, gh(e), n.pending !== 0) return n.last_flush = -1, jm;
+					if (n.pending_buf.set(n.gzhead.extra.subarray(n.gzindex, n.gzindex + i), n.pending), n.pending = n.pending_buf_size, n.gzhead.hcrc && n.pending > t && (e.adler = Im(e.adler, n.pending_buf, n.pending - t, t)), n.gzindex += i, Ph(e), n.pending !== 0) return n.last_flush = -1, Ym;
 					t = 0, r -= i;
 				}
 				let i = new Uint8Array(n.gzhead.extra);
-				n.pending_buf.set(i.subarray(n.gzindex, n.gzindex + r), n.pending), n.pending += r, n.gzhead.hcrc && n.pending > t && (e.adler = vm(e.adler, n.pending_buf, n.pending - t, t)), n.gzindex = 0;
+				n.pending_buf.set(i.subarray(n.gzindex, n.gzindex + r), n.pending), n.pending += r, n.gzhead.hcrc && n.pending > t && (e.adler = Im(e.adler, n.pending_buf, n.pending - t, t)), n.gzindex = 0;
 			}
-			n.status = eh;
+			n.status = vh;
 		}
-		if (n.status === eh) {
+		if (n.status === vh) {
 			if (n.gzhead.name) {
 				let t = n.pending, r;
 				do {
 					if (n.pending === n.pending_buf_size) {
-						if (n.gzhead.hcrc && n.pending > t && (e.adler = vm(e.adler, n.pending_buf, n.pending - t, t)), gh(e), n.pending !== 0) return n.last_flush = -1, jm;
+						if (n.gzhead.hcrc && n.pending > t && (e.adler = Im(e.adler, n.pending_buf, n.pending - t, t)), Ph(e), n.pending !== 0) return n.last_flush = -1, Ym;
 						t = 0;
 					}
 					r = n.gzindex < n.gzhead.name.length ? n.gzhead.name.charCodeAt(n.gzindex++) & 255 : 0, V(n, r);
 				} while (r !== 0);
-				n.gzhead.hcrc && n.pending > t && (e.adler = vm(e.adler, n.pending_buf, n.pending - t, t)), n.gzindex = 0;
+				n.gzhead.hcrc && n.pending > t && (e.adler = Im(e.adler, n.pending_buf, n.pending - t, t)), n.gzindex = 0;
 			}
-			n.status = th;
+			n.status = yh;
 		}
-		if (n.status === th) {
+		if (n.status === yh) {
 			if (n.gzhead.comment) {
 				let t = n.pending, r;
 				do {
 					if (n.pending === n.pending_buf_size) {
-						if (n.gzhead.hcrc && n.pending > t && (e.adler = vm(e.adler, n.pending_buf, n.pending - t, t)), gh(e), n.pending !== 0) return n.last_flush = -1, jm;
+						if (n.gzhead.hcrc && n.pending > t && (e.adler = Im(e.adler, n.pending_buf, n.pending - t, t)), Ph(e), n.pending !== 0) return n.last_flush = -1, Ym;
 						t = 0;
 					}
 					r = n.gzindex < n.gzhead.comment.length ? n.gzhead.comment.charCodeAt(n.gzindex++) & 255 : 0, V(n, r);
 				} while (r !== 0);
-				n.gzhead.hcrc && n.pending > t && (e.adler = vm(e.adler, n.pending_buf, n.pending - t, t));
+				n.gzhead.hcrc && n.pending > t && (e.adler = Im(e.adler, n.pending_buf, n.pending - t, t));
 			}
-			n.status = nh;
+			n.status = bh;
 		}
-		if (n.status === nh) {
+		if (n.status === bh) {
 			if (n.gzhead.hcrc) {
-				if (n.pending + 2 > n.pending_buf_size && (gh(e), n.pending !== 0)) return n.last_flush = -1, jm;
+				if (n.pending + 2 > n.pending_buf_size && (Ph(e), n.pending !== 0)) return n.last_flush = -1, Ym;
 				V(n, e.adler & 255), V(n, e.adler >> 8 & 255), e.adler = 0;
 			}
-			if (n.status = rh, gh(e), n.pending !== 0) return n.last_flush = -1, jm;
+			if (n.status = xh, Ph(e), n.pending !== 0) return n.last_flush = -1, Ym;
 		}
-		if (e.avail_in !== 0 || n.lookahead !== 0 || t !== Em && n.status !== ih) {
-			let r = n.level === 0 ? Sh(n, t) : n.strategy === Rm ? Eh(n, t) : n.strategy === zm ? Th(n, t) : Oh[n.level].func(n, t);
-			if ((r === sh || r === ch) && (n.status = ih), r === ah || r === sh) return e.avail_out === 0 && (n.last_flush = -1), jm;
-			if (r === oh && (t === Dm ? Tm(n) : t !== Am && (Sm(n, 0, 0, !1), t === Om && (fh(n.head), n.lookahead === 0 && (n.strstart = 0, n.block_start = 0, n.insert = 0))), gh(e), e.avail_out === 0)) return n.last_flush = -1, jm;
+		if (e.avail_in !== 0 || n.lookahead !== 0 || t !== Wm && n.status !== Sh) {
+			let r = n.level === 0 ? Bh(n, t) : n.strategy === nh ? Wh(n, t) : n.strategy === rh ? Uh(n, t) : Kh[n.level].func(n, t);
+			if ((r === Th || r === Eh) && (n.status = Sh), r === Ch || r === Th) return e.avail_out === 0 && (n.last_flush = -1), Ym;
+			if (r === wh && (t === Gm ? Um(n) : t !== Jm && (Bm(n, 0, 0, !1), t === Km && (Ah(n.head), n.lookahead === 0 && (n.strstart = 0, n.block_start = 0, n.insert = 0))), Ph(e), e.avail_out === 0)) return n.last_flush = -1, Ym;
 		}
-		return t === km ? n.wrap <= 0 ? Mm : (n.wrap === 2 ? (V(n, e.adler & 255), V(n, e.adler >> 8 & 255), V(n, e.adler >> 16 & 255), V(n, e.adler >> 24 & 255), V(n, e.total_in & 255), V(n, e.total_in >> 8 & 255), V(n, e.total_in >> 16 & 255), V(n, e.total_in >> 24 & 255)) : (vh(n, e.adler >>> 16), vh(n, e.adler & 65535)), gh(e), n.wrap > 0 && (n.wrap = -n.wrap), n.pending === 0 ? Mm : jm) : jm;
+		return t === qm ? n.wrap <= 0 ? Xm : (n.wrap === 2 ? (V(n, e.adler & 255), V(n, e.adler >> 8 & 255), V(n, e.adler >> 16 & 255), V(n, e.adler >> 24 & 255), V(n, e.total_in & 255), V(n, e.total_in >> 8 & 255), V(n, e.total_in >> 16 & 255), V(n, e.total_in >> 24 & 255)) : (Ih(n, e.adler >>> 16), Ih(n, e.adler & 65535)), Ph(e), n.wrap > 0 && (n.wrap = -n.wrap), n.pending === 0 ? Xm : Ym) : Ym;
 	},
 	deflateEnd: (e) => {
-		if (jh(e)) return Nm;
+		if (Yh(e)) return Zm;
 		let t = e.state.status;
-		return e.state = null, t === rh ? uh(e, Pm) : jm;
+		return e.state = null, t === xh ? Oh(e, Qm) : Ym;
 	},
 	deflateSetDictionary: (e, t) => {
 		let n = t.length;
-		if (jh(e)) return Nm;
+		if (Yh(e)) return Zm;
 		let r = e.state, i = r.wrap;
-		if (i === 2 || i === 1 && r.status !== Zm || r.lookahead) return Nm;
-		if (i === 1 && (e.adler = gm(e.adler, t, n, 0)), r.wrap = 0, n >= r.w_size) {
-			i === 0 && (fh(r.head), r.strstart = 0, r.block_start = 0, r.insert = 0);
+		if (i === 2 || i === 1 && r.status !== hh || r.lookahead) return Zm;
+		if (i === 1 && (e.adler = Pm(e.adler, t, n, 0)), r.wrap = 0, n >= r.w_size) {
+			i === 0 && (Ah(r.head), r.strstart = 0, r.block_start = 0, r.insert = 0);
 			let e = new Uint8Array(r.w_size);
 			e.set(t.subarray(n - r.w_size, n), 0), t = e, n = r.w_size;
 		}
 		let a = e.avail_in, o = e.next_in, s = e.input;
-		for (e.avail_in = n, e.next_in = 0, e.input = t, xh(r); r.lookahead >= B;) {
+		for (e.avail_in = n, e.next_in = 0, e.input = t, zh(r); r.lookahead >= B;) {
 			let e = r.strstart, t = r.lookahead - 2;
 			do
-				hh(r, e), e++;
+				Nh(r, e), e++;
 			while (--t);
-			r.strstart = e, r.lookahead = 2, xh(r);
+			r.strstart = e, r.lookahead = 2, zh(r);
 		}
-		return r.strstart += r.lookahead, r.block_start = r.strstart, r.insert = r.lookahead, r.lookahead = 0, r.match_length = r.prev_length = 2, r.match_available = 0, e.next_in = o, e.input = s, e.avail_in = a, r.wrap = i, jm;
+		return r.strstart += r.lookahead, r.block_start = r.strstart, r.insert = r.lookahead, r.lookahead = 0, r.match_length = r.prev_length = 2, r.match_available = 0, e.next_in = o, e.input = s, e.avail_in = a, r.wrap = i, Ym;
 	},
 	deflateInfo: "pako deflate (from Nodeca project)"
-}, Lh = (e, t) => Object.prototype.hasOwnProperty.call(e, t), Rh = {
+}, tg = (e, t) => Object.prototype.hasOwnProperty.call(e, t), ng = {
 	assign: function(e) {
 		let t = Array.prototype.slice.call(arguments, 1);
 		for (; t.length;) {
 			let n = t.shift();
 			if (n) {
 				if (typeof n != "object") throw TypeError(n + "must be non-object");
-				for (let t in n) Lh(n, t) && (e[t] = n[t]);
+				for (let t in n) tg(n, t) && (e[t] = n[t]);
 			}
 		}
 		return e;
@@ -13219,28 +13348,28 @@ var jh = (e) => {
 		}
 		return n;
 	}
-}, zh = !0;
+}, rg = !0;
 try {
 	String.fromCharCode.apply(null, /* @__PURE__ */ new Uint8Array(1));
 } catch {
-	zh = !1;
+	rg = !1;
 }
-var Bh = /* @__PURE__ */ new Uint8Array(256);
-for (let e = 0; e < 256; e++) Bh[e] = e >= 252 ? 6 : e >= 248 ? 5 : e >= 240 ? 4 : e >= 224 ? 3 : e >= 192 ? 2 : 1;
-Bh[254] = Bh[255] = 1;
-var Vh = (e) => {
+var ig = /* @__PURE__ */ new Uint8Array(256);
+for (let e = 0; e < 256; e++) ig[e] = e >= 252 ? 6 : e >= 248 ? 5 : e >= 240 ? 4 : e >= 224 ? 3 : e >= 192 ? 2 : 1;
+ig[254] = ig[255] = 1;
+var ag = (e) => {
 	if (typeof TextEncoder == "function" && TextEncoder.prototype.encode) return new TextEncoder().encode(e);
 	let t, n, r, i, a, o = e.length, s = 0;
 	for (i = 0; i < o; i++) n = e.charCodeAt(i), (n & 64512) == 55296 && i + 1 < o && (r = e.charCodeAt(i + 1), (r & 64512) == 56320 && (n = 65536 + (n - 55296 << 10) + (r - 56320), i++)), s += n < 128 ? 1 : n < 2048 ? 2 : n < 65536 ? 3 : 4;
 	for (t = new Uint8Array(s), a = 0, i = 0; a < s; i++) n = e.charCodeAt(i), (n & 64512) == 55296 && i + 1 < o && (r = e.charCodeAt(i + 1), (r & 64512) == 56320 && (n = 65536 + (n - 55296 << 10) + (r - 56320), i++)), n < 128 ? t[a++] = n : n < 2048 ? (t[a++] = 192 | n >>> 6, t[a++] = 128 | n & 63) : n < 65536 ? (t[a++] = 224 | n >>> 12, t[a++] = 128 | n >>> 6 & 63, t[a++] = 128 | n & 63) : (t[a++] = 240 | n >>> 18, t[a++] = 128 | n >>> 12 & 63, t[a++] = 128 | n >>> 6 & 63, t[a++] = 128 | n & 63);
 	return t;
-}, Hh = (e, t) => {
-	if (t < 65534 && e.subarray && zh) return String.fromCharCode.apply(null, e.length === t ? e : e.subarray(0, t));
+}, og = (e, t) => {
+	if (t < 65534 && e.subarray && rg) return String.fromCharCode.apply(null, e.length === t ? e : e.subarray(0, t));
 	let n = "";
 	for (let r = 0; r < t; r++) n += String.fromCharCode(e[r]);
 	return n;
-}, Uh = {
-	string2buf: Vh,
+}, sg = {
+	string2buf: ag,
 	buf2string: (e, t) => {
 		let n = t || e.length;
 		if (typeof TextDecoder == "function" && TextDecoder.prototype.decode) return new TextDecoder().decode(e.subarray(0, t));
@@ -13251,7 +13380,7 @@ var Vh = (e) => {
 				a[i++] = t;
 				continue;
 			}
-			let o = Bh[t];
+			let o = ig[t];
 			if (o > 4) {
 				a[i++] = 65533, r += o - 1;
 				continue;
@@ -13263,48 +13392,48 @@ var Vh = (e) => {
 			}
 			t < 65536 ? a[i++] = t : (t -= 65536, a[i++] = 55296 | t >> 10 & 1023, a[i++] = 56320 | t & 1023);
 		}
-		return Hh(a, i);
+		return og(a, i);
 	},
 	utf8border: (e, t) => {
 		t ||= e.length, t > e.length && (t = e.length);
 		let n = t - 1;
 		for (; n >= 0 && (e[n] & 192) == 128;) n--;
-		return n < 0 || n === 0 ? t : n + Bh[e[n]] > t ? n : t;
+		return n < 0 || n === 0 ? t : n + ig[e[n]] > t ? n : t;
 	}
 };
-function Wh() {
+function cg() {
 	this.input = null, this.next_in = 0, this.avail_in = 0, this.total_in = 0, this.output = null, this.next_out = 0, this.avail_out = 0, this.total_out = 0, this.msg = "", this.state = null, this.data_type = 2, this.adler = 0;
 }
-var Gh = Wh, Kh = Object.prototype.toString, { Z_NO_FLUSH: qh, Z_SYNC_FLUSH: Jh, Z_FULL_FLUSH: Yh, Z_FINISH: Xh, Z_OK: Zh, Z_STREAM_END: Qh, Z_DEFAULT_COMPRESSION: $h, Z_DEFAULT_STRATEGY: eg, Z_DEFLATED: tg } = bm, ng = {
-	level: $h,
-	method: tg,
+var lg = cg, ug = Object.prototype.toString, { Z_NO_FLUSH: dg, Z_SYNC_FLUSH: fg, Z_FULL_FLUSH: pg, Z_FINISH: mg, Z_OK: hg, Z_STREAM_END: gg, Z_DEFAULT_COMPRESSION: _g, Z_DEFAULT_STRATEGY: vg, Z_DEFLATED: yg } = Rm, bg = {
+	level: _g,
+	method: yg,
 	chunkSize: 16384,
 	windowBits: 15,
 	memLevel: 8,
-	strategy: eg,
+	strategy: vg,
 	legacyHash: !0
 };
-function rg(e) {
-	this.options = Rh.assign({}, ng, e || {});
+function xg(e) {
+	this.options = ng.assign({}, bg, e || {});
 	let t = this.options;
-	t.raw && t.windowBits > 0 ? t.windowBits = -t.windowBits : t.gzip && t.windowBits > 0 && t.windowBits < 16 && (t.windowBits += 16), this.err = 0, this.msg = "", this.ended = !1, this.chunks = [], this.strm = new Gh(), this.strm.avail_out = 0;
-	let n = Ih.deflateInit2(this.strm, t.level, t.method, t.windowBits, t.memLevel, t.strategy, t.legacyHash);
-	if (n !== Zh) throw Error(ym[n]);
-	if (t.header && Ih.deflateSetHeader(this.strm, t.header), t.dictionary) {
+	t.raw && t.windowBits > 0 ? t.windowBits = -t.windowBits : t.gzip && t.windowBits > 0 && t.windowBits < 16 && (t.windowBits += 16), this.err = 0, this.msg = "", this.ended = !1, this.chunks = [], this.strm = new lg(), this.strm.avail_out = 0;
+	let n = eg.deflateInit2(this.strm, t.level, t.method, t.windowBits, t.memLevel, t.strategy, t.legacyHash);
+	if (n !== hg) throw Error(Lm[n]);
+	if (t.header && eg.deflateSetHeader(this.strm, t.header), t.dictionary) {
 		let e;
-		if (e = typeof t.dictionary == "string" ? Uh.string2buf(t.dictionary) : Kh.call(t.dictionary) === "[object ArrayBuffer]" ? new Uint8Array(t.dictionary) : t.dictionary, n = Ih.deflateSetDictionary(this.strm, e), n !== Zh) throw Error(ym[n]);
+		if (e = typeof t.dictionary == "string" ? sg.string2buf(t.dictionary) : ug.call(t.dictionary) === "[object ArrayBuffer]" ? new Uint8Array(t.dictionary) : t.dictionary, n = eg.deflateSetDictionary(this.strm, e), n !== hg) throw Error(Lm[n]);
 		this._dict_set = !0;
 	}
 }
-rg.prototype.push = function(e, t) {
+xg.prototype.push = function(e, t) {
 	let n = this.strm, r = this.options.chunkSize, i, a;
 	if (this.ended) return !1;
-	for (a = t === ~~t ? t : t === !0 ? Xh : qh, n.input = typeof e == "string" ? Uh.string2buf(e) : Kh.call(e) === "[object ArrayBuffer]" ? new Uint8Array(e) : e, n.next_in = 0, n.avail_in = n.input.length;;) {
-		if (n.avail_out === 0 && (n.output = new Uint8Array(r), n.next_out = 0, n.avail_out = r), (a === Jh || a === Yh) && n.avail_out <= 6) {
+	for (a = t === ~~t ? t : t === !0 ? mg : dg, n.input = typeof e == "string" ? sg.string2buf(e) : ug.call(e) === "[object ArrayBuffer]" ? new Uint8Array(e) : e, n.next_in = 0, n.avail_in = n.input.length;;) {
+		if (n.avail_out === 0 && (n.output = new Uint8Array(r), n.next_out = 0, n.avail_out = r), (a === fg || a === pg) && n.avail_out <= 6) {
 			this.onData(n.output.subarray(0, n.next_out)), n.avail_out = 0;
 			continue;
 		}
-		if (i = Ih.deflate(n, a), i === Qh) return n.next_out > 0 && this.onData(n.output.subarray(0, n.next_out)), i = Ih.deflateEnd(this.strm), this.onEnd(i), this.ended = !0, i === Zh;
+		if (i = eg.deflate(n, a), i === gg) return n.next_out > 0 && this.onData(n.output.subarray(0, n.next_out)), i = eg.deflateEnd(this.strm), this.onEnd(i), this.ended = !0, i === hg;
 		if (n.avail_out === 0) {
 			this.onData(n.output);
 			continue;
@@ -13316,29 +13445,29 @@ rg.prototype.push = function(e, t) {
 		if (n.avail_in === 0) break;
 	}
 	return !0;
-}, rg.prototype.onData = function(e) {
+}, xg.prototype.onData = function(e) {
 	this.chunks.push(e);
-}, rg.prototype.onEnd = function(e) {
-	e === Zh && (this.result = Rh.flattenChunks(this.chunks)), this.chunks = [], this.err = e, this.msg = this.strm.msg;
+}, xg.prototype.onEnd = function(e) {
+	e === hg && (this.result = ng.flattenChunks(this.chunks)), this.chunks = [], this.err = e, this.msg = this.strm.msg;
 };
-function ig(e, t) {
-	let n = new rg(t);
-	if (n.push(e, !0), n.err) throw n.msg || ym[n.err];
+function Sg(e, t) {
+	let n = new xg(t);
+	if (n.push(e, !0), n.err) throw n.msg || Lm[n.err];
 	return n.result;
 }
-function ag(e, t) {
-	return t ||= {}, t.raw = !0, ig(e, t);
+function Cg(e, t) {
+	return t ||= {}, t.raw = !0, Sg(e, t);
 }
-function og(e, t) {
-	return t ||= {}, t.gzip = !0, ig(e, t);
+function wg(e, t) {
+	return t ||= {}, t.gzip = !0, Sg(e, t);
 }
-var sg = {
-	Deflate: rg,
-	deflate: ig,
-	deflateRaw: ag,
-	gzip: og,
-	constants: bm
-}, cg = 16209, lg = 16191, ug = function(e, t) {
+var Tg = {
+	Deflate: xg,
+	deflate: Sg,
+	deflateRaw: Cg,
+	gzip: wg,
+	constants: Rm
+}, Eg = 16209, Dg = 16191, Og = function(e, t) {
 	let n, r, i, a, o, s, c, l, u, d, f, p, m, h, g, _, v, y, b, x, S, C, w, T, E = e.state;
 	n = e.next_in, w = e.input, r = n + (e.avail_in - 5), i = e.next_out, T = e.output, a = i - (t - e.avail_out), o = i + (e.avail_out - 257), s = E.dmax, c = E.wsize, l = E.whave, u = E.wnext, d = E.window, f = E.hold, p = E.bits, m = E.lencode, h = E.distcode, g = (1 << E.lenbits) - 1, _ = (1 << E.distbits) - 1;
 	top: do {
@@ -13350,12 +13479,12 @@ var sg = {
 				dodist: for (;;) {
 					if (y = v >>> 24, f >>>= y, p -= y, y = v >>> 16 & 255, y & 16) {
 						if (x = v & 65535, y &= 15, p < y && (f += w[n++] << p, p += 8, p < y && (f += w[n++] << p, p += 8)), x += f & (1 << y) - 1, x > s) {
-							e.msg = "invalid distance too far back", E.mode = cg;
+							e.msg = "invalid distance too far back", E.mode = Eg;
 							break top;
 						}
 						if (f >>>= y, p -= y, y = i - a, x > y) {
 							if (y = x - y, y > l && E.sane) {
-								e.msg = "invalid distance too far back", E.mode = cg;
+								e.msg = "invalid distance too far back", E.mode = Eg;
 								break top;
 							}
 							if (S = 0, C = d, u === 0) {
@@ -13397,7 +13526,7 @@ var sg = {
 							b && (T[i++] = T[S++], b > 1 && (T[i++] = T[S++]));
 						}
 					} else if (y & 64) {
-						e.msg = "invalid distance code", E.mode = cg;
+						e.msg = "invalid distance code", E.mode = Eg;
 						break top;
 					} else {
 						v = h[(v & 65535) + (f & (1 << y) - 1)];
@@ -13409,17 +13538,17 @@ var sg = {
 				v = m[(v & 65535) + (f & (1 << y) - 1)];
 				continue dolen;
 			} else if (y & 32) {
-				E.mode = lg;
+				E.mode = Dg;
 				break top;
 			} else {
-				e.msg = "invalid literal/length code", E.mode = cg;
+				e.msg = "invalid literal/length code", E.mode = Eg;
 				break top;
 			}
 			break;
 		}
 	} while (n < r && i < o);
 	b = p >> 3, n -= b, p -= b << 3, f &= (1 << p) - 1, e.next_in = n, e.next_out = i, e.avail_in = n < r ? 5 + (r - n) : 5 - (n - r), e.avail_out = i < o ? 257 + (o - i) : 257 - (i - o), E.hold = f, E.bits = p;
-}, dg = 15, fg = 852, pg = 592, mg = 0, hg = 1, gg = 2, _g = new Uint16Array([
+}, kg = 15, Ag = 852, jg = 592, Mg = 0, Ng = 1, Pg = 2, Fg = new Uint16Array([
 	3,
 	4,
 	5,
@@ -13451,7 +13580,7 @@ var sg = {
 	258,
 	0,
 	0
-]), vg = new Uint8Array([
+]), Ig = new Uint8Array([
 	16,
 	16,
 	16,
@@ -13483,7 +13612,7 @@ var sg = {
 	16,
 	199,
 	75
-]), yg = new Uint16Array([
+]), Lg = new Uint16Array([
 	1,
 	2,
 	3,
@@ -13516,7 +13645,7 @@ var sg = {
 	24577,
 	0,
 	0
-]), bg = new Uint8Array([
+]), Rg = new Uint8Array([
 	16,
 	16,
 	16,
@@ -13549,22 +13678,22 @@ var sg = {
 	29,
 	64,
 	64
-]), xg = (e, t, n, r, i, a, o, s) => {
-	let c = s.bits, l = 0, u = 0, d = 0, f = 0, p = 0, m = 0, h = 0, g = 0, _ = 0, v = 0, y, b, x, S, C, w = null, T, E = /* @__PURE__ */ new Uint16Array(16), D = /* @__PURE__ */ new Uint16Array(16), O = null, ee, te, ne;
-	for (l = 0; l <= dg; l++) E[l] = 0;
+]), zg = (e, t, n, r, i, a, o, s) => {
+	let c = s.bits, l = 0, u = 0, d = 0, f = 0, p = 0, m = 0, h = 0, g = 0, _ = 0, v = 0, y, b, x, S, C, w = null, T, E = /* @__PURE__ */ new Uint16Array(16), D = /* @__PURE__ */ new Uint16Array(16), O = null, k, ee, te;
+	for (l = 0; l <= kg; l++) E[l] = 0;
 	for (u = 0; u < r; u++) E[t[n + u]]++;
-	for (p = c, f = dg; f >= 1 && E[f] === 0; f--);
+	for (p = c, f = kg; f >= 1 && E[f] === 0; f--);
 	if (p > f && (p = f), f === 0) return i[a++] = 20971520, i[a++] = 20971520, s.bits = 1, 0;
 	for (d = 1; d < f && E[d] === 0; d++);
-	for (p < d && (p = d), g = 1, l = 1; l <= dg; l++) if (g <<= 1, g -= E[l], g < 0) return -1;
-	if (g > 0 && (e === mg || f !== 1)) return -1;
-	for (D[1] = 0, l = 1; l < dg; l++) D[l + 1] = D[l] + E[l];
+	for (p < d && (p = d), g = 1, l = 1; l <= kg; l++) if (g <<= 1, g -= E[l], g < 0) return -1;
+	if (g > 0 && (e === Mg || f !== 1)) return -1;
+	for (D[1] = 0, l = 1; l < kg; l++) D[l + 1] = D[l] + E[l];
 	for (u = 0; u < r; u++) t[n + u] !== 0 && (o[D[t[n + u]]++] = u);
-	if (e === mg ? (w = O = o, T = 20) : e === hg ? (w = _g, O = vg, T = 257) : (w = yg, O = bg, T = 0), v = 0, u = 0, l = d, C = a, m = p, h = 0, x = -1, _ = 1 << p, S = _ - 1, e === hg && _ > fg || e === gg && _ > pg) return 1;
+	if (e === Mg ? (w = O = o, T = 20) : e === Ng ? (w = Fg, O = Ig, T = 257) : (w = Lg, O = Rg, T = 0), v = 0, u = 0, l = d, C = a, m = p, h = 0, x = -1, _ = 1 << p, S = _ - 1, e === Ng && _ > Ag || e === Pg && _ > jg) return 1;
 	for (;;) {
-		ee = l - h, o[u] + 1 < T ? (te = 0, ne = o[u]) : o[u] >= T ? (te = O[o[u] - T], ne = w[o[u] - T]) : (te = 96, ne = 0), y = 1 << l - h, b = 1 << m, d = b;
+		k = l - h, o[u] + 1 < T ? (ee = 0, te = o[u]) : o[u] >= T ? (ee = O[o[u] - T], te = w[o[u] - T]) : (ee = 96, te = 0), y = 1 << l - h, b = 1 << m, d = b;
 		do
-			b -= y, i[C + (v >> h) + b] = ee << 24 | te << 16 | ne | 0;
+			b -= y, i[C + (v >> h) + b] = k << 24 | ee << 16 | te | 0;
 		while (b !== 0);
 		for (y = 1 << l - 1; v & y;) y >>= 1;
 		if (y === 0 ? v = 0 : (v &= y - 1, v += y), u++, --E[l] === 0) {
@@ -13573,59 +13702,59 @@ var sg = {
 		}
 		if (l > p && (v & S) !== x) {
 			for (h === 0 && (h = p), C += d, m = l - h, g = 1 << m; m + h < f && (g -= E[m + h], !(g <= 0));) m++, g <<= 1;
-			if (_ += 1 << m, e === hg && _ > fg || e === gg && _ > pg) return 1;
+			if (_ += 1 << m, e === Ng && _ > Ag || e === Pg && _ > jg) return 1;
 			x = v & S, i[x] = p << 24 | m << 16 | C - a | 0;
 		}
 	}
 	return v !== 0 && (i[C + v] = l - h << 24 | 4194304), s.bits = p, 0;
-}, Sg = 0, Cg = 1, wg = 2, { Z_FINISH: Tg, Z_BLOCK: Eg, Z_TREES: Dg, Z_OK: Og, Z_STREAM_END: kg, Z_NEED_DICT: Ag, Z_STREAM_ERROR: jg, Z_DATA_ERROR: Mg, Z_MEM_ERROR: Ng, Z_BUF_ERROR: Pg, Z_DEFLATED: Fg } = bm, Ig = 16180, Lg = 16181, Rg = 16182, zg = 16183, Bg = 16184, Vg = 16185, Hg = 16186, Ug = 16187, Wg = 16188, Gg = 16189, Kg = 16190, qg = 16191, Jg = 16192, Yg = 16193, Xg = 16194, Zg = 16195, Qg = 16196, $g = 16197, e_ = 16198, t_ = 16199, n_ = 16200, r_ = 16201, i_ = 16202, a_ = 16203, o_ = 16204, s_ = 16205, c_ = 16206, l_ = 16207, u_ = 16208, H = 16209, d_ = 16210, f_ = 16211, p_ = 852, m_ = 592, h_ = 15, g_ = (e) => (e >>> 24 & 255) + (e >>> 8 & 65280) + ((e & 65280) << 8) + ((e & 255) << 24);
-function __() {
+}, Bg = 0, Vg = 1, Hg = 2, { Z_FINISH: Ug, Z_BLOCK: Wg, Z_TREES: Gg, Z_OK: Kg, Z_STREAM_END: qg, Z_NEED_DICT: Jg, Z_STREAM_ERROR: Yg, Z_DATA_ERROR: Xg, Z_MEM_ERROR: Zg, Z_BUF_ERROR: Qg, Z_DEFLATED: $g } = Rm, e_ = 16180, t_ = 16181, n_ = 16182, r_ = 16183, i_ = 16184, a_ = 16185, o_ = 16186, s_ = 16187, c_ = 16188, l_ = 16189, u_ = 16190, d_ = 16191, f_ = 16192, p_ = 16193, m_ = 16194, h_ = 16195, g_ = 16196, __ = 16197, v_ = 16198, y_ = 16199, b_ = 16200, x_ = 16201, S_ = 16202, C_ = 16203, w_ = 16204, T_ = 16205, E_ = 16206, D_ = 16207, O_ = 16208, H = 16209, k_ = 16210, A_ = 16211, j_ = 852, M_ = 592, N_ = 15, P_ = (e) => (e >>> 24 & 255) + (e >>> 8 & 65280) + ((e & 65280) << 8) + ((e & 255) << 24);
+function F_() {
 	this.strm = null, this.mode = 0, this.last = !1, this.wrap = 0, this.havedict = !1, this.flags = 0, this.dmax = 0, this.check = 0, this.total = 0, this.head = null, this.wbits = 0, this.wsize = 0, this.whave = 0, this.wnext = 0, this.window = null, this.hold = 0, this.bits = 0, this.length = 0, this.offset = 0, this.extra = 0, this.lencode = null, this.distcode = null, this.lenbits = 0, this.distbits = 0, this.ncode = 0, this.nlen = 0, this.ndist = 0, this.have = 0, this.next = null, this.lens = /* @__PURE__ */ new Uint16Array(320), this.work = /* @__PURE__ */ new Uint16Array(288), this.lendyn = null, this.distdyn = null, this.sane = 0, this.back = 0, this.was = 0;
 }
-var v_ = (e) => {
+var I_ = (e) => {
 	if (!e) return 1;
 	let t = e.state;
-	return +(!t || t.strm !== e || t.mode < Ig || t.mode > f_);
-}, y_ = (e) => {
-	if (v_(e)) return jg;
+	return +(!t || t.strm !== e || t.mode < e_ || t.mode > A_);
+}, L_ = (e) => {
+	if (I_(e)) return Yg;
 	let t = e.state;
-	return e.total_in = e.total_out = t.total = 0, e.msg = "", t.wrap && (e.adler = t.wrap & 1), t.mode = Ig, t.last = 0, t.havedict = 0, t.flags = -1, t.dmax = 32768, t.head = null, t.hold = 0, t.bits = 0, t.lencode = t.lendyn = new Int32Array(p_), t.distcode = t.distdyn = new Int32Array(m_), t.sane = 1, t.back = -1, Og;
-}, b_ = (e) => {
-	if (v_(e)) return jg;
+	return e.total_in = e.total_out = t.total = 0, e.msg = "", t.wrap && (e.adler = t.wrap & 1), t.mode = e_, t.last = 0, t.havedict = 0, t.flags = -1, t.dmax = 32768, t.head = null, t.hold = 0, t.bits = 0, t.lencode = t.lendyn = new Int32Array(j_), t.distcode = t.distdyn = new Int32Array(M_), t.sane = 1, t.back = -1, Kg;
+}, R_ = (e) => {
+	if (I_(e)) return Yg;
 	let t = e.state;
-	return t.wsize = 0, t.whave = 0, t.wnext = 0, y_(e);
-}, x_ = (e, t) => {
+	return t.wsize = 0, t.whave = 0, t.wnext = 0, L_(e);
+}, z_ = (e, t) => {
 	let n;
-	if (v_(e)) return jg;
+	if (I_(e)) return Yg;
 	let r = e.state;
-	return t < 0 ? (n = 0, t = -t) : (n = (t >> 4) + 5, t < 48 && (t &= 15)), t && (t < 8 || t > 15) ? jg : (r.window !== null && r.wbits !== t && (r.window = null), r.wrap = n, r.wbits = t, b_(e));
-}, S_ = (e, t) => {
-	if (!e) return jg;
-	let n = new __();
-	e.state = n, n.strm = e, n.window = null, n.mode = Ig;
-	let r = x_(e, t);
-	return r !== Og && (e.state = null), r;
-}, C_ = (e) => S_(e, h_), w_ = !0, T_, E_, D_ = (e) => {
-	if (w_) {
-		T_ = /* @__PURE__ */ new Int32Array(512), E_ = /* @__PURE__ */ new Int32Array(32);
+	return t < 0 ? (n = 0, t = -t) : (n = (t >> 4) + 5, t < 48 && (t &= 15)), t && (t < 8 || t > 15) ? Yg : (r.window !== null && r.wbits !== t && (r.window = null), r.wrap = n, r.wbits = t, R_(e));
+}, B_ = (e, t) => {
+	if (!e) return Yg;
+	let n = new F_();
+	e.state = n, n.strm = e, n.window = null, n.mode = e_;
+	let r = z_(e, t);
+	return r !== Kg && (e.state = null), r;
+}, V_ = (e) => B_(e, N_), H_ = !0, U_, W_, G_ = (e) => {
+	if (H_) {
+		U_ = /* @__PURE__ */ new Int32Array(512), W_ = /* @__PURE__ */ new Int32Array(32);
 		let t = 0;
 		for (; t < 144;) e.lens[t++] = 8;
 		for (; t < 256;) e.lens[t++] = 9;
 		for (; t < 280;) e.lens[t++] = 7;
 		for (; t < 288;) e.lens[t++] = 8;
-		for (xg(Cg, e.lens, 0, 288, T_, 0, e.work, { bits: 9 }), t = 0; t < 32;) e.lens[t++] = 5;
-		xg(wg, e.lens, 0, 32, E_, 0, e.work, { bits: 5 }), w_ = !1;
+		for (zg(Vg, e.lens, 0, 288, U_, 0, e.work, { bits: 9 }), t = 0; t < 32;) e.lens[t++] = 5;
+		zg(Hg, e.lens, 0, 32, W_, 0, e.work, { bits: 5 }), H_ = !1;
 	}
-	e.lencode = T_, e.lenbits = 9, e.distcode = E_, e.distbits = 5;
-}, O_ = (e, t, n, r) => {
+	e.lencode = U_, e.lenbits = 9, e.distcode = W_, e.distbits = 5;
+}, K_ = (e, t, n, r) => {
 	let i, a = e.state;
 	return a.window === null && (a.window = new Uint8Array(1 << a.wbits)), a.wsize === 0 && (a.wsize = 1 << a.wbits, a.wnext = 0, a.whave = 0), r >= a.wsize ? (a.window.set(t.subarray(n - a.wsize, n), 0), a.wnext = 0, a.whave = a.wsize) : (i = a.wsize - a.wnext, i > r && (i = r), a.window.set(t.subarray(n - r, n - r + i), a.wnext), r -= i, r ? (a.window.set(t.subarray(n - r, n), 0), a.wnext = r, a.whave = a.wsize) : (a.wnext += i, a.wnext === a.wsize && (a.wnext = 0), a.whave < a.wsize && (a.whave += i))), 0;
-}, k_ = {
-	inflateReset: b_,
-	inflateReset2: x_,
-	inflateResetKeep: y_,
-	inflateInit: C_,
-	inflateInit2: S_,
+}, q_ = {
+	inflateReset: R_,
+	inflateReset2: z_,
+	inflateResetKeep: L_,
+	inflateInit: V_,
+	inflateInit2: B_,
 	inflate: (e, t) => {
 		let n, r, i, a, o, s, c, l, u, d, f, p, m, h, g = 0, _, v, y, b, x, S, C, w, T = /* @__PURE__ */ new Uint8Array(4), E, D, O = new Uint8Array([
 			16,
@@ -13648,12 +13777,12 @@ var v_ = (e) => {
 			1,
 			15
 		]);
-		if (v_(e) || !e.output || !e.input && e.avail_in !== 0) return jg;
-		n = e.state, n.mode === qg && (n.mode = Jg), o = e.next_out, i = e.output, c = e.avail_out, a = e.next_in, r = e.input, s = e.avail_in, l = n.hold, u = n.bits, d = s, f = c, w = Og;
+		if (I_(e) || !e.output || !e.input && e.avail_in !== 0) return Yg;
+		n = e.state, n.mode === d_ && (n.mode = f_), o = e.next_out, i = e.output, c = e.avail_out, a = e.next_in, r = e.input, s = e.avail_in, l = n.hold, u = n.bits, d = s, f = c, w = Kg;
 		inf_leave: for (;;) switch (n.mode) {
-			case Ig:
+			case e_:
 				if (n.wrap === 0) {
-					n.mode = Jg;
+					n.mode = f_;
 					break;
 				}
 				for (; u < 16;) {
@@ -13661,14 +13790,14 @@ var v_ = (e) => {
 					s--, l += r[a++] << u, u += 8;
 				}
 				if (n.wrap & 2 && l === 35615) {
-					n.wbits === 0 && (n.wbits = 15), n.check = 0, T[0] = l & 255, T[1] = l >>> 8 & 255, n.check = vm(n.check, T, 2, 0), l = 0, u = 0, n.mode = Lg;
+					n.wbits === 0 && (n.wbits = 15), n.check = 0, T[0] = l & 255, T[1] = l >>> 8 & 255, n.check = Im(n.check, T, 2, 0), l = 0, u = 0, n.mode = t_;
 					break;
 				}
 				if (n.head && (n.head.done = !1), !(n.wrap & 1) || (((l & 255) << 8) + (l >> 8)) % 31) {
 					e.msg = "incorrect header check", n.mode = H;
 					break;
 				}
-				if ((l & 15) !== Fg) {
+				if ((l & 15) !== $g) {
 					e.msg = "unknown compression method", n.mode = H;
 					break;
 				}
@@ -13676,14 +13805,14 @@ var v_ = (e) => {
 					e.msg = "invalid window size", n.mode = H;
 					break;
 				}
-				n.dmax = 1 << n.wbits, n.flags = 0, e.adler = n.check = 1, n.mode = l & 512 ? Gg : qg, l = 0, u = 0;
+				n.dmax = 1 << n.wbits, n.flags = 0, e.adler = n.check = 1, n.mode = l & 512 ? l_ : d_, l = 0, u = 0;
 				break;
-			case Lg:
+			case t_:
 				for (; u < 16;) {
 					if (s === 0) break inf_leave;
 					s--, l += r[a++] << u, u += 8;
 				}
-				if (n.flags = l, (n.flags & 255) !== Fg) {
+				if (n.flags = l, (n.flags & 255) !== $g) {
 					e.msg = "unknown compression method", n.mode = H;
 					break;
 				}
@@ -13691,52 +13820,52 @@ var v_ = (e) => {
 					e.msg = "unknown header flags set", n.mode = H;
 					break;
 				}
-				n.head && (n.head.text = l >> 8 & 1), n.flags & 512 && n.wrap & 4 && (T[0] = l & 255, T[1] = l >>> 8 & 255, n.check = vm(n.check, T, 2, 0)), l = 0, u = 0, n.mode = Rg;
-			case Rg:
+				n.head && (n.head.text = l >> 8 & 1), n.flags & 512 && n.wrap & 4 && (T[0] = l & 255, T[1] = l >>> 8 & 255, n.check = Im(n.check, T, 2, 0)), l = 0, u = 0, n.mode = n_;
+			case n_:
 				for (; u < 32;) {
 					if (s === 0) break inf_leave;
 					s--, l += r[a++] << u, u += 8;
 				}
-				n.head && (n.head.time = l), n.flags & 512 && n.wrap & 4 && (T[0] = l & 255, T[1] = l >>> 8 & 255, T[2] = l >>> 16 & 255, T[3] = l >>> 24 & 255, n.check = vm(n.check, T, 4, 0)), l = 0, u = 0, n.mode = zg;
-			case zg:
+				n.head && (n.head.time = l), n.flags & 512 && n.wrap & 4 && (T[0] = l & 255, T[1] = l >>> 8 & 255, T[2] = l >>> 16 & 255, T[3] = l >>> 24 & 255, n.check = Im(n.check, T, 4, 0)), l = 0, u = 0, n.mode = r_;
+			case r_:
 				for (; u < 16;) {
 					if (s === 0) break inf_leave;
 					s--, l += r[a++] << u, u += 8;
 				}
-				n.head && (n.head.xflags = l & 255, n.head.os = l >> 8), n.flags & 512 && n.wrap & 4 && (T[0] = l & 255, T[1] = l >>> 8 & 255, n.check = vm(n.check, T, 2, 0)), l = 0, u = 0, n.mode = Bg;
-			case Bg:
+				n.head && (n.head.xflags = l & 255, n.head.os = l >> 8), n.flags & 512 && n.wrap & 4 && (T[0] = l & 255, T[1] = l >>> 8 & 255, n.check = Im(n.check, T, 2, 0)), l = 0, u = 0, n.mode = i_;
+			case i_:
 				if (n.flags & 1024) {
 					for (; u < 16;) {
 						if (s === 0) break inf_leave;
 						s--, l += r[a++] << u, u += 8;
 					}
-					n.length = l, n.head && (n.head.extra_len = l), n.flags & 512 && n.wrap & 4 && (T[0] = l & 255, T[1] = l >>> 8 & 255, n.check = vm(n.check, T, 2, 0)), l = 0, u = 0;
+					n.length = l, n.head && (n.head.extra_len = l), n.flags & 512 && n.wrap & 4 && (T[0] = l & 255, T[1] = l >>> 8 & 255, n.check = Im(n.check, T, 2, 0)), l = 0, u = 0;
 				} else n.head && (n.head.extra = null);
-				n.mode = Vg;
-			case Vg:
-				if (n.flags & 1024 && (p = n.length, p > s && (p = s), p && (n.head && (C = n.head.extra_len - n.length, n.head.extra || (n.head.extra = new Uint8Array(n.head.extra_len)), n.head.extra.set(r.subarray(a, a + p), C)), n.flags & 512 && n.wrap & 4 && (n.check = vm(n.check, r, p, a)), s -= p, a += p, n.length -= p), n.length)) break inf_leave;
-				n.length = 0, n.mode = Hg;
-			case Hg:
+				n.mode = a_;
+			case a_:
+				if (n.flags & 1024 && (p = n.length, p > s && (p = s), p && (n.head && (C = n.head.extra_len - n.length, n.head.extra || (n.head.extra = new Uint8Array(n.head.extra_len)), n.head.extra.set(r.subarray(a, a + p), C)), n.flags & 512 && n.wrap & 4 && (n.check = Im(n.check, r, p, a)), s -= p, a += p, n.length -= p), n.length)) break inf_leave;
+				n.length = 0, n.mode = o_;
+			case o_:
 				if (n.flags & 2048) {
 					if (s === 0) break inf_leave;
 					p = 0;
 					do
 						C = r[a + p++], n.head && C && n.length < 65536 && (n.head.name += String.fromCharCode(C));
 					while (C && p < s);
-					if (n.flags & 512 && n.wrap & 4 && (n.check = vm(n.check, r, p, a)), s -= p, a += p, C) break inf_leave;
+					if (n.flags & 512 && n.wrap & 4 && (n.check = Im(n.check, r, p, a)), s -= p, a += p, C) break inf_leave;
 				} else n.head && (n.head.name = null);
-				n.length = 0, n.mode = Ug;
-			case Ug:
+				n.length = 0, n.mode = s_;
+			case s_:
 				if (n.flags & 4096) {
 					if (s === 0) break inf_leave;
 					p = 0;
 					do
 						C = r[a + p++], n.head && C && n.length < 65536 && (n.head.comment += String.fromCharCode(C));
 					while (C && p < s);
-					if (n.flags & 512 && n.wrap & 4 && (n.check = vm(n.check, r, p, a)), s -= p, a += p, C) break inf_leave;
+					if (n.flags & 512 && n.wrap & 4 && (n.check = Im(n.check, r, p, a)), s -= p, a += p, C) break inf_leave;
 				} else n.head && (n.head.comment = null);
-				n.mode = Wg;
-			case Wg:
+				n.mode = c_;
+			case c_:
 				if (n.flags & 512) {
 					for (; u < 16;) {
 						if (s === 0) break inf_leave;
@@ -13748,21 +13877,21 @@ var v_ = (e) => {
 					}
 					l = 0, u = 0;
 				}
-				n.head && (n.head.hcrc = n.flags >> 9 & 1, n.head.done = !0), e.adler = n.check = 0, n.mode = qg;
+				n.head && (n.head.hcrc = n.flags >> 9 & 1, n.head.done = !0), e.adler = n.check = 0, n.mode = d_;
 				break;
-			case Gg:
+			case l_:
 				for (; u < 32;) {
 					if (s === 0) break inf_leave;
 					s--, l += r[a++] << u, u += 8;
 				}
-				e.adler = n.check = g_(l), l = 0, u = 0, n.mode = Kg;
-			case Kg:
-				if (n.havedict === 0) return e.next_out = o, e.avail_out = c, e.next_in = a, e.avail_in = s, n.hold = l, n.bits = u, Ag;
-				e.adler = n.check = 1, n.mode = qg;
-			case qg: if (t === Eg || t === Dg) break inf_leave;
-			case Jg:
+				e.adler = n.check = P_(l), l = 0, u = 0, n.mode = u_;
+			case u_:
+				if (n.havedict === 0) return e.next_out = o, e.avail_out = c, e.next_in = a, e.avail_in = s, n.hold = l, n.bits = u, Jg;
+				e.adler = n.check = 1, n.mode = d_;
+			case d_: if (t === Wg || t === Gg) break inf_leave;
+			case f_:
 				if (n.last) {
-					l >>>= u & 7, u -= u & 7, n.mode = c_;
+					l >>>= u & 7, u -= u & 7, n.mode = E_;
 					break;
 				}
 				for (; u < 3;) {
@@ -13771,22 +13900,22 @@ var v_ = (e) => {
 				}
 				switch (n.last = l & 1, l >>>= 1, --u, l & 3) {
 					case 0:
-						n.mode = Yg;
+						n.mode = p_;
 						break;
 					case 1:
-						if (D_(n), n.mode = t_, t === Dg) {
+						if (G_(n), n.mode = y_, t === Gg) {
 							l >>>= 2, u -= 2;
 							break inf_leave;
 						}
 						break;
 					case 2:
-						n.mode = Qg;
+						n.mode = g_;
 						break;
 					case 3: e.msg = "invalid block type", n.mode = H;
 				}
 				l >>>= 2, u -= 2;
 				break;
-			case Yg:
+			case p_:
 				for (l >>>= u & 7, u -= u & 7; u < 32;) {
 					if (s === 0) break inf_leave;
 					s--, l += r[a++] << u, u += 8;
@@ -13795,17 +13924,17 @@ var v_ = (e) => {
 					e.msg = "invalid stored block lengths", n.mode = H;
 					break;
 				}
-				if (n.length = l & 65535, l = 0, u = 0, n.mode = Xg, t === Dg) break inf_leave;
-			case Xg: n.mode = Zg;
-			case Zg:
+				if (n.length = l & 65535, l = 0, u = 0, n.mode = m_, t === Gg) break inf_leave;
+			case m_: n.mode = h_;
+			case h_:
 				if (p = n.length, p) {
 					if (p > s && (p = s), p > c && (p = c), p === 0) break inf_leave;
 					i.set(r.subarray(a, a + p), o), s -= p, a += p, c -= p, o += p, n.length -= p;
 					break;
 				}
-				n.mode = qg;
+				n.mode = d_;
 				break;
-			case Qg:
+			case g_:
 				for (; u < 14;) {
 					if (s === 0) break inf_leave;
 					s--, l += r[a++] << u, u += 8;
@@ -13814,8 +13943,8 @@ var v_ = (e) => {
 					e.msg = "too many length or distance symbols", n.mode = H;
 					break;
 				}
-				n.have = 0, n.mode = $g;
-			case $g:
+				n.have = 0, n.mode = __;
+			case __:
 				for (; n.have < n.ncode;) {
 					for (; u < 3;) {
 						if (s === 0) break inf_leave;
@@ -13824,12 +13953,12 @@ var v_ = (e) => {
 					n.lens[O[n.have++]] = l & 7, l >>>= 3, u -= 3;
 				}
 				for (; n.have < 19;) n.lens[O[n.have++]] = 0;
-				if (n.lencode = n.lendyn, n.lenbits = 7, E = { bits: n.lenbits }, w = xg(Sg, n.lens, 0, 19, n.lencode, 0, n.work, E), n.lenbits = E.bits, w) {
+				if (n.lencode = n.lendyn, n.lenbits = 7, E = { bits: n.lenbits }, w = zg(Bg, n.lens, 0, 19, n.lencode, 0, n.work, E), n.lenbits = E.bits, w) {
 					e.msg = "invalid code lengths set", n.mode = H;
 					break;
 				}
-				n.have = 0, n.mode = e_;
-			case e_:
+				n.have = 0, n.mode = v_;
+			case v_:
 				for (; n.have < n.nlen + n.ndist;) {
 					for (; g = n.lencode[l & (1 << n.lenbits) - 1], _ = g >>> 24, v = g >>> 16 & 255, y = g & 65535, !(_ <= u);) {
 						if (s === 0) break inf_leave;
@@ -13872,19 +14001,19 @@ var v_ = (e) => {
 					e.msg = "invalid code -- missing end-of-block", n.mode = H;
 					break;
 				}
-				if (n.lenbits = 9, E = { bits: n.lenbits }, w = xg(Cg, n.lens, 0, n.nlen, n.lencode, 0, n.work, E), n.lenbits = E.bits, w) {
+				if (n.lenbits = 9, E = { bits: n.lenbits }, w = zg(Vg, n.lens, 0, n.nlen, n.lencode, 0, n.work, E), n.lenbits = E.bits, w) {
 					e.msg = "invalid literal/lengths set", n.mode = H;
 					break;
 				}
-				if (n.distbits = 6, n.distcode = n.distdyn, E = { bits: n.distbits }, w = xg(wg, n.lens, n.nlen, n.ndist, n.distcode, 0, n.work, E), n.distbits = E.bits, w) {
+				if (n.distbits = 6, n.distcode = n.distdyn, E = { bits: n.distbits }, w = zg(Hg, n.lens, n.nlen, n.ndist, n.distcode, 0, n.work, E), n.distbits = E.bits, w) {
 					e.msg = "invalid distances set", n.mode = H;
 					break;
 				}
-				if (n.mode = t_, t === Dg) break inf_leave;
-			case t_: n.mode = n_;
-			case n_:
+				if (n.mode = y_, t === Gg) break inf_leave;
+			case y_: n.mode = b_;
+			case b_:
 				if (s >= 6 && c >= 258) {
-					e.next_out = o, e.avail_out = c, e.next_in = a, e.avail_in = s, n.hold = l, n.bits = u, ug(e, f), o = e.next_out, i = e.output, c = e.avail_out, a = e.next_in, r = e.input, s = e.avail_in, l = n.hold, u = n.bits, n.mode === qg && (n.back = -1);
+					e.next_out = o, e.avail_out = c, e.next_in = a, e.avail_in = s, n.hold = l, n.bits = u, Og(e, f), o = e.next_out, i = e.output, c = e.avail_out, a = e.next_in, r = e.input, s = e.avail_in, l = n.hold, u = n.bits, n.mode === d_ && (n.back = -1);
 					break;
 				}
 				for (n.back = 0; g = n.lencode[l & (1 << n.lenbits) - 1], _ = g >>> 24, v = g >>> 16 & 255, y = g & 65535, !(_ <= u);) {
@@ -13899,19 +14028,19 @@ var v_ = (e) => {
 					l >>>= b, u -= b, n.back += b;
 				}
 				if (l >>>= _, u -= _, n.back += _, n.length = y, v === 0) {
-					n.mode = s_;
+					n.mode = T_;
 					break;
 				}
 				if (v & 32) {
-					n.back = -1, n.mode = qg;
+					n.back = -1, n.mode = d_;
 					break;
 				}
 				if (v & 64) {
 					e.msg = "invalid literal/length code", n.mode = H;
 					break;
 				}
-				n.extra = v & 15, n.mode = r_;
-			case r_:
+				n.extra = v & 15, n.mode = x_;
+			case x_:
 				if (n.extra) {
 					for (D = n.extra; u < D;) {
 						if (s === 0) break inf_leave;
@@ -13919,8 +14048,8 @@ var v_ = (e) => {
 					}
 					n.length += l & (1 << n.extra) - 1, l >>>= n.extra, u -= n.extra, n.back += n.extra;
 				}
-				n.was = n.length, n.mode = i_;
-			case i_:
+				n.was = n.length, n.mode = S_;
+			case S_:
 				for (; g = n.distcode[l & (1 << n.distbits) - 1], _ = g >>> 24, v = g >>> 16 & 255, y = g & 65535, !(_ <= u);) {
 					if (s === 0) break inf_leave;
 					s--, l += r[a++] << u, u += 8;
@@ -13936,8 +14065,8 @@ var v_ = (e) => {
 					e.msg = "invalid distance code", n.mode = H;
 					break;
 				}
-				n.offset = y, n.extra = v & 15, n.mode = a_;
-			case a_:
+				n.offset = y, n.extra = v & 15, n.mode = C_;
+			case C_:
 				if (n.extra) {
 					for (D = n.extra; u < D;) {
 						if (s === 0) break inf_leave;
@@ -13949,8 +14078,8 @@ var v_ = (e) => {
 					e.msg = "invalid distance too far back", n.mode = H;
 					break;
 				}
-				n.mode = o_;
-			case o_:
+				n.mode = w_;
+			case w_:
 				if (c === 0) break inf_leave;
 				if (p = f - c, n.offset > p) {
 					if (p = n.offset - p, p > n.whave && n.sane) {
@@ -13963,26 +14092,26 @@ var v_ = (e) => {
 				do
 					i[o++] = h[m++];
 				while (--p);
-				n.length === 0 && (n.mode = n_);
+				n.length === 0 && (n.mode = b_);
 				break;
-			case s_:
+			case T_:
 				if (c === 0) break inf_leave;
-				i[o++] = n.length, c--, n.mode = n_;
+				i[o++] = n.length, c--, n.mode = b_;
 				break;
-			case c_:
+			case E_:
 				if (n.wrap) {
 					for (; u < 32;) {
 						if (s === 0) break inf_leave;
 						s--, l |= r[a++] << u, u += 8;
 					}
-					if (f -= c, e.total_out += f, n.total += f, n.wrap & 4 && f && (e.adler = n.check = n.flags ? vm(n.check, i, f, o - f) : gm(n.check, i, f, o - f)), f = c, n.wrap & 4 && (n.flags ? l : g_(l)) !== n.check) {
+					if (f -= c, e.total_out += f, n.total += f, n.wrap & 4 && f && (e.adler = n.check = n.flags ? Im(n.check, i, f, o - f) : Pm(n.check, i, f, o - f)), f = c, n.wrap & 4 && (n.flags ? l : P_(l)) !== n.check) {
 						e.msg = "incorrect data check", n.mode = H;
 						break;
 					}
 					l = 0, u = 0;
 				}
-				n.mode = l_;
-			case l_:
+				n.mode = D_;
+			case D_:
 				if (n.wrap && n.flags) {
 					for (; u < 32;) {
 						if (s === 0) break inf_leave;
@@ -13994,120 +14123,120 @@ var v_ = (e) => {
 					}
 					l = 0, u = 0;
 				}
-				n.mode = u_;
-			case u_:
-				w = kg;
+				n.mode = O_;
+			case O_:
+				w = qg;
 				break inf_leave;
 			case H:
-				w = Mg;
+				w = Xg;
 				break inf_leave;
-			case d_: return Ng;
-			case f_:
-			default: return jg;
+			case k_: return Zg;
+			case A_:
+			default: return Yg;
 		}
-		return e.next_out = o, e.avail_out = c, e.next_in = a, e.avail_in = s, n.hold = l, n.bits = u, (n.wsize || f !== e.avail_out && n.mode < H && (n.mode < c_ || t !== Tg)) && O_(e, e.output, e.next_out, f - e.avail_out), d -= e.avail_in, f -= e.avail_out, e.total_in += d, e.total_out += f, n.total += f, n.wrap & 4 && f && (e.adler = n.check = n.flags ? vm(n.check, i, f, e.next_out - f) : gm(n.check, i, f, e.next_out - f)), e.data_type = n.bits + (n.last ? 64 : 0) + (n.mode === qg ? 128 : 0) + (n.mode === t_ || n.mode === Xg ? 256 : 0), (d === 0 && f === 0 || t === Tg) && w === Og && (w = Pg), w;
+		return e.next_out = o, e.avail_out = c, e.next_in = a, e.avail_in = s, n.hold = l, n.bits = u, (n.wsize || f !== e.avail_out && n.mode < H && (n.mode < E_ || t !== Ug)) && K_(e, e.output, e.next_out, f - e.avail_out), d -= e.avail_in, f -= e.avail_out, e.total_in += d, e.total_out += f, n.total += f, n.wrap & 4 && f && (e.adler = n.check = n.flags ? Im(n.check, i, f, e.next_out - f) : Pm(n.check, i, f, e.next_out - f)), e.data_type = n.bits + (n.last ? 64 : 0) + (n.mode === d_ ? 128 : 0) + (n.mode === y_ || n.mode === m_ ? 256 : 0), (d === 0 && f === 0 || t === Ug) && w === Kg && (w = Qg), w;
 	},
 	inflateEnd: (e) => {
-		if (v_(e)) return jg;
+		if (I_(e)) return Yg;
 		let t = e.state;
-		return t.window &&= null, e.state = null, Og;
+		return t.window &&= null, e.state = null, Kg;
 	},
 	inflateGetHeader: (e, t) => {
-		if (v_(e)) return jg;
+		if (I_(e)) return Yg;
 		let n = e.state;
-		return n.wrap & 2 ? (n.head = t, t.done = !1, Og) : jg;
+		return n.wrap & 2 ? (n.head = t, t.done = !1, Kg) : Yg;
 	},
 	inflateSetDictionary: (e, t) => {
 		let n = t.length, r, i, a;
-		return v_(e) || (r = e.state, r.wrap !== 0 && r.mode !== Kg) ? jg : r.mode === Kg && (i = 1, i = gm(i, t, n, 0), i !== r.check) ? Mg : (a = O_(e, t, n, n), a ? (r.mode = d_, Ng) : (r.havedict = 1, Og));
+		return I_(e) || (r = e.state, r.wrap !== 0 && r.mode !== u_) ? Yg : r.mode === u_ && (i = 1, i = Pm(i, t, n, 0), i !== r.check) ? Xg : (a = K_(e, t, n, n), a ? (r.mode = k_, Zg) : (r.havedict = 1, Kg));
 	},
 	inflateInfo: "pako inflate (from Nodeca project)"
 };
-function A_() {
+function J_() {
 	this.text = 0, this.time = 0, this.xflags = 0, this.os = 0, this.extra = null, this.extra_len = 0, this.name = "", this.comment = "", this.hcrc = 0, this.done = !1;
 }
-var j_ = A_, M_ = Object.prototype.toString, { Z_NO_FLUSH: N_, Z_FINISH: P_, Z_OK: F_, Z_STREAM_END: I_, Z_NEED_DICT: L_, Z_STREAM_ERROR: R_, Z_DATA_ERROR: z_, Z_MEM_ERROR: B_, Z_BUF_ERROR: V_ } = bm, H_ = {
+var Y_ = J_, X_ = Object.prototype.toString, { Z_NO_FLUSH: Z_, Z_FINISH: Q_, Z_OK: $_, Z_STREAM_END: ev, Z_NEED_DICT: tv, Z_STREAM_ERROR: nv, Z_DATA_ERROR: rv, Z_MEM_ERROR: iv, Z_BUF_ERROR: av } = Rm, ov = {
 	chunkSize: 65536,
 	windowBits: 15,
 	to: ""
 };
-function U_(e) {
-	this.options = Rh.assign({}, H_, e || {});
+function sv(e) {
+	this.options = ng.assign({}, ov, e || {});
 	let t = this.options;
-	t.raw && t.windowBits >= 0 && t.windowBits < 16 && (t.windowBits = -t.windowBits, t.windowBits === 0 && (t.windowBits = -15)), t.windowBits >= 0 && t.windowBits < 16 && !(e && e.windowBits) && (t.windowBits += 32), t.windowBits > 15 && t.windowBits < 48 && (t.windowBits & 15 || (t.windowBits |= 15)), this.err = 0, this.msg = "", this.ended = !1, this.chunks = [], this.strm = new Gh(), this.strm.avail_out = 0;
-	let n = k_.inflateInit2(this.strm, t.windowBits);
-	if (n !== F_ || (this.header = new j_(), k_.inflateGetHeader(this.strm, this.header), t.dictionary && (typeof t.dictionary == "string" ? t.dictionary = Uh.string2buf(t.dictionary) : M_.call(t.dictionary) === "[object ArrayBuffer]" && (t.dictionary = new Uint8Array(t.dictionary)), t.raw && (n = k_.inflateSetDictionary(this.strm, t.dictionary), n !== F_)))) throw Error(ym[n]);
+	t.raw && t.windowBits >= 0 && t.windowBits < 16 && (t.windowBits = -t.windowBits, t.windowBits === 0 && (t.windowBits = -15)), t.windowBits >= 0 && t.windowBits < 16 && !(e && e.windowBits) && (t.windowBits += 32), t.windowBits > 15 && t.windowBits < 48 && (t.windowBits & 15 || (t.windowBits |= 15)), this.err = 0, this.msg = "", this.ended = !1, this.chunks = [], this.strm = new lg(), this.strm.avail_out = 0;
+	let n = q_.inflateInit2(this.strm, t.windowBits);
+	if (n !== $_ || (this.header = new Y_(), q_.inflateGetHeader(this.strm, this.header), t.dictionary && (typeof t.dictionary == "string" ? t.dictionary = sg.string2buf(t.dictionary) : X_.call(t.dictionary) === "[object ArrayBuffer]" && (t.dictionary = new Uint8Array(t.dictionary)), t.raw && (n = q_.inflateSetDictionary(this.strm, t.dictionary), n !== $_)))) throw Error(Lm[n]);
 }
-U_.prototype.push = function(e, t) {
+sv.prototype.push = function(e, t) {
 	let n = this.strm, r = this.options.chunkSize, i = this.options.dictionary, a, o, s;
 	if (this.ended) return !1;
-	for (o = t === ~~t ? t : t === !0 ? P_ : N_, n.input = M_.call(e) === "[object ArrayBuffer]" ? new Uint8Array(e) : e, n.next_in = 0, n.avail_in = n.input.length;;) {
-		for (n.avail_out === 0 && (n.output = new Uint8Array(r), n.next_out = 0, n.avail_out = r), a = k_.inflate(n, o), a === L_ && i && (a = k_.inflateSetDictionary(n, i), a === F_ ? a = k_.inflate(n, o) : a === z_ && (a = L_)); n.avail_in > 0 && a === I_ && n.state.wrap & 2 && n.state.flags !== 0 && n.input[n.next_in] !== 0;) k_.inflateReset(n), a = k_.inflate(n, o);
+	for (o = t === ~~t ? t : t === !0 ? Q_ : Z_, n.input = X_.call(e) === "[object ArrayBuffer]" ? new Uint8Array(e) : e, n.next_in = 0, n.avail_in = n.input.length;;) {
+		for (n.avail_out === 0 && (n.output = new Uint8Array(r), n.next_out = 0, n.avail_out = r), a = q_.inflate(n, o), a === tv && i && (a = q_.inflateSetDictionary(n, i), a === $_ ? a = q_.inflate(n, o) : a === rv && (a = tv)); n.avail_in > 0 && a === ev && n.state.wrap & 2 && n.state.flags !== 0 && n.input[n.next_in] !== 0;) q_.inflateReset(n), a = q_.inflate(n, o);
 		switch (a) {
-			case R_:
-			case z_:
-			case L_:
-			case B_: return this.onEnd(a), this.ended = !0, !1;
+			case nv:
+			case rv:
+			case tv:
+			case iv: return this.onEnd(a), this.ended = !0, !1;
 		}
-		if (s = n.avail_out, n.next_out && (n.avail_out === 0 || a === I_ || o > 0)) {
+		if (s = n.avail_out, n.next_out && (n.avail_out === 0 || a === ev || o > 0)) {
 			if (this.options.to === "string") {
-				let e = Uh.utf8border(n.output, n.next_out), t = n.next_out - e, i = Uh.buf2string(n.output, e);
+				let e = sg.utf8border(n.output, n.next_out), t = n.next_out - e, i = sg.buf2string(n.output, e);
 				n.next_out = t, n.avail_out = r - t, t && n.output.set(n.output.subarray(e, e + t), 0), this.onData(i);
 			} else this.onData(n.output.length === n.next_out ? n.output : n.output.subarray(0, n.next_out)), n.avail_out = 0, n.next_out = 0;
 		}
-		if (a !== F_ && a !== V_ || s !== 0) {
-			if (a === I_) return a = k_.inflateEnd(this.strm), this.onEnd(a), this.ended = !0, !0;
+		if (a !== $_ && a !== av || s !== 0) {
+			if (a === ev) return a = q_.inflateEnd(this.strm), this.onEnd(a), this.ended = !0, !0;
 			if (n.avail_in === 0) {
-				if (o === P_) return a = k_.inflateEnd(this.strm), this.onEnd(a === F_ ? V_ : a), this.ended = !0, !1;
+				if (o === Q_) return a = q_.inflateEnd(this.strm), this.onEnd(a === $_ ? av : a), this.ended = !0, !1;
 				break;
 			}
 		}
 	}
 	return !0;
-}, U_.prototype.onData = function(e) {
+}, sv.prototype.onData = function(e) {
 	this.chunks.push(e);
-}, U_.prototype.onEnd = function(e) {
-	e === F_ && (this.result = this.options.to === "string" ? this.chunks.join("") : Rh.flattenChunks(this.chunks)), this.chunks = [], this.err = e, this.msg = this.strm.msg;
+}, sv.prototype.onEnd = function(e) {
+	e === $_ && (this.result = this.options.to === "string" ? this.chunks.join("") : ng.flattenChunks(this.chunks)), this.chunks = [], this.err = e, this.msg = this.strm.msg;
 };
-function W_(e, t) {
-	let n = new U_(t);
-	if (n.push(e, !0), n.err) throw n.msg || ym[n.err];
+function cv(e, t) {
+	let n = new sv(t);
+	if (n.push(e, !0), n.err) throw n.msg || Lm[n.err];
 	return n.result;
 }
-function G_(e, t) {
-	return t ||= {}, t.raw = !0, W_(e, t);
+function lv(e, t) {
+	return t ||= {}, t.raw = !0, cv(e, t);
 }
-var K_ = {
-	Inflate: U_,
-	inflate: W_,
-	inflateRaw: G_,
-	ungzip: W_,
-	constants: bm
-}, { Deflate: q_, deflate: J_, deflateRaw: Y_, gzip: X_ } = sg, { Inflate: Z_, inflate: Q_, inflateRaw: $_, ungzip: ev } = K_, tv = J_, nv = Z_, rv = 2001684038, iv = 44, av = 20, ov = 12, sv = 16;
-function cv(e, { maxUncompressedBytes: t = 268435456 } = {}) {
+var uv = {
+	Inflate: sv,
+	inflate: cv,
+	inflateRaw: lv,
+	ungzip: cv,
+	constants: Rm
+}, { Deflate: dv, deflate: fv, deflateRaw: pv, gzip: mv } = Tg, { Inflate: hv, inflate: gv, inflateRaw: _v, ungzip: vv } = uv, yv = fv, bv = hv, xv = 2001684038, Sv = 44, Cv = 20, wv = 12, Tv = 16;
+function Ev(e, { maxUncompressedBytes: t = 268435456 } = {}) {
 	if (!Number.isSafeInteger(t) || t < 1) throw Error("Invalid decompression budget.");
 	if (e.byteLength < 44) throw Error("Truncated WOFF1 header.");
 	let n = new DataView(e), r = new Uint8Array(e);
-	if (n.getUint32(0) !== rv) throw Error("Invalid WOFF1 signature");
+	if (n.getUint32(0) !== xv) throw Error("Invalid WOFF1 signature");
 	let i = n.getUint32(4), a = n.getUint16(12), o = n.getUint32(24), s = n.getUint32(28), c = n.getUint32(36), l = n.getUint32(40);
 	if (44 + a * 20 > e.byteLength) throw Error("WOFF1 directory outside input bounds.");
 	if (n.getUint32(16) > t || n.getUint32(32) > t) throw Error("WOFF1 output exceeds decompression budget.");
 	for (let [t, n] of [[o, s], [c, l]]) if (t > e.byteLength || n > e.byteLength - t) throw Error("WOFF1 ancillary data range outside input bounds.");
-	let u = [], d = iv;
+	let u = [], d = Sv;
 	for (let e = 0; e < a; e++) u.push({
 		tag: String.fromCharCode(n.getUint8(d), n.getUint8(d + 1), n.getUint8(d + 2), n.getUint8(d + 3)),
 		offset: n.getUint32(d + 4),
 		compLength: n.getUint32(d + 8),
 		origLength: n.getUint32(d + 12),
 		origChecksum: n.getUint32(d + 16)
-	}), d += av;
+	}), d += Cv;
 	let f = 12 + 16 * a;
 	for (let n of u) {
 		if (n.offset > e.byteLength || n.compLength > e.byteLength - n.offset || n.compLength > n.origLength) throw Error(`WOFF1 table ${n.tag} has an invalid range or length.`);
 		if (f += n.origLength + 3 - (n.origLength + 3) % 4, f > t) throw Error("WOFF1 output exceeds decompression budget.");
 	}
 	let p = (e, t) => {
-		let n = new nv(), r = [], i = 0;
+		let n = new bv(), r = [], i = 0;
 		if (n.onData = (e) => {
 			if (i += e.length, i > t) throw Error("WOFF1 decompression output exceeds declared length or budget.");
 			r.push(e);
@@ -14127,7 +14256,7 @@ function cv(e, { maxUncompressedBytes: t = 268435456 } = {}) {
 			length: e.origLength,
 			paddedLength: e.origLength + (4 - e.origLength % 4) % 4
 		};
-	}), h = ov + a * sv, g = h + (4 - h % 4) % 4, { searchRange: _, entrySelector: v, rangeShift: y } = uv(a), b = g;
+	}), h = wv + a * Tv, g = h + (4 - h % 4) % 4, { searchRange: _, entrySelector: v, rangeShift: y } = Ov(a), b = g;
 	for (let e of m) b += e.paddedLength;
 	let x = new ArrayBuffer(b), S = new DataView(x), C = new Uint8Array(x);
 	S.setUint32(0, i), S.setUint16(4, a), S.setUint16(6, _), S.setUint16(8, v), S.setUint16(10, y);
@@ -14136,7 +14265,7 @@ function cv(e, { maxUncompressedBytes: t = 268435456 } = {}) {
 		originalIndex: t
 	})).sort((e, t) => e.tag < t.tag ? -1 : +(e.tag > t.tag));
 	for (let e = 0; e < w.length; e++) {
-		let t = w[e], n = ov + e * sv;
+		let t = w[e], n = wv + e * Tv;
 		for (let e = 0; e < 4; e++) S.setUint8(n + e, t.tag.charCodeAt(e));
 		S.setUint32(n + 4, t.checksum), S.setUint32(n + 8, g), S.setUint32(n + 12, t.length), C.set(t.data, g), g += t.paddedLength;
 	}
@@ -14149,10 +14278,10 @@ function cv(e, { maxUncompressedBytes: t = 268435456 } = {}) {
 		privateData: E
 	};
 }
-function lv(e, t = null, n = null) {
+function Dv(e, t = null, n = null) {
 	let r = new DataView(e), i = new Uint8Array(e), a = r.getUint32(0), o = r.getUint16(4), s = [];
 	for (let e = 0; e < o; e++) {
-		let t = ov + e * sv;
+		let t = wv + e * Tv;
 		s.push({
 			tag: String.fromCharCode(r.getUint8(t), r.getUint8(t + 1), r.getUint8(t + 2), r.getUint8(t + 3)),
 			checksum: r.getUint32(t + 4),
@@ -14161,7 +14290,7 @@ function lv(e, t = null, n = null) {
 		});
 	}
 	let c = s.map((e) => {
-		let t = i.subarray(e.offset, e.offset + e.length), n = tv(t), r = n.length < e.length;
+		let t = i.subarray(e.offset, e.offset + e.length), n = yv(t), r = n.length < e.length;
 		return {
 			tag: e.tag,
 			origChecksum: e.checksum,
@@ -14170,27 +14299,27 @@ function lv(e, t = null, n = null) {
 			compLength: r ? n.length : e.length
 		};
 	}), l = null, u = 0;
-	t && t.length > 0 && (u = t.length, l = tv(t));
-	let d = iv + o * av;
+	t && t.length > 0 && (u = t.length, l = yv(t));
+	let d = Sv + o * Cv;
 	d += (4 - d % 4) % 4;
 	for (let e of c) e.woffOffset = d, d += e.compLength, d += (4 - d % 4) % 4;
 	let f = 0, p = 0;
 	l && (f = d, p = l.length, d += p, d += (4 - d % 4) % 4);
 	let m = 0, h = 0;
 	n && n.length > 0 && (m = d, h = n.length, d += h);
-	let g = d, _ = ov + o * sv;
+	let g = d, _ = wv + o * Tv;
 	for (let e of c) _ += e.origLength + (4 - e.origLength % 4) % 4;
 	let v = new ArrayBuffer(g), y = new DataView(v), b = new Uint8Array(v);
-	y.setUint32(0, rv), y.setUint32(4, a), y.setUint32(8, g), y.setUint16(12, o), y.setUint16(14, 0), y.setUint32(16, _), y.setUint16(20, 0), y.setUint16(22, 0), y.setUint32(24, f), y.setUint32(28, p), y.setUint32(32, u), y.setUint32(36, m), y.setUint32(40, h);
+	y.setUint32(0, xv), y.setUint32(4, a), y.setUint32(8, g), y.setUint16(12, o), y.setUint16(14, 0), y.setUint32(16, _), y.setUint16(20, 0), y.setUint16(22, 0), y.setUint32(24, f), y.setUint32(28, p), y.setUint32(32, u), y.setUint32(36, m), y.setUint32(40, h);
 	for (let e = 0; e < c.length; e++) {
-		let t = c[e], n = iv + e * av;
+		let t = c[e], n = Sv + e * Cv;
 		for (let e = 0; e < 4; e++) y.setUint8(n + e, t.tag.charCodeAt(e));
 		y.setUint32(n + 4, t.woffOffset), y.setUint32(n + 8, t.compLength), y.setUint32(n + 12, t.origLength), y.setUint32(n + 16, t.origChecksum);
 	}
 	for (let e of c) b.set(e.data, e.woffOffset);
 	return l && b.set(l, f), n && n.length > 0 && b.set(n, m), v;
 }
-function uv(e) {
+function Ov(e) {
 	let t = 1, n = 0;
 	for (; t * 2 <= e;) t *= 2, n++;
 	t *= 16;
@@ -14203,15 +14332,15 @@ function uv(e) {
 }
 //#endregion
 //#region src/woff/woff2.js
-var dv = null, fv = null;
-async function pv() {
-	if (!fv) try {
+var kv = null, Av = null;
+async function jv() {
+	if (!Av) try {
 		let { brotliCompressSync: e, brotliDecompressSync: t } = await import("node:zlib");
 		if (typeof e != "function" || typeof t != "function") throw Error("node:zlib brotli functions unavailable");
-		dv = (t) => new Uint8Array(e(t)), fv = (e, n) => new Uint8Array(t(e, { maxOutputLength: n }));
+		kv = (t) => new Uint8Array(e(t)), Av = (e, n) => new Uint8Array(t(e, { maxOutputLength: n }));
 	} catch {
 		let e = await import("brotli-wasm"), t = await (e.default || e);
-		dv = t.compress, fv = (e, n) => {
+		kv = t.compress, Av = (e, n) => {
 			let r = new t.DecompressStream(), i = [], a = 0, o = 0;
 			try {
 				for (;;) {
@@ -14229,12 +14358,12 @@ async function pv() {
 		};
 	}
 }
-function mv() {
-	if (!fv) throw Error("WOFF2 support requires initialization. Call `await initWoff2()` before importing or exporting WOFF2 files.");
+function Mv() {
+	if (!Av) throw Error("WOFF2 support requires initialization. Call `await initWoff2()` before importing or exporting WOFF2 files.");
 }
-var hv = 2001684018, gv = 48, _v = 12, vv = 16, yv = /* @__PURE__ */ "cmap.head.hhea.hmtx.maxp.name.OS/2.post.cvt .fpgm.glyf.loca.prep.CFF .VORG.EBDT.EBLC.gasp.hdmx.kern.LTSH.PCLT.VDMX.vhea.vmtx.BASE.GDEF.GPOS.GSUB.EBSC.JSTF.MATH.CBDT.CBLC.COLR.CPAL.SVG .sbix.acnt.avar.bdat.bloc.bsln.cvar.fdsc.feat.fmtx.fvar.gvar.hsty.just.lcar.mort.morx.opbd.prop.trak.Zapf.Silf.Glat.Gloc.Feat.Sill".split("."), bv = /* @__PURE__ */ new Map();
-for (let e = 0; e < yv.length; e++) bv.set(yv[e], e);
-function xv(e, t) {
+var Nv = 2001684018, Pv = 48, Fv = 12, Iv = 16, Lv = /* @__PURE__ */ "cmap.head.hhea.hmtx.maxp.name.OS/2.post.cvt .fpgm.glyf.loca.prep.CFF .VORG.EBDT.EBLC.gasp.hdmx.kern.LTSH.PCLT.VDMX.vhea.vmtx.BASE.GDEF.GPOS.GSUB.EBSC.JSTF.MATH.CBDT.CBLC.COLR.CPAL.SVG .sbix.acnt.avar.bdat.bloc.bsln.cvar.fdsc.feat.fmtx.fvar.gvar.hsty.just.lcar.mort.morx.opbd.prop.trak.Zapf.Silf.Glat.Gloc.Feat.Sill".split("."), Rv = /* @__PURE__ */ new Map();
+for (let e = 0; e < Lv.length; e++) Rv.set(Lv[e], e);
+function zv(e, t) {
 	let n = 0;
 	for (let r = 0; r < 5; r++) {
 		let i = e[t + r];
@@ -14247,7 +14376,7 @@ function xv(e, t) {
 	}
 	throw Error("UIntBase128: exceeds 5 bytes");
 }
-function Sv(e) {
+function Bv(e) {
 	let t = [], n = e >>> 0, r = [];
 	do
 		r.push(n & 127), n >>>= 7;
@@ -14256,7 +14385,7 @@ function Sv(e) {
 	for (let e = 0; e < r.length; e++) t.push(e < r.length - 1 ? r[e] | 128 : r[e]);
 	return t;
 }
-function Cv(e, t) {
+function Vv(e, t) {
 	let n = e[t];
 	return n === 253 ? {
 		value: e[t + 1] << 8 | e[t + 2],
@@ -14272,8 +14401,8 @@ function Cv(e, t) {
 		bytesRead: 1
 	};
 }
-var wv = Tv();
-function Tv() {
+var Hv = Uv();
+function Uv() {
 	let e = [];
 	for (let t = 0; t < 10; t++) e.push({
 		xBits: 0,
@@ -14341,8 +14470,8 @@ function Tv() {
 	});
 	return e;
 }
-function Ev(e, t, n) {
-	let r = e & 127, i = !(e & 128), a = wv[r], o = 0, s = 0, c = n;
+function Wv(e, t, n) {
+	let r = e & 127, i = !(e & 128), a = Hv[r], o = 0, s = 0, c = n;
 	if (a.xBits === 0 && a.yBits === 8) s = a.ySign * (t[c++] + a.deltaY);
 	else if (a.xBits === 8 && a.yBits === 0) o = a.xSign * (t[c++] + a.deltaX);
 	else if (a.xBits === 4 && a.yBits === 4) {
@@ -14360,11 +14489,11 @@ function Ev(e, t, n) {
 		bytesConsumed: c - n
 	};
 }
-function Dv(e, t, n, r, i, a, o, s, c) {
+function Gv(e, t, n, r, i, a, o, s, c) {
 	let l = [];
-	zv(l, e), zv(l, i), zv(l, a), zv(l, o), zv(l, s);
-	for (let e of t) Bv(l, e);
-	Bv(l, r.length);
+	ry(l, e), ry(l, i), ry(l, a), ry(l, o), ry(l, s);
+	for (let e of t) iy(l, e);
+	iy(l, r.length);
 	for (let e = 0; e < r.length; e++) l.push(r[e]);
 	let u = [], d = [], f = [];
 	for (let e = 0; e < n.length; e++) {
@@ -14393,17 +14522,17 @@ function Dv(e, t, n, r, i, a, o, s, c) {
 	for (let e of f) l.push(e);
 	return l;
 }
-function Ov(e, t, n, r, i, a) {
+function Kv(e, t, n, r, i, a) {
 	let o = [];
-	zv(o, -1), zv(o, n), zv(o, r), zv(o, i), zv(o, a);
+	ry(o, -1), ry(o, n), ry(o, r), ry(o, i), ry(o, a);
 	for (let t = 0; t < e.length; t++) o.push(e[t]);
 	if (t && t.length > 0) {
-		Bv(o, t.length);
+		iy(o, t.length);
 		for (let e = 0; e < t.length; e++) o.push(t[e]);
 	}
 	return o;
 }
-function kv(e, t) {
+function qv(e, t) {
 	let n = e, r = 0, i = n[r] << 8 | n[r + 1];
 	if (r += 2, i !== 0) throw Error("WOFF2 glyf transform: reserved != 0");
 	let a = n[r] << 8 | n[r + 1];
@@ -14412,19 +14541,19 @@ function kv(e, t) {
 	r += 2;
 	let s = n[r] << 8 | n[r + 1];
 	r += 2;
-	let c = Lv(n, r);
+	let c = ty(n, r);
 	r += 4;
-	let l = Lv(n, r);
+	let l = ty(n, r);
 	r += 4;
-	let u = Lv(n, r);
+	let u = ty(n, r);
 	r += 4;
-	let d = Lv(n, r);
+	let d = ty(n, r);
 	r += 4;
-	let f = Lv(n, r);
+	let f = ty(n, r);
 	r += 4;
-	let p = Lv(n, r);
+	let p = ty(n, r);
 	r += 4;
-	let m = Lv(n, r);
+	let m = ty(n, r);
 	r += 4;
 	let h = r, g = h + c, _ = g + l, v = _ + u, y = v + d, b = y + f, x = b + p, S = 4 * Math.floor((o + 31) / 32), C = b, w = C + S;
 	function T(e) {
@@ -14437,40 +14566,40 @@ function kv(e, t) {
 		let t = e >> 3, r = 7 - (e & 7);
 		return !!(n[D + t] & 1 << r);
 	}
-	let ee = h, te = g, ne = _, k = v, re = y, A = w, ie = x, ae = [], oe = [0], se = 0;
+	let k = h, ee = g, te = _, ne = v, re = y, A = w, ie = x, ae = [], oe = [0], se = 0;
 	for (let e = 0; e < o; e++) {
-		let t = Rv(n, ee);
-		if (ee += 2, t === 0) {
+		let t = ny(n, k);
+		if (k += 2, t === 0) {
 			ae.push(null), oe.push(se);
 			continue;
 		}
 		if (t > 0) {
 			let r = [], i = 0;
 			for (let e = 0; e < t; e++) {
-				let { value: e, bytesRead: t } = Cv(n, te);
-				te += t, i += e, r.push(i - 1);
+				let { value: e, bytesRead: t } = Vv(n, ee);
+				ee += t, i += e, r.push(i - 1);
 			}
 			let a = [];
 			for (let e = 0; e < i; e++) {
-				let e = n[ne++], { dx: t, dy: r, onCurve: i, bytesConsumed: o } = Ev(e, n, k);
-				k += o, a.push({
+				let e = n[te++], { dx: t, dy: r, onCurve: i, bytesConsumed: o } = Wv(e, n, ne);
+				ne += o, a.push({
 					dx: t,
 					dy: r,
 					onCurve: i
 				});
 			}
-			let { value: o, bytesRead: s } = Cv(n, k);
-			k += s;
+			let { value: o, bytesRead: s } = Vv(n, ne);
+			ne += s;
 			let c = n.subarray(ie, ie + o);
 			ie += o;
 			let l, u, d, f;
-			if (T(e)) l = Rv(n, A), A += 2, u = Rv(n, A), A += 2, d = Rv(n, A), A += 2, f = Rv(n, A), A += 2;
+			if (T(e)) l = ny(n, A), A += 2, u = ny(n, A), A += 2, d = ny(n, A), A += 2, f = ny(n, A), A += 2;
 			else {
 				let e = 0, t = 0;
 				l = 32767, u = 32767, d = -32768, f = -32768;
 				for (let n of a) e += n.dx, t += n.dy, e < l && (l = e), e > d && (d = e), t < u && (u = t), t > f && (f = t);
 			}
-			let p = Dv(t, r, a, c, l, u, d, f, O(e));
+			let p = Gv(t, r, a, c, l, u, d, f, O(e));
 			ae.push(p);
 			let m = p.length + (p.length % 2 ? 1 : 0);
 			se += m, oe.push(se);
@@ -14482,18 +14611,18 @@ function kv(e, t) {
 			}
 			let r = n.subarray(e, re), i = /* @__PURE__ */ new Uint8Array();
 			if (t) {
-				let { value: e, bytesRead: t } = Cv(n, k);
-				k += t, i = n.subarray(ie, ie + e), ie += e;
+				let { value: e, bytesRead: t } = Vv(n, ne);
+				ne += t, i = n.subarray(ie, ie + e), ie += e;
 			}
-			let a = Rv(n, A);
+			let a = ny(n, A);
 			A += 2;
-			let o = Rv(n, A);
+			let o = ny(n, A);
 			A += 2;
-			let s = Rv(n, A);
+			let s = ny(n, A);
 			A += 2;
-			let c = Rv(n, A);
+			let c = ny(n, A);
 			A += 2;
-			let l = Ov(r, i, a, o, s, c);
+			let l = Kv(r, i, a, o, s, c);
 			ae.push(l);
 			let u = l.length + (l.length % 2 ? 1 : 0);
 			se += u, oe.push(se);
@@ -14510,15 +14639,15 @@ function kv(e, t) {
 		indexFormat: s
 	};
 }
-function Av(e, t, n, r, i) {
+function Jv(e, t, n, r, i) {
 	let a = e, o = 0, s = a[o++], c = !(s & 1), l = !(s & 2), u = [];
 	for (let e = 0; e < t; e++) u.push(a[o] << 8 | a[o + 1]), o += 2;
 	let d = [];
-	if (c) for (let e = 0; e < t; e++) d.push(Rv(a, o)), o += 2;
-	else for (let e = 0; e < t; e++) d.push(jv(r, i, e));
+	if (c) for (let e = 0; e < t; e++) d.push(ny(a, o)), o += 2;
+	else for (let e = 0; e < t; e++) d.push(Yv(r, i, e));
 	let f = n - t, p = [];
-	if (l) for (let e = 0; e < f; e++) p.push(Rv(a, o)), o += 2;
-	else for (let e = 0; e < f; e++) p.push(jv(r, i, t + e));
+	if (l) for (let e = 0; e < f; e++) p.push(ny(a, o)), o += 2;
+	else for (let e = 0; e < f; e++) p.push(Yv(r, i, t + e));
 	let m = t * 4 + f * 2, h = new Uint8Array(m), g = 0;
 	for (let e = 0; e < t; e++) {
 		h[g++] = u[e] >> 8 & 255, h[g++] = u[e] & 255;
@@ -14531,11 +14660,11 @@ function Av(e, t, n, r, i) {
 	}
 	return h;
 }
-function jv(e, t, n) {
+function Yv(e, t, n) {
 	let r = t[n];
-	return r === t[n + 1] ? 0 : Rv(e, r + 2);
+	return r === t[n + 1] ? 0 : ny(e, r + 2);
 }
-function Mv(e, t) {
+function Xv(e, t) {
 	if (t === 0) {
 		let t = new Uint8Array(e.length * 2);
 		for (let n = 0; n < e.length; n++) {
@@ -14551,8 +14680,8 @@ function Mv(e, t) {
 	}
 	return n;
 }
-function Nv(e, { maxUncompressedBytes: t = 268435456, maxTables: n = 4096, maxFonts: r = 64 } = {}) {
-	mv();
+function Zv(e, { maxUncompressedBytes: t = 268435456, maxTables: n = 4096, maxFonts: r = 64 } = {}) {
+	Mv();
 	for (let [e, t] of Object.entries({
 		maxTables: n,
 		maxFonts: r
@@ -14560,22 +14689,22 @@ function Nv(e, { maxUncompressedBytes: t = 268435456, maxTables: n = 4096, maxFo
 	if (!Number.isSafeInteger(t) || t < 1) throw Error("Invalid decompression budget.");
 	if (e.byteLength < 48) throw Error("Truncated WOFF2 header.");
 	let i = new Uint8Array(e), a = new DataView(e);
-	if (a.getUint32(0) !== hv) throw Error("Invalid WOFF2 signature");
+	if (a.getUint32(0) !== Nv) throw Error("Invalid WOFF2 signature");
 	let o = a.getUint32(4), s = a.getUint16(12);
 	if (s > n) throw Error("WOFF2 table count exceeds maxTables.");
 	let c = a.getUint32(20), l = a.getUint32(28), u = a.getUint32(32), d = a.getUint32(40), f = a.getUint32(44);
 	if (a.getUint32(16) > t || a.getUint32(36) > t) throw Error("WOFF2 output exceeds decompression budget.");
 	for (let [e, t] of [[l, u], [d, f]]) if (e > i.length || t > i.length - e) throw Error("WOFF2 ancillary range outside input bounds.");
-	let p = gv, m = [];
+	let p = Pv, m = [];
 	for (let e = 0; e < s; e++) {
 		if (p >= i.length) throw Error("Truncated WOFF2 directory.");
 		let e = i[p++], t = e & 63, n = e >> 6 & 3, r;
-		t === 63 ? (r = String.fromCharCode(i[p], i[p + 1], i[p + 2], i[p + 3]), p += 4) : r = yv[t];
-		let { value: a, bytesRead: o } = xv(i, p);
+		t === 63 ? (r = String.fromCharCode(i[p], i[p + 1], i[p + 2], i[p + 3]), p += 4) : r = Lv[t];
+		let { value: a, bytesRead: o } = zv(i, p);
 		p += o;
 		let s = a, c = r === "glyf" || r === "loca", l = r === "hmtx";
 		if (c && n === 0 || l && n === 1 || !c && !l && n !== 0) {
-			let { value: e, bytesRead: t } = xv(i, p);
+			let { value: e, bytesRead: t } = zv(i, p);
 			p += t, s = e;
 		}
 		r === "loca" && n === 0 && (s = 0), m.push({
@@ -14588,19 +14717,19 @@ function Nv(e, { maxUncompressedBytes: t = 268435456, maxTables: n = 4096, maxFo
 	}
 	let h = null;
 	if (o === 1953784678) {
-		let e = Lv(i, p);
+		let e = ty(i, p);
 		p += 4;
-		let { value: t, bytesRead: a } = Cv(i, p);
+		let { value: t, bytesRead: a } = Vv(i, p);
 		if (p += a, t < 1 || t > r) throw Error("WOFF2 collection count exceeds maxFonts or is empty.");
 		let o = [];
 		for (let e = 0; e < t; e++) {
-			let { value: e, bytesRead: t } = Cv(i, p);
+			let { value: e, bytesRead: t } = Vv(i, p);
 			if (p += t, e > n || e > s) throw Error("WOFF2 face table count exceeds maxTables or directory size.");
-			let r = Lv(i, p);
+			let r = ty(i, p);
 			p += 4;
 			let a = [];
 			for (let t = 0; t < e; t++) {
-				let { value: e, bytesRead: t } = Cv(i, p);
+				let { value: e, bytesRead: t } = Vv(i, p);
 				if (p += t, e >= s) throw Error("WOFF2 collection table index outside directory.");
 				a.push(e);
 			}
@@ -14621,7 +14750,7 @@ function Nv(e, { maxUncompressedBytes: t = 268435456, maxTables: n = 4096, maxFo
 	if (v > t) throw Error("WOFF2 transformed data exceeds decompression budget.");
 	if (p > i.length || c > i.length - p) throw Error("WOFF2 compressed data range outside input bounds.");
 	for (let [e, t] of [[l, u], [d, f]]) if (t && e < g + c) throw Error("WOFF2 ancillary range overlaps its directory or compressed font data.");
-	let y = fv(_, Math.max(1, v));
+	let y = Av(_, Math.max(1, v));
 	if (y.length !== v) throw Error("WOFF2 decompressed length does not match its directory.");
 	let b = 0, x = /* @__PURE__ */ new Map();
 	for (let e of m) {
@@ -14634,12 +14763,12 @@ function Nv(e, { maxUncompressedBytes: t = 268435456, maxTables: n = 4096, maxFo
 	let S = /* @__PURE__ */ new Map(), C = null, w = x.get("glyf"), T = x.get("loca");
 	if (w && w.entry.isTransformed) {
 		let e = T ? T.entry.origLength : 0;
-		C = kv(w.data, e), S.set("glyf", C.glyfBytes), S.set("loca", Mv(C.locaOffsets, C.indexFormat));
+		C = qv(w.data, e), S.set("glyf", C.glyfBytes), S.set("loca", Xv(C.locaOffsets, C.indexFormat));
 	}
 	let E = x.get("hmtx");
 	if (E && E.entry.isTransformed && C) {
 		let e = x.get("hhea"), t = x.get("maxp"), n = 0, r = 0;
-		e && (n = e.data[34] << 8 | e.data[35]), t && (r = t.data[4] << 8 | t.data[5]), S.set("hmtx", Av(E.data, n, r, C.glyfBytes, C.locaOffsets));
+		e && (n = e.data[34] << 8 | e.data[35]), t && (r = t.data[4] << 8 | t.data[5]), S.set("hmtx", Jv(E.data, n, r, C.glyfBytes, C.locaOffsets));
 	}
 	let D = [];
 	for (let e of m) {
@@ -14651,21 +14780,21 @@ function Nv(e, { maxUncompressedBytes: t = 268435456, maxTables: n = 4096, maxFo
 		});
 	}
 	let O;
-	O = h ? Fv(h, D, m) : Pv(o, D);
-	let ee = null;
+	O = h ? $v(h, D, m) : Qv(o, D);
+	let k = null;
 	if (l && u) {
 		let e = i.subarray(l, l + u);
-		ee = fv(e, Math.max(1, a.getUint32(36)));
+		k = Av(e, Math.max(1, a.getUint32(36)));
 	}
-	let te = null;
-	return d && f && (te = i.slice(d, d + f)), {
+	let ee = null;
+	return d && f && (ee = i.slice(d, d + f)), {
 		sfnt: O.buffer,
-		metadata: ee,
-		privateData: te
+		metadata: k,
+		privateData: ee
 	};
 }
-function Pv(e, t) {
-	let n = t.length, { searchRange: r, entrySelector: i, rangeShift: a } = Vv(n), o = _v + n * vv, s = o + (4 - o % 4) % 4, c = t.map((e, t) => ({
+function Qv(e, t) {
+	let n = t.length, { searchRange: r, entrySelector: i, rangeShift: a } = ay(n), o = Fv + n * Iv, s = o + (4 - o % 4) % 4, c = t.map((e, t) => ({
 		...e,
 		index: t
 	})).sort((e, t) => e.tag < t.tag ? -1 : +(e.tag > t.tag)), l = s;
@@ -14673,19 +14802,19 @@ function Pv(e, t) {
 	let u = new Uint8Array(l), d = new DataView(u.buffer);
 	d.setUint32(0, e), d.setUint16(4, n), d.setUint16(6, r), d.setUint16(8, i), d.setUint16(10, a);
 	for (let e = 0; e < c.length; e++) {
-		let t = c[e], n = _v + e * vv;
+		let t = c[e], n = Fv + e * Iv;
 		for (let e = 0; e < 4; e++) u[n + e] = t.tag.charCodeAt(e);
 		let r = t.tag === "head" ? Uint8Array.from(t.data) : t.data;
 		t.tag === "head" && r.length >= 12 && r.fill(0, 8, 12);
-		let i = Hv(r);
+		let i = oy(r);
 		d.setUint32(n + 4, i), d.setUint32(n + 8, s), d.setUint32(n + 12, t.length), u.set(t.data instanceof Uint8Array ? t.data : new Uint8Array(t.data), s), s += t.length + (4 - t.length % 4) % 4;
 	}
-	return Uv(u, c), u;
+	return sy(u, c), u;
 }
-function Fv(e, t, n) {
+function $v(e, t, n) {
 	let r = [];
 	for (let n of e.fonts) {
-		let e = n.tableIndices.map((e) => t[e]), i = Pv(n.flavor, e);
+		let e = n.tableIndices.map((e) => t[e]), i = Qv(n.flavor, e);
 		r.push(i);
 	}
 	let i = r.length, a = 12 + i * 4;
@@ -14698,11 +14827,11 @@ function Fv(e, t, n) {
 	for (let e = 0; e < i; e++) c.set(r[e], o[e]);
 	return c;
 }
-function Iv(e, t = null, n = null) {
-	mv();
+function ey(e, t = null, n = null) {
+	Mv();
 	let r = new DataView(e), i = new Uint8Array(e), a = r.getUint32(0), o = r.getUint16(4), s = [];
 	for (let e = 0; e < o; e++) {
-		let t = _v + e * vv, n = String.fromCharCode(r.getUint8(t), r.getUint8(t + 1), r.getUint8(t + 2), r.getUint8(t + 3));
+		let t = Fv + e * Iv, n = String.fromCharCode(r.getUint8(t), r.getUint8(t + 1), r.getUint8(t + 2), r.getUint8(t + 3));
 		s.push({
 			tag: n,
 			checksum: r.getUint32(t + 4),
@@ -14710,11 +14839,11 @@ function Iv(e, t = null, n = null) {
 			length: r.getUint32(t + 12)
 		});
 	}
-	let c = s.filter((e) => e.tag !== "DSIG"), l = [], u = [], d = _v + c.length * vv;
+	let c = s.filter((e) => e.tag !== "DSIG"), l = [], u = [], d = Fv + c.length * Iv;
 	for (let e of c) {
-		let t = i.subarray(e.offset, e.offset + e.length), n = bv.get(e.tag), r = e.tag === "glyf" || e.tag === "loca" ? 3 : 0, a = [(n === void 0 ? 63 : n) | r << 6];
+		let t = i.subarray(e.offset, e.offset + e.length), n = Rv.get(e.tag), r = e.tag === "glyf" || e.tag === "loca" ? 3 : 0, a = [(n === void 0 ? 63 : n) | r << 6];
 		if (n === void 0) for (let t = 0; t < 4; t++) a.push(e.tag.charCodeAt(t));
-		a.push(...Sv(e.length)), l.push(a), u.push(t), d += e.length + (4 - e.length % 4) % 4;
+		a.push(...Bv(e.length)), l.push(a), u.push(t), d += e.length + (4 - e.length % 4) % 4;
 	}
 	let f = 0;
 	for (let e of u) f += e.length;
@@ -14722,36 +14851,36 @@ function Iv(e, t = null, n = null) {
 	for (let e of u) p.set(e, m), m += e.length;
 	let h = 0;
 	for (let e of c) e.tag === "head" && e.length >= 18 && (p[h + 16] |= 8), h += e.length;
-	let g = dv(p), _ = null, v = 0;
-	t && t.length > 0 && (v = t.length, _ = dv(t));
+	let g = kv(p), _ = null, v = 0;
+	t && t.length > 0 && (v = t.length, _ = kv(t));
 	let y = [];
 	for (let e of l) y.push(...e);
-	let b = gv + y.length, x = b;
+	let b = Pv + y.length, x = b;
 	b += g.length, b += (4 - b % 4) % 4;
 	let S = 0, C = 0;
 	_ && (b += (4 - b % 4) % 4, S = b, C = _.length, b += C);
 	let w = 0, T = 0;
 	n && n.length > 0 && (b += (4 - b % 4) % 4, w = b, T = n.length, b += T);
-	let E = b, D = new ArrayBuffer(E), O = new DataView(D), ee = new Uint8Array(D);
-	O.setUint32(0, hv), O.setUint32(4, a), O.setUint32(8, E), O.setUint16(12, c.length), O.setUint16(14, 0), O.setUint32(16, d), O.setUint32(20, g.length), O.setUint16(24, 0), O.setUint16(26, 0), O.setUint32(28, S), O.setUint32(32, C), O.setUint32(36, v), O.setUint32(40, w), O.setUint32(44, T);
-	for (let e = 0; e < y.length; e++) ee[gv + e] = y[e];
-	return ee.set(g instanceof Uint8Array ? g : new Uint8Array(g), x), _ && ee.set(_ instanceof Uint8Array ? _ : new Uint8Array(_), S), n && n.length > 0 && ee.set(n, w), D;
+	let E = b, D = new ArrayBuffer(E), O = new DataView(D), k = new Uint8Array(D);
+	O.setUint32(0, Nv), O.setUint32(4, a), O.setUint32(8, E), O.setUint16(12, c.length), O.setUint16(14, 0), O.setUint32(16, d), O.setUint32(20, g.length), O.setUint16(24, 0), O.setUint16(26, 0), O.setUint32(28, S), O.setUint32(32, C), O.setUint32(36, v), O.setUint32(40, w), O.setUint32(44, T);
+	for (let e = 0; e < y.length; e++) k[Pv + e] = y[e];
+	return k.set(g instanceof Uint8Array ? g : new Uint8Array(g), x), _ && k.set(_ instanceof Uint8Array ? _ : new Uint8Array(_), S), n && n.length > 0 && k.set(n, w), D;
 }
-function Lv(e, t) {
+function ty(e, t) {
 	return (e[t] << 24 | e[t + 1] << 16 | e[t + 2] << 8 | e[t + 3]) >>> 0;
 }
-function Rv(e, t) {
+function ny(e, t) {
 	let n = e[t] << 8 | e[t + 1];
 	return n > 32767 ? n - 65536 : n;
 }
-function zv(e, t) {
+function ry(e, t) {
 	let n = t & 65535;
 	e.push(n >> 8 & 255, n & 255);
 }
-function Bv(e, t) {
+function iy(e, t) {
 	e.push(t >> 8 & 255, t & 255);
 }
-function Vv(e) {
+function ay(e) {
 	let t = 1, n = 0;
 	for (; t * 2 <= e;) t *= 2, n++;
 	t *= 16;
@@ -14762,17 +14891,17 @@ function Vv(e) {
 		rangeShift: r
 	};
 }
-function Hv(e) {
+function oy(e) {
 	let t = 0, n = e.length, r = n + (4 - n % 4) % 4;
 	for (let n = 0; n < r; n += 4) t = t + ((e[n] || 0) << 24 | (e[n + 1] || 0) << 16 | (e[n + 2] || 0) << 8 | (e[n + 3] || 0)) >>> 0;
 	return t;
 }
-function Uv(e, t) {
+function sy(e, t) {
 	let n = -1;
 	for (let r of t) if (r.tag === "head") {
 		let t = e[4] << 8 | e[5];
 		for (let r = 0; r < t; r++) {
-			let t = _v + r * vv;
+			let t = Fv + r * Iv;
 			if (String.fromCharCode(e[t], e[t + 1], e[t + 2], e[t + 3]) === "head") {
 				n = e[t + 8] << 24 | e[t + 9] << 16 | e[t + 10] << 8 | e[t + 11];
 				break;
@@ -14782,67 +14911,67 @@ function Uv(e, t) {
 	}
 	if (n < 0) return;
 	e[n + 8] = 0, e[n + 9] = 0, e[n + 10] = 0, e[n + 11] = 0;
-	let r = 2981146554 - Hv(e) >>> 0;
+	let r = 2981146554 - oy(e) >>> 0;
 	e[n + 8] = r >> 24 & 255, e[n + 9] = r >> 16 & 255, e[n + 10] = r >> 8 & 255, e[n + 11] = r & 255;
 }
 //#endregion
 //#region src/export.js
-var Wv = {
-	cmap: Cr,
-	head: hl,
-	hhea: vl,
-	HVAR: Ol,
-	hmtx: bl,
-	maxp: wu,
-	MVAR: Pu,
-	name: Gu,
-	hdmx: dl,
-	BASE: Qo,
-	JSTF: Bl,
-	MATH: vu,
-	MERG: Eu,
-	meta: Au,
-	DSIG: zs,
-	LTSH: hu,
-	CBLC: xs,
-	CBDT: ds,
-	"OS/2": Zu,
-	kern: nu,
-	PCLT: ed,
-	VDMX: Od,
-	post: sd,
-	STAT: yd,
-	"CFF ": ja,
-	CFF2: Ua,
-	VORG: Ja,
-	fvar: $s,
+var cy = {
+	cmap: wr,
+	head: Gl,
+	hhea: Jl,
+	HVAR: iu,
+	hmtx: Xl,
+	maxp: ed,
+	MVAR: ud,
+	name: Jr,
+	hdmx: Vl,
+	BASE: Os,
+	JSTF: gu,
+	MATH: Ju,
+	MERG: nd,
+	meta: od,
+	DSIG: hc,
+	LTSH: Gu,
+	CBLC: Zs,
+	CBDT: Vs,
+	"OS/2": _d,
+	kern: Mu,
+	PCLT: bd,
+	VDMX: Jd,
+	post: Dd,
+	STAT: zd,
+	"CFF ": so,
+	CFF2: bo,
+	VORG: To,
+	fvar: kc,
 	avar: sr,
-	loca: lp,
-	glyf: Xf,
-	gvar: op,
-	GDEF: ac,
-	GPOS: Ac,
-	GSUB: el,
-	"cvt ": xf,
-	cvar: yf,
-	fpgm: Cf,
-	prep: dp,
-	gasp: Tf,
-	vhea: Nd,
-	VVAR: Ud,
-	vmtx: Fd,
-	COLR: Ns,
-	CPAL: Fs,
-	EBDT: Hs,
-	EBLC: Ws,
-	EBSC: qs,
-	bloc: js,
-	bdat: vs,
-	sbix: fd,
-	ltag: pu,
-	"SVG ": Sd
-}, Gv = 12, Kv = 16;
-function qv(e, t) {
+	loca: Xr,
+	glyf: gp,
+	gvar: Ep,
+	GDEF: Fc,
+	GPOS: ol,
+	GSUB: Al,
+	"cvt ": Vf,
+	cvar: zf,
+	fpgm: Uf,
+	prep: kp,
+	gasp: Gf,
+	vhea: $d,
+	VVAR: uf,
+	vmtx: tf,
+	COLR: lc,
+	CPAL: dc,
+	EBDT: vc,
+	EBLC: bc,
+	EBSC: Cc,
+	bloc: sc,
+	bdat: Js,
+	sbix: Md,
+	ltag: Uu,
+	"SVG ": Hd
+}, ly = 12, uy = 16;
+function dy(e, t) {
 	let n = e.padEnd(4, " "), r = t.padEnd(4, " ");
 	for (let e = 0; e < 4; e++) {
 		let t = n.charCodeAt(e) - r.charCodeAt(e);
@@ -14850,7 +14979,7 @@ function qv(e, t) {
 	}
 	return 0;
 }
-function Jv(e) {
+function fy(e) {
 	let t = 0, n = e.length, r = n & -4, i = new DataView(e.buffer, e.byteOffset, e.byteLength);
 	for (let e = 0; e < r; e += 4) t = t + i.getUint32(e) >>> 0;
 	if (n & 3) {
@@ -14860,69 +14989,66 @@ function Jv(e) {
 	}
 	return t;
 }
-var Yv = /* @__PURE__ */ new Set([
+var py = /* @__PURE__ */ new Set([
 	"sfnt",
 	"woff",
 	"woff2",
 	"cff",
 	"ttf",
 	"otf"
-]), Xv = {
+]), my = {
 	ttf: "truetype",
 	otf: "cff"
 };
-function Zv(e) {
+function hy(e) {
 	if (e._standalone === "cff") return "cff";
 	let t = e._woff?.version;
 	return t === 2 ? "woff2" : t === 1 ? "woff" : "sfnt";
 }
-function Qv(e, t = {}) {
+function gy(e, t = {}) {
 	if (!e || typeof e != "object") throw TypeError("exportFont expects a font data object");
-	let n = t.format ? t.format.toLowerCase() : Zv(e);
-	if (!Yv.has(n)) throw Error(`Unknown export format "${n}". Supported: sfnt, woff, woff2, cff, ttf, otf.`);
-	if (Xv[n] && (e = Bt(e, Xv[n]), n = "sfnt"), ey(e)) {
+	let n = t.format ? t.format.toLowerCase() : hy(e);
+	if (!py.has(n)) throw Error(`Unknown export format "${n}". Supported: sfnt, woff, woff2, cff, ttf, otf.`);
+	if (my[n] && (e = Bt(e, my[n]), n = "sfnt"), vy(e)) {
 		if (n === "cff") throw Error("CFF export does not support font collections.");
-		if (t.split) return $v(e, n);
+		if (t.split) return _y(e, n);
 		if (n !== "sfnt") throw Error("Combined WOFF/WOFF2 collections are unsupported. Export each face separately.");
-		return ry(e);
+		return xy(e);
 	}
 	if (n === "cff") {
-		let t = ty(e).tables["CFF "];
-		if (!t) throw Error("CFF export requires CFF glyph data. This font uses TrueType outlines.");
-		let n = ja(t), r = new ArrayBuffer(n.length);
-		return new Uint8Array(r).set(n), r;
+		let t = yy(e), n = t.tables["CFF "];
+		if (!n) throw Error("CFF export requires CFF glyph data. This font uses TrueType outlines.");
+		let r = n._raw ?? ai(t).get("CFF ") ?? so(n), i = new ArrayBuffer(r.length);
+		return new Uint8Array(i).set(r), i;
 	}
-	let r = ny(ty(e), 0);
-	return n === "woff" ? lv(r, e._woff?.metadata ?? null, e._woff?.privateData ?? null) : n === "woff2" ? Iv(r, e._woff?.metadata ?? null, e._woff?.privateData ?? null) : r;
+	let r = yy(e), i = by(r, 0);
+	return n === "woff" ? ti(r, Dv(i, e._woff?.metadata ?? null, e._woff?.privateData ?? null), 20) : n === "woff2" ? ti(r, ey(i, e._woff?.metadata ?? null, e._woff?.privateData ?? null), 24) : i;
 }
-function $v(e, t) {
+function _y(e, t) {
 	let { fonts: n } = e;
 	if (!Array.isArray(n) || n.length === 0) throw Error("Collection split expects a non-empty fonts array");
-	return n.map((e) => {
-		let n = ny(ty(e), 0);
-		return t === "woff" ? lv(n) : t === "woff2" ? Iv(n) : n;
-	});
+	return n.map((e) => gy(e, { format: t }));
 }
-function ey(e) {
+function vy(e) {
 	return e.collection && e.collection.tag === "ttcf" && Array.isArray(e.fonts);
 }
-function ty(e) {
+function yy(e) {
 	if (e.header && e.tables && !(e.font && e.glyphs)) return e;
-	if (e._header && e.tables && e.font && e.glyphs) return ri(e);
+	if (e._header && e.tables && e.font && e.glyphs) return ni(e, Ni(e));
 	if (e._header && e.tables) return {
 		header: e._header,
 		tables: e.tables
 	};
-	if (e.font && e.glyphs) return ri(e);
+	if (e.font && e.glyphs) return Ni(e);
 	throw Error("exportFont: input must have { header, tables } or { font, glyphs }");
 }
-function ny(e, t) {
-	let { header: n, tables: r } = e, i = Object.keys(r).sort(qv), a = i.length, o = iy(r), s = i.map((e) => {
+function by(e, t) {
+	let { header: n, tables: r } = e, i = Object.keys(r).sort(dy), a = i.length, o = Sy(r, ai(e)), s = i.map((e) => {
 		let t = r[e], n;
 		if (o.has(e)) n = o.get(e);
 		else if (t._raw) n = t._raw;
 		else {
-			let r = Wv[e];
+			let r = cy[e];
 			if (!r) throw Error(`No writer registered for parsed table: ${e}`);
 			n = r(t);
 		}
@@ -14932,28 +15058,28 @@ function ny(e, t) {
 			data: i,
 			length: i.length,
 			paddedLength: i.length + (4 - i.length % 4) % 4,
-			checksum: Jv(i)
+			checksum: fy(i)
 		};
-	}), c = Gv + a * Kv, l = c + (4 - c % 4) % 4;
+	}), c = ly + a * uy, l = c + (4 - c % 4) % 4;
 	for (let e of s) e.offset = l, l += e.paddedLength;
 	let u = new ArrayBuffer(l), d = new DataView(u), f = new Uint8Array(u), p = a > 0 ? 2 ** Math.floor(Math.log2(a)) : 0, m = p * 16, h = p > 0 ? Math.floor(Math.log2(p)) : 0, g = a * 16 - m;
 	d.setUint32(0, n.sfVersion), d.setUint16(4, a), d.setUint16(6, m), d.setUint16(8, h), d.setUint16(10, g);
 	for (let e = 0; e < s.length; e++) {
-		let n = s[e], r = Gv + e * Kv;
+		let n = s[e], r = ly + e * uy;
 		for (let e = 0; e < 4; e++) d.setUint8(r + e, n.tag.charCodeAt(e));
 		d.setUint32(r + 4, n.checksum), d.setUint32(r + 8, n.offset + t), d.setUint32(r + 12, n.length);
 	}
 	for (let e of s) f.set(e.data, e.offset);
 	let _ = s.find((e) => e.tag === "head");
-	return t === 0 && _?.length >= 12 && d.setUint32(_.offset + 8, 2981146554 - Jv(f) >>> 0), u;
+	return t === 0 && _?.length >= 12 && d.setUint32(_.offset + 8, 2981146554 - fy(f) >>> 0), u;
 }
-function ry(e) {
+function xy(e) {
 	let { collection: t, fonts: n } = e;
 	if (!Array.isArray(n) || n.length === 0) throw Error("TTC/OTC export expects a non-empty fonts array");
-	let r = n.map((e) => ty(e)), i = t.majorVersion ?? 2, a = t.minorVersion ?? 0, o = r.length, s = i >= 2, c = 12 + o * 4 + (s ? 12 : 0), l = c + (4 - c % 4) % 4, u = r.map((e) => new Uint8Array(ny(e, 0))).map((e) => {
+	let r = n.map((e) => yy(e)), i = t.majorVersion ?? 2, a = t.minorVersion ?? 0, o = r.length, s = i >= 2, c = 12 + o * 4 + (s ? 12 : 0), l = c + (4 - c % 4) % 4, u = r.map((e) => new Uint8Array(by(e, 0))).map((e) => {
 		let t = l;
 		return l += e.length, l += (4 - l % 4) % 4, t;
-	}), d = r.map((e, t) => new Uint8Array(ny(e, u[t]))), f = new ArrayBuffer(l), p = new DataView(f), m = new Uint8Array(f);
+	}), d = r.map((e, t) => new Uint8Array(by(e, u[t]))), f = new ArrayBuffer(l), p = new DataView(f), m = new Uint8Array(f);
 	p.setUint8(0, 116), p.setUint8(1, 116), p.setUint8(2, 99), p.setUint8(3, 102), p.setUint16(4, i), p.setUint16(6, a), p.setUint32(8, o);
 	for (let e = 0; e < o; e++) p.setUint32(12 + e * 4, u[e]);
 	if (s) {
@@ -14963,9 +15089,8 @@ function ry(e) {
 	for (let e = 0; e < o; e++) m.set(d[e], u[e]);
 	return f;
 }
-function iy(e) {
-	let t = /* @__PURE__ */ new Map();
-	if (e["CFF "] && !e["CFF "]._raw && e.post && !e.post._raw) {
+function Sy(e, t) {
+	if (si(e), e["CFF "] && !e["CFF "]._raw && e.post && !e.post._raw) {
 		let n = e.post;
 		if (n.version !== 196608) {
 			let e = {
@@ -14979,113 +15104,120 @@ function iy(e) {
 				minMemType1: n.minMemType1 ?? 0,
 				maxMemType1: n.maxMemType1 ?? 0
 			};
-			t.set("post", sd(e));
+			t.set("post", Dd(e));
 		}
 	}
 	let n = e.glyf && !e.glyf._raw, r = e.loca && !e.loca._raw;
-	if (n && r) {
-		let { bytes: n, offsets: r } = Yf(e.glyf);
-		if (t.set("glyf", n), t.set("loca", lp({ offsets: r })), e.head && !e.head._raw) {
+	if (n && r && !(t.has("glyf") && t.has("loca"))) {
+		let { bytes: n, offsets: r } = hp(e.glyf);
+		if (t.set("glyf", n), t.set("loca", Xr({ offsets: r })), e.head && !e.head._raw) {
 			let n = +!r.every((e) => e % 2 == 0 && e / 2 <= 65535);
-			e.head.indexToLocFormat !== n && t.set("head", hl({
+			e.head.indexToLocFormat !== n && t.set("head", Gl({
 				...e.head,
 				indexToLocFormat: n
 			}));
 		}
 	}
 	let i = e.CBLC && !e.CBLC._raw && e.CBLC.sizes, a = e.CBDT && !e.CBDT._raw && e.CBDT.bitmapData;
-	if (i && a) {
-		let { bytes: n, offsetInfo: r } = fs(e.CBDT, e.CBLC);
-		t.set("CBDT", n), t.set("CBLC", xs(e.CBLC, r));
+	if (i && a && !(t.has("CBLC") && t.has("CBDT"))) {
+		let { bytes: n, offsetInfo: r } = Hs(e.CBDT, e.CBLC);
+		t.set("CBDT", n), t.set("CBLC", Zs(e.CBLC, r));
 	}
 	let o = e.EBLC && !e.EBLC._raw && e.EBLC.sizes, s = e.EBDT && !e.EBDT._raw && e.EBDT.bitmapData;
-	if (o && s) {
-		let { bytes: n, offsetInfo: r } = fs(e.EBDT, e.EBLC);
-		t.set("EBDT", n), t.set("EBLC", xs(e.EBLC, r));
+	if (o && s && !(t.has("EBLC") && t.has("EBDT"))) {
+		let { bytes: n, offsetInfo: r } = Hs(e.EBDT, e.EBLC);
+		t.set("EBDT", n), t.set("EBLC", Zs(e.EBLC, r));
 	}
 	let c = e.bloc && !e.bloc._raw && e.bloc.sizes, l = e.bdat && !e.bdat._raw && e.bdat.bitmapData;
-	if (c && l) {
-		let { bytes: n, offsetInfo: r } = fs(e.bdat, e.bloc);
-		t.set("bdat", n), t.set("bloc", xs(e.bloc, r));
+	if (c && l && !(t.has("bloc") && t.has("bdat"))) {
+		let { bytes: n, offsetInfo: r } = Hs(e.bdat, e.bloc);
+		t.set("bdat", n), t.set("bloc", Zs(e.bloc, r));
 	}
 	return t;
 }
 //#endregion
 //#region src/import.js
-var ay = {
-	cmap: lr,
-	head: ml,
-	hhea: _l,
-	HVAR: wl,
-	hmtx: yl,
-	maxp: Cu,
-	MVAR: Nu,
-	name: Wu,
-	hdmx: ul,
-	BASE: Uo,
-	JSTF: zl,
-	MATH: _u,
-	MERG: Tu,
-	meta: ku,
-	DSIG: Rs,
-	LTSH: mu,
-	CBLC: bs,
-	CBDT: us,
-	"OS/2": Xu,
-	kern: ql,
-	PCLT: $u,
-	VDMX: Dd,
-	post: od,
-	STAT: _d,
-	"CFF ": ka,
-	CFF2: Ha,
-	VORG: qa,
-	fvar: Qs,
+var Cy = {
+	cmap: ur,
+	head: Wl,
+	hhea: ql,
+	HVAR: eu,
+	hmtx: Yl,
+	maxp: $u,
+	MVAR: ld,
+	name: Kr,
+	hdmx: Bl,
+	BASE: ys,
+	JSTF: hu,
+	MATH: qu,
+	MERG: td,
+	meta: ad,
+	DSIG: mc,
+	LTSH: Wu,
+	CBLC: Xs,
+	CBDT: Bs,
+	"OS/2": gd,
+	kern: Cu,
+	PCLT: yd,
+	VDMX: qd,
+	post: Ed,
+	STAT: Ld,
+	"CFF ": ao,
+	CFF2: yo,
+	VORG: wo,
+	fvar: Oc,
 	avar: ar,
-	loca: cp,
-	glyf: Gf,
-	gvar: ip,
-	GDEF: ec,
-	GPOS: (e, t, n) => gc(e, n),
-	GSUB: (e, t, n) => Gc(e, n),
-	"cvt ": bf,
-	cvar: vf,
-	fpgm: Sf,
-	prep: up,
-	gasp: wf,
-	vhea: Md,
-	VVAR: zd,
-	vmtx: Pd,
-	COLR: (e, t, n) => Ms(e, n),
-	CPAL: Ps,
-	EBLC: Us,
-	EBDT: Vs,
-	EBSC: Ks,
-	bloc: As,
-	bdat: _s,
-	sbix: dd,
-	ltag: fu,
-	"SVG ": xd
-}, oy = /* @__PURE__ */ "head.maxp.fvar.avar.cvt .hhea.cmap.hmtx.HVAR.name.BASE.JSTF.MATH.STAT.MVAR.OS/2.kern.hdmx.LTSH.MERG.meta.DSIG.PCLT.VDMX.post.CFF .CFF2.VORG.loca.glyf.gvar.cvar.vhea.vmtx.VVAR.CBLC.CBDT.EBLC.EBDT.EBSC.bloc.bdat.sbix.ltag".split(".");
-function sy(e, t = {}) {
+	loca: Yr,
+	glyf: dp,
+	gvar: wp,
+	GDEF: Ac,
+	GPOS: (e, t, n) => Kc(e, n),
+	GSUB: (e, t, n) => xl(e, n),
+	"cvt ": Bf,
+	cvar: Rf,
+	fpgm: Hf,
+	prep: Op,
+	gasp: Wf,
+	vhea: Qd,
+	VVAR: of,
+	vmtx: ef,
+	COLR: (e, t, n) => cc(e, n),
+	CPAL: uc,
+	EBLC: yc,
+	EBDT: _c,
+	EBSC: Sc,
+	bloc: oc,
+	bdat: qs,
+	sbix: jd,
+	ltag: Hu,
+	"SVG ": Vd
+}, wy = /* @__PURE__ */ "head.maxp.fvar.avar.cvt .hhea.cmap.hmtx.HVAR.name.BASE.JSTF.MATH.STAT.MVAR.OS/2.kern.hdmx.LTSH.MERG.meta.DSIG.PCLT.VDMX.post.CFF .CFF2.VORG.loca.glyf.gvar.cvar.vhea.vmtx.VVAR.CBLC.CBDT.EBLC.EBDT.EBSC.bloc.bdat.sbix.ltag".split(".");
+function Ty(e, t = {}) {
 	if (!(e instanceof ArrayBuffer)) throw TypeError("importFont expects an ArrayBuffer");
-	t = cy(e, t);
+	t = Ey(e, t);
 	let n = new Uint8Array(e);
 	if (n.length >= 4) {
 		let r = String.fromCharCode(n[0], n[1], n[2], n[3]);
 		if (r === "wOFF") {
-			let { sfnt: n, metadata: r, privateData: i } = cv(e, t), a = sy(n, t);
-			return a._woff = { version: 1 }, r && (a._woff.metadata = r), i && (a._woff.privateData = i), a;
+			let { sfnt: n, metadata: r, privateData: i } = Ev(e, t), a = Ty(n, t);
+			return a._woff = { version: 1 }, ei(a, e, 20), r && (a._woff.metadata = r), i && (a._woff.privateData = i), a;
 		}
 		if (r === "wOF2") {
-			let { sfnt: n, metadata: r, privateData: i } = Nv(e, t), a = sy(n, t);
-			return a._woff = { version: 2 }, r && (a._woff.metadata = r), i && (a._woff.privateData = i), a;
+			let { sfnt: n, metadata: r, privateData: i } = Zv(e, t), a = Ty(n, t);
+			return a._woff = { version: 2 }, ei(a, e, 24), r && (a._woff.metadata = r), i && (a._woff.privateData = i), a;
 		}
-		if (r === "ttcf") return uy(e, t);
+		if (r === "ttcf") return Oy(e, t);
 	}
-	return n.length >= 4 && n[0] === 1 && n[1] === 0 && n[3] >= 1 && n[3] <= 4 ? hy(e, t) : n.length >= 6 && n[0] === 128 && (n[1] === 1 || n[1] === 2) ? gy(e, t) : n.length >= 2 && n[0] === 37 && n[1] === 33 ? _y(e, t) : Fe(ly(e, t), t);
+	if (n.length >= 4 && n[0] === 1 && n[1] === 0 && n[3] >= 1 && n[3] <= 4) return Ny(e, t);
+	if (n.length >= 6 && n[0] === 128 && (n[1] === 1 || n[1] === 2)) return Py(e, t);
+	if (n.length >= 2 && n[0] === 37 && n[1] === 33) return Fy(e, t);
+	let { header: r, tables: i, directory: a } = Dy(e, t);
+	return $r(Fe({
+		header: r,
+		tables: i
+	}, t), e, a);
 }
-function cy(e, t) {
+function Ey(e, t) {
 	let n = {
 		maxInputBytes: 268435456,
 		maxTableBytes: 268435456,
@@ -15111,17 +15243,17 @@ function cy(e, t) {
 	if (e.byteLength > n.maxInputBytes) throw Error("Font input exceeds maxInputBytes.");
 	return n;
 }
-function ly(e, t = {}) {
-	if (!(e instanceof ArrayBuffer)) throw TypeError("importFontTables expects an ArrayBuffer");
-	t = cy(e, t);
-	let n = new N(new Uint8Array(e)), r = fy(n);
+function Dy(e, t) {
+	let n = new N(new Uint8Array(e)), r = Ay(n);
 	if (r.numTables > t.maxTables) throw Error("Font table count exceeds maxTables.");
+	let i = jy(n, r.numTables);
 	return {
 		header: r,
-		tables: my(e, py(n, r.numTables), t)
+		tables: My(e, i, t),
+		directory: i
 	};
 }
-function uy(e, t) {
+function Oy(e, t) {
 	let { faceIndex: n } = t, r = new N(new Uint8Array(e)), i = r.tag();
 	if (i !== "ttcf") throw Error("Invalid TTC/OTC collection signature");
 	let a = r.uint16(), o = r.uint16(), s = r.uint32();
@@ -15132,12 +15264,13 @@ function uy(e, t) {
 	let l, u, d;
 	a >= 2 && (l = r.uint32(), u = r.uint32(), d = r.uint32());
 	let f = (n === void 0 ? c : [c[n]]).map((n) => {
-		let r = new N(new Uint8Array(e), n), i = fy(r);
+		let r = new N(new Uint8Array(e), n), i = Ay(r);
 		if (i.numTables > t.maxTables) throw Error("Font table count exceeds maxTables.");
-		return Fe({
+		let a = ky(e, jy(r, i.numTables), n);
+		return $r(Fe({
 			header: i,
-			tables: my(e, dy(e, py(r, i.numTables), n), t)
-		}, t);
+			tables: My(e, a, t)
+		}, t), e, a);
 	}), p = {
 		tag: i,
 		majorVersion: a,
@@ -15149,7 +15282,7 @@ function uy(e, t) {
 		fonts: f
 	} : f[0];
 }
-function dy(e, t, n) {
+function ky(e, t, n) {
 	let r = t.find((e) => e.tag === "head");
 	if (!r) return t;
 	let i = r.offset, a = n + r.offset, o = i + r.length <= e.byteLength, s = a + r.length <= e.byteLength;
@@ -15158,13 +15291,13 @@ function dy(e, t, n) {
 		offset: n + e.offset
 	}));
 	if (o && !s || !o && !s) return t;
-	let c = ml(Array.from(new Uint8Array(e, i, r.length))), l = ml(Array.from(new Uint8Array(e, a, r.length))), u = c.magicNumber === 1594834165;
+	let c = Wl(Array.from(new Uint8Array(e, i, r.length))), l = Wl(Array.from(new Uint8Array(e, a, r.length))), u = c.magicNumber === 1594834165;
 	return l.magicNumber === 1594834165 && !u ? t.map((e) => ({
 		...e,
 		offset: n + e.offset
 	})) : t;
 }
-function fy(e) {
+function Ay(e) {
 	return {
 		sfVersion: e.uint32(),
 		numTables: e.uint16(),
@@ -15173,7 +15306,7 @@ function fy(e) {
 		rangeShift: e.uint16()
 	};
 }
-function py(e, t) {
+function jy(e, t) {
 	if (t > Math.floor((e.length - e.position) / 16)) throw Error("Truncated SFNT table directory.");
 	let n = [], r = /* @__PURE__ */ new Set();
 	for (let i = 0; i < t; i++) {
@@ -15189,15 +15322,15 @@ function py(e, t) {
 	}
 	return n;
 }
-function my(e, t, n) {
+function My(e, t, n) {
 	let r = {}, i = 0;
 	for (let r of t) {
 		if (i += r.length, i > n.maxTableBytes) throw Error("Font table data exceeds maxTableBytes.");
 		if (r.offset > e.byteLength || r.length > e.byteLength - r.offset) throw Error(`SFNT table ${r.tag} range is outside input bounds.`);
 	}
-	let a = new Map(t.map((e) => [e.tag, e])), o = oy.filter((e) => a.has(e)), s = t.map((e) => e.tag).filter((e) => !o.includes(e)), c = [...o, ...s];
+	let a = new Map(t.map((e) => [e.tag, e])), o = wy.filter((e) => a.has(e)), s = t.map((e) => e.tag).filter((e) => !o.includes(e)), c = [...o, ...s];
 	for (let t of c) {
-		let i = a.get(t), o = i.offset, s = new Uint8Array(e, o, i.length), c = Array.from(s), l = ay[t];
+		let i = a.get(t), o = i.offset, s = new Uint8Array(e, o, i.length), c = Array.from(s), l = Cy[t];
 		if (l) {
 			if (r[t] = {
 				...l(c, r, n),
@@ -15213,8 +15346,8 @@ function my(e, t, n) {
 	if (r.bloc && r.bdat?.bitmapData) for (let e of r.bloc.sizes) for (let t of e.indexSubTables ?? []) delete t.imageDataOffset, delete t.sbitOffsets, t.glyphArray && (t.glyphIdArray = t.glyphArray.slice(0, -1).map((e) => e.glyphID), delete t.glyphArray);
 	return r;
 }
-function hy(e, t = {}) {
-	let n = ka(Array.from(new Uint8Array(e))), r = n.fonts[0], i = r?.topDict || {}, a = r?.charStrings || [], o = a.length;
+function Ny(e, t = {}) {
+	let n = ao(Array.from(new Uint8Array(e))), r = n.fonts[0], i = r?.topDict || {}, a = r?.charStrings || [], o = a.length;
 	if (o > (t.maxGlyphs ?? 65535)) throw Error("Glyph count exceeds maxGlyphs.");
 	let s = i.FontBBox || [
 		0,
@@ -15386,7 +15519,7 @@ function hy(e, t = {}) {
 	}, t);
 	return m._standalone = "cff", m;
 }
-function gy(e, t) {
+function Py(e, t) {
 	let n = new Uint8Array(e), r = [], i = [], a = 0;
 	for (; a < n.length && n[a] === 128;) {
 		let t = n[a + 1];
@@ -15397,17 +15530,17 @@ function gy(e, t) {
 		let s = n.slice(a, a + o);
 		a += o, t === 1 ? r.push(s) : t === 2 && i.push(s);
 	}
-	let o = Ey(r), s = Ey(i);
-	return Ty(new TextDecoder("latin1").decode(o), s, t);
+	let o = Wy(r), s = Wy(i);
+	return Uy(new TextDecoder("latin1").decode(o), s, t);
 }
-function _y(e, t) {
+function Fy(e, t) {
 	let n = new TextDecoder("latin1").decode(new Uint8Array(e)), r = n.indexOf("currentfile eexec");
 	if (r === -1) throw Error("PFA: could not find \"currentfile eexec\" marker");
 	let i = n.slice(0, r + 17), a = n.slice(r + 17).replace(/\s/g, ""), o = a.search(/0{64,}$/), s = o > 0 ? a.slice(0, o) : a, c = new Uint8Array(s.length / 2);
 	for (let e = 0; e < c.length; e++) c[e] = parseInt(s.slice(e * 2, e * 2 + 2), 16);
-	return Ty(i, c, t);
+	return Uy(i, c, t);
 }
-function vy(e, t, n) {
+function Iy(e, t, n) {
 	let r = new Uint8Array(e.length), i = t;
 	for (let t = 0; t < e.length; t++) {
 		let n = e[t];
@@ -15415,7 +15548,7 @@ function vy(e, t, n) {
 	}
 	return r.slice(n);
 }
-function yy(e, t, n) {
+function Ly(e, t, n) {
 	let r = [], i = 0, a = [], o = [], s = null, c = 0, l = 0, u = 0, d = 0, f = [], p = !1;
 	function m(e, t) {
 		s && s.length > 0 && o.push(s), s = [{
@@ -15590,7 +15723,7 @@ function yy(e, t, n) {
 		width: u
 	};
 }
-function by(e) {
+function Ry(e) {
 	let t = {};
 	for (let n of [
 		"FontName",
@@ -15628,14 +15761,14 @@ function by(e) {
 		n && (t.FontBBox = n.slice(1, 5).map(Number));
 	}
 	let i = e.match(/\/FontMatrix\s*\[\s*([\d.e+-]+)\s+([\d.e+-]+)\s+([\d.e+-]+)\s+([\d.e+-]+)\s+([\d.e+-]+)\s+([\d.e+-]+)\s*\]/);
-	return i && (t.FontMatrix = i.slice(1, 7).map(Number)), t.encoding = xy(e), t;
+	return i && (t.FontMatrix = i.slice(1, 7).map(Number)), t.encoding = zy(e), t;
 }
-function xy(e) {
+function zy(e) {
 	let t = /* @__PURE__ */ new Map(), n = /dup\s+(\d+)\s+\/([^\s]+)\s+put/g, r;
 	for (; (r = n.exec(e)) !== null;) t.set(parseInt(r[1]), r[2]);
 	return t;
 }
-function Sy(e, t) {
+function By(e, t) {
 	let n = new TextDecoder("latin1").decode(e), r = n.match(/\/lenIV\s+(\d+)/), i = r ? parseInt(r[1]) : 4, a = {};
 	for (let e of [
 		"BlueFuzz",
@@ -15665,7 +15798,7 @@ function Sy(e, t) {
 	if (s) {
 		let t = parseInt(s[1]);
 		if (t > 65535) throw Error("Type 1 subroutine count exceeds 65535.");
-		Cy(n.slice(s.index), e.slice(wy(e, s.index)), t, i, (e, n) => {
+		Vy(n.slice(s.index), e.slice(Hy(e, s.index)), t, i, (e, n) => {
 			if (e >= t) throw Error("Type 1 subroutine index outside declared array.");
 			o[e] = n;
 		});
@@ -15673,9 +15806,9 @@ function Sy(e, t) {
 	let c = /* @__PURE__ */ new Map(), l = n.match(/\/CharStrings\s+(\d+)\s+dict/);
 	if (l) {
 		if (Number(l[1]) > t.maxGlyphs) throw Error("Type 1 glyph count exceeds maxGlyphs.");
-		let r = n.slice(l.index), a = e.slice(wy(e, l.index)), o = /\/([^\s]+)\s+(\d+)\s+(?:RD|-\|)\s/g, s;
+		let r = n.slice(l.index), a = e.slice(Hy(e, l.index)), o = /\/([^\s]+)\s+(\d+)\s+(?:RD|-\|)\s/g, s;
 		for (; (s = o.exec(r)) !== null;) {
-			let e = s[1], n = parseInt(s[2]), r = wy(a, s.index + s[0].length), o = vy(a.slice(r, r + n), 4330, i);
+			let e = s[1], n = parseInt(s[2]), r = Hy(a, s.index + s[0].length), o = Iy(a.slice(r, r + n), 4330, i);
 			if (c.set(e, o), c.size > t.maxGlyphs) throw Error("Type 1 glyph count exceeds maxGlyphs.");
 		}
 	}
@@ -15685,18 +15818,18 @@ function Sy(e, t) {
 		privateDict: a
 	};
 }
-function Cy(e, t, n, r, i) {
+function Vy(e, t, n, r, i) {
 	let a = /dup\s+(\d+)\s+(\d+)\s+(?:RD|-\|)\s/g, o;
 	for (; (o = a.exec(e)) !== null;) {
-		let e = parseInt(o[1]), n = parseInt(o[2]), a = wy(t, o.index + o[0].length);
-		i(e, vy(t.slice(a, a + n), 4330, r));
+		let e = parseInt(o[1]), n = parseInt(o[2]), a = Hy(t, o.index + o[0].length);
+		i(e, Iy(t.slice(a, a + n), 4330, r));
 	}
 }
-function wy(e, t) {
+function Hy(e, t) {
 	return t;
 }
-function Ty(e, t, n) {
-	let r = vy(t, 55665, 4), i = by(e), { charStrings: a, subrs: o, privateDict: s } = Sy(r, n);
+function Uy(e, t, n) {
+	let r = Iy(t, 55665, 4), i = Ry(e), { charStrings: a, subrs: o, privateDict: s } = By(r, n);
 	if (a.size + +!a.has(".notdef") > n.maxGlyphs) throw Error("Type 1 glyph count exceeds maxGlyphs.");
 	let c = i.FontBBox || [
 		0,
@@ -15712,7 +15845,7 @@ function Ty(e, t, n) {
 		0
 	], u = Math.round(1 / l[0]), d = i.FontName || i.FamilyName || "Type1Font", f = c[3], p = c[1], m = [], h = [];
 	if (a.has(".notdef")) {
-		let e = yy(a.get(".notdef"), o, n);
+		let e = Ly(a.get(".notdef"), o, n);
 		m.push({
 			name: ".notdef",
 			unicode: null,
@@ -15728,7 +15861,7 @@ function Ty(e, t, n) {
 	for (let [e, t] of i.encoding) g.set(t, e);
 	for (let [e, t] of a) {
 		if (e === ".notdef") continue;
-		let r = yy(t, o, n), i = g.get(e) ?? null;
+		let r = Ly(t, o, n), i = g.get(e) ?? null;
 		m.push({
 			name: e,
 			unicode: i,
@@ -15756,27 +15889,27 @@ function Ty(e, t, n) {
 	};
 	return i.Weight && (_.font.weight = i.Weight), i.version && (_.font.version = i.version), i.Notice && (_.font.copyright = i.Notice), _;
 }
-function Ey(e) {
+function Wy(e) {
 	let t = e.reduce((e, t) => e + t.length, 0), n = new Uint8Array(t), r = 0;
 	for (let t of e) n.set(t, r), r += t.length;
 	return n;
 }
 //#endregion
 //#region src/json.js
-var Dy = /* @__PURE__ */ new Set([
+var Gy = /* @__PURE__ */ new Set([
 	"_dirty",
 	"_fileName",
 	"_originalBuffer",
 	"_collection",
 	"_collectionFonts"
 ]);
-function Oy(e, t = 2) {
+function Ky(e, t = 2) {
 	let n = {
 		...e,
 		_schemaVersion: 1
 	};
 	return JSON.stringify(n, function(e, t) {
-		if (!(this === n && Dy.has(e))) {
+		if (!(this === n && Gy.has(e))) {
 			if (typeof t == "bigint") {
 				let e = Number(t);
 				return Number.isSafeInteger(e) ? e : { $fontFluxBigInt: t.toString() };
@@ -15785,7 +15918,7 @@ function Oy(e, t = 2) {
 		}
 	}, t);
 }
-function ky(e) {
+function qy(e) {
 	let t = JSON.parse(e, (e, t) => {
 		if (t && typeof t == "object" && Object.keys(t).length === 1 && typeof t.$fontFluxBigInt == "string") {
 			if (!/^-?\d+$/.test(t.$fontFluxBigInt)) throw Error("Invalid exact integer encoding.");
@@ -15798,18 +15931,18 @@ function ky(e) {
 }
 //#endregion
 //#region src/kerning.js
-function Ay(e, t) {
+function Jy(e, t) {
 	if (!e || typeof e != "object") throw Error("createKerning: input is required (object or array)");
 	let n = Array.isArray(e) ? e : [e], r = {}, i = [];
 	for (let e of n) if (e.classes) for (let [t, n] of Object.entries(e.classes)) {
 		if (!Array.isArray(n)) throw Error(`createKerning: class "${t}" must be an array of glyph names`);
 		r[t] = n;
 	}
-	for (let e of n) if (e.left !== void 0 && e.right !== void 0 && e.value !== void 0) jy(e.left, e.right, e.value, r, i);
+	for (let e of n) if (e.left !== void 0 && e.right !== void 0 && e.value !== void 0) Yy(e.left, e.right, e.value, r, i);
 	else if (e.left !== void 0 && e.pairs) {
-		let t = Py(e.left, r);
+		let t = Qy(e.left, r);
 		for (let [n, a] of Object.entries(e.pairs)) {
-			let e = Py(n, r);
+			let e = Qy(n, r);
 			for (let n of t) for (let t of e) i.push({
 				left: n,
 				right: t,
@@ -15817,9 +15950,9 @@ function Ay(e, t) {
 			});
 		}
 	} else if (e.groups) for (let [t, n] of Object.entries(e.groups)) {
-		let e = Py(t, r);
+		let e = Qy(t, r);
 		for (let [t, a] of Object.entries(n)) {
-			let n = Py(t, r);
+			let n = Qy(t, r);
 			for (let t of e) for (let e of n) i.push({
 				left: t,
 				right: e,
@@ -15827,20 +15960,20 @@ function Ay(e, t) {
 			});
 		}
 	}
-	else if (e.classes && e.pairs) for (let t of e.pairs) jy(t.left, t.right, t.value, r, i);
+	else if (e.classes && e.pairs) for (let t of e.pairs) Yy(t.left, t.right, t.value, r, i);
 	let a = /* @__PURE__ */ new Map();
 	for (let e of i) t && (e.left = T(t, e.left) ?? e.left, e.right = T(t, e.right) ?? e.right), a.set(JSON.stringify([e.left, e.right]), e);
 	return [...a.values()];
 }
-function jy(e, t, n, r, i) {
-	let a = Py(e, r), o = Py(t, r);
+function Yy(e, t, n, r, i) {
+	let a = Qy(e, r), o = Qy(t, r);
 	for (let e of a) for (let t of o) i.push({
 		left: e,
 		right: t,
 		value: n
 	});
 }
-function My(e, t, n) {
+function Xy(e, t, n) {
 	let r = e?.kerning, i = e?.kerningClasses, a = Array.isArray(r) && r.length > 0, o = Array.isArray(i) && i.some((e) => e && Array.isArray(e.pairs) && e.pairs.length > 0);
 	if (!a && !o) return;
 	let s = e.glyphs, c = T(s, t), l = T(s, n);
@@ -15850,12 +15983,12 @@ function My(e, t, n) {
 			if (T(s, t.left) === c && T(s, t.right) === l) return t.value;
 		}
 		if (o) for (let e = i.length - 1; e >= 0; e--) {
-			let t = Ny(i[e], c, l);
+			let t = Zy(i[e], c, l);
 			if (t !== void 0) return t;
 		}
 	}
 }
-function Ny(e, t, n) {
+function Zy(e, t, n) {
 	let { leftClasses: r = {}, rightClasses: i = {}, pairs: a = [] } = e, o = (e, t, n) => {
 		if (typeof e == "string" && e.startsWith("@")) {
 			let r = n[e.slice(1)];
@@ -15868,7 +16001,7 @@ function Ny(e, t, n) {
 		if (o(s.left, t, r) && o(s.right, n, i)) return s.value;
 	}
 }
-function Py(e, t) {
+function Qy(e, t) {
 	if (typeof e == "string" && e.startsWith("@")) {
 		let n = e.slice(1), r = t[n];
 		if (!r) throw Error(`createKerning: unknown class "@${n}"`);
@@ -15878,7 +16011,7 @@ function Py(e, t) {
 }
 //#endregion
 //#region src/substitution.js
-function Fy(e) {
+function $y(e) {
 	if (!e || typeof e != "object") throw Error("createSubstitution: input is required (object or array)");
 	let t = Array.isArray(e) ? e : [e], n = {}, r = [];
 	for (let e of t) if (e.classes) for (let [t, r] of Object.entries(e.classes)) {
@@ -15897,10 +16030,10 @@ function Fy(e) {
 				feature: i,
 				script: a,
 				language: o,
-				backtrack: zy(e.backtrack, n),
-				input: zy(e.input, n),
-				lookahead: zy(e.lookahead, n),
-				actions: e.actions.map((e) => By(e, n))
+				backtrack: rb(e.backtrack, n),
+				input: rb(e.input, n),
+				lookahead: rb(e.lookahead, n),
+				actions: e.actions.map((e) => ib(e, n))
 			};
 			e.lookup && (s.lookup = { ...e.lookup }), r.push(s);
 			continue;
@@ -15918,38 +16051,38 @@ function Fy(e) {
 				case "single":
 					r.push({
 						...s,
-						from: Ly(c.from, n),
-						to: Ly(c.to, n)
+						from: tb(c.from, n),
+						to: tb(c.to, n)
 					});
 					break;
 				case "multiple":
 					r.push({
 						...s,
-						from: Ly(c.from, n),
-						to: Ry(c.to, n)
+						from: tb(c.from, n),
+						to: nb(c.to, n)
 					});
 					break;
 				case "alternate":
 					r.push({
 						...s,
-						from: Ly(c.from, n),
-						alternates: Ry(c.alternates, n)
+						from: tb(c.from, n),
+						alternates: nb(c.alternates, n)
 					});
 					break;
 				case "ligature":
 					r.push({
 						...s,
-						components: Ry(c.components, n),
-						ligature: Ly(c.ligature, n)
+						components: nb(c.components, n),
+						ligature: tb(c.ligature, n)
 					});
 					break;
 				case "reverse":
 					r.push({
 						...s,
-						from: Ly(c.from, n),
-						to: Ly(c.to, n),
-						backtrack: (c.backtrack || []).map((e) => Ry(e, n)),
-						lookahead: (c.lookahead || []).map((e) => Ry(e, n))
+						from: tb(c.from, n),
+						to: tb(c.to, n),
+						backtrack: (c.backtrack || []).map((e) => nb(e, n)),
+						lookahead: (c.lookahead || []).map((e) => nb(e, n))
 					});
 					break;
 				default: throw Error(`createSubstitution: unknown type "${t}". Valid: single, multiple, alternate, ligature, reverse, contextual`);
@@ -15958,7 +16091,7 @@ function Fy(e) {
 	}
 	return r;
 }
-function Iy(e, t, n = {}) {
+function eb(e, t, n = {}) {
 	let r = e?.substitutions;
 	if (!r || !Array.isArray(r) || r.length === 0) return [];
 	let i = e.glyphs, a = T(i, t);
@@ -15979,7 +16112,7 @@ function Iy(e, t, n = {}) {
 		}
 	});
 }
-function Ly(e, t) {
+function tb(e, t) {
 	if (typeof e == "string" && e.startsWith("@")) {
 		let n = e.slice(1), r = t[n];
 		if (!r) throw Error(`createSubstitution: unknown class "@${n}"`);
@@ -15987,7 +16120,7 @@ function Ly(e, t) {
 	}
 	return e;
 }
-function Ry(e, t) {
+function nb(e, t) {
 	if (!Array.isArray(e)) throw Error("createSubstitution: expected an array of glyph references");
 	let n = [];
 	for (let r of e) if (typeof r == "string" && r.startsWith("@")) {
@@ -15997,16 +16130,16 @@ function Ry(e, t) {
 	} else n.push(r);
 	return n;
 }
-function zy(e, t) {
-	return (e || []).map((e) => Ry(e, t));
+function rb(e, t) {
+	return (e || []).map((e) => nb(e, t));
 }
-function By(e, t) {
+function ib(e, t) {
 	if (!Number.isInteger(e.at) || e.at < 0) throw Error("createSubstitution: contextual action \"at\" must be a non-negative integer");
 	let n = e.substitutions || (e.substitution ? [e.substitution] : []);
 	if (n.length === 0) throw Error("createSubstitution: contextual actions require \"substitution\" or \"substitutions\"");
 	let r = [];
 	for (let i of n) {
-		let n = Fy({
+		let n = $y({
 			type: i.type || e.type,
 			feature: "DFLT",
 			substitution: i,
@@ -16022,7 +16155,7 @@ function By(e, t) {
 }
 //#endregion
 //#region src/validate/check-catalog.js
-var Vy = {
+var ab = {
 	ADVANCED_CLASS_RANGE_INVALID: {
 		id: "ADVANCED_CLASS_RANGE_INVALID",
 		checkId: "binary.classValues",
@@ -26736,7 +26869,7 @@ var Vy = {
 		publicReachability: "public-validation-wrapper; detached clone or export resolution threw",
 		source: {
 			file: "src/font_flux.js",
-			line: 1281,
+			line: 1282,
 			symbol: "validate"
 		},
 		references: [
@@ -26761,7 +26894,7 @@ var Vy = {
 			publicReachability: "public-validation-wrapper; detached clone or export resolution threw",
 			source: {
 				file: "src/font_flux.js",
-				line: 1281,
+				line: 1282,
 				symbol: "validate"
 			},
 			references: [
@@ -41788,12 +41921,12 @@ var Vy = {
 		}]
 	}
 };
-function Hy(e) {
-	return Object.hasOwn(Vy, e) ? Vy[e] : void 0;
+function ob(e) {
+	return Object.hasOwn(ab, e) ? ab[e] : void 0;
 }
 //#endregion
 //#region src/validate/coverage.js
-var Uy = /* @__PURE__ */ new WeakMap(), Wy = /* @__PURE__ */ new Set([
+var sb = /* @__PURE__ */ new WeakMap(), cb = /* @__PURE__ */ new Set([
 	"INVALID_DIAGNOSTIC_OPTIONS",
 	"FACE_INDEX_OUT_OF_RANGE",
 	"DIAGNOSTIC_LIMIT_EXCEEDED",
@@ -41810,20 +41943,20 @@ var Uy = /* @__PURE__ */ new WeakMap(), Wy = /* @__PURE__ */ new Set([
 	"CFF_SUBR_DEPTH_EXCEEDED",
 	"CFF_STACK_OVERFLOW"
 ]);
-function Gy(e) {
-	return e?.issues.some((e) => Wy.has(e.code)) ?? !1;
+function lb(e) {
+	return e?.issues.some((e) => cb.has(e.code)) ?? !1;
 }
-function Ky(e, t = "original-bytes") {
+function ub(e, t = "original-bytes") {
 	let n = {
 		source: t,
 		checks: [],
 		current: null,
 		metadata: {}
 	};
-	return Uy.set(e, n), n;
+	return sb.set(e, n), n;
 }
-function qy(e, t, n, r, i = {}) {
-	let a = Uy.get(e);
+function db(e, t, n, r, i = {}) {
+	let a = sb.get(e);
 	if (!a) {
 		e.push({
 			severity: t,
@@ -41832,7 +41965,7 @@ function qy(e, t, n, r, i = {}) {
 		});
 		return;
 	}
-	let o = Hy(n);
+	let o = ob(n);
 	e.push({
 		severity: t,
 		code: n,
@@ -41850,7 +41983,7 @@ function qy(e, t, n, r, i = {}) {
 	});
 }
 function U(e, t, n, r, i, a = {}) {
-	let o = Uy.get(e);
+	let o = sb.get(e);
 	o && o.checks.push({
 		id: t,
 		revision: 1,
@@ -41864,7 +41997,7 @@ function U(e, t, n, r, i, a = {}) {
 	});
 }
 function W(e, t, n, r = {}) {
-	let i = Uy.get(e);
+	let i = sb.get(e);
 	if (!i) return n();
 	let a = {
 		id: t,
@@ -41881,16 +42014,16 @@ function W(e, t, n, r = {}) {
 	let o = i.checks.length, s = i.current, c = e.length;
 	i.current = a;
 	try {
-		let t = n(), s = e.slice(c).filter((e) => e.severity !== "info"), l = s.some((e) => Wy.has(e.code)) || i.checks.slice(o).some((e) => e.coverage !== "complete" && (e.outcome !== "skipped" || e.reasonCode !== "not-applicable"));
+		let t = n(), s = e.slice(c).filter((e) => e.severity !== "info"), l = s.some((e) => cb.has(e.code)) || i.checks.slice(o).some((e) => e.coverage !== "complete" && (e.outcome !== "skipped" || e.reasonCode !== "not-applicable"));
 		return a.outcome = s.length ? "failed" : "passed", a.coverage = l || r.partial ? "partial" : "complete", a.reasonCode = l ? "prerequisite-or-execution-incomplete" : r.partial ? "implemented-subset" : "checked", a.reason = l ? "Some checks stopped; absence of further findings is not a pass." : r.partial ? r.partial : "Completed the declared check scope.", t;
 	} finally {
 		i.current = s;
 	}
 }
-function Jy(e) {
-	return Uy.get(e);
+function fb(e) {
+	return sb.get(e);
 }
-function Yy(e, t) {
+function pb(e, t) {
 	let n = /* @__PURE__ */ new Map(), r = /* @__PURE__ */ new Map(), i = (e, t) => `${e}:${t?.faceIndex ?? ""}`, a = new Set(t.checks.map((e) => i(e.id, e.location)));
 	for (let o of e.issues) {
 		let e = `${o.code}:${JSON.stringify(o.location ?? {})}`, s = n.get(e) ?? 0;
@@ -41921,9 +42054,9 @@ function Yy(e, t) {
 //#endregion
 //#region src/validate/advanced-common.js
 function G(e, t, n, r, i) {
-	qy(e, t, n, r, i);
+	db(e, t, n, r, i);
 }
-function Xy(e, t, n, r = {}) {
+function mb(e, t, n, r = {}) {
 	let i = new rn(r), a = (e, n = {}) => ({
 		table: t,
 		path: e,
@@ -41953,7 +42086,7 @@ function Xy(e, t, n, r = {}) {
 		}
 	};
 }
-function Zy(e, t, n) {
+function hb(e, t, n) {
 	let r = t.tables.glyf?.glyphs;
 	if (!r) return t.tables["CFF "] || t.tables.CFF2 ? t.unsupported(n, "Contour point numbering for CFF/CFF2 outlines is not implemented; no point indices are inferred.") : t.blocked(n, "Contour point indices require a parsed glyf outline."), null;
 	t.outlinePointCounts ??= /* @__PURE__ */ new Map();
@@ -41981,7 +42114,7 @@ function Zy(e, t, n) {
 	};
 	return a(e, 1)?.count ?? null;
 }
-function Qy(e, t, n, r = "") {
+function gb(e, t, n, r = "") {
 	let i = /* @__PURE__ */ new Set(), a = /* @__PURE__ */ new Set();
 	function o(e, r, s) {
 		if (!(!e || typeof e != "object")) {
@@ -41998,7 +42131,7 @@ function Qy(e, t, n, r = "") {
 	}
 	o(e, r, 1);
 }
-function $y(e, t, n) {
+function _b(e, t, n) {
 	let r = [];
 	if (!e) return r;
 	e.format === 1 ? t.each(e.glyphs, (e) => r.push(e)) : e.format === 2 ? t.each(e.ranges, (e, i) => {
@@ -42012,7 +42145,7 @@ function $y(e, t, n) {
 		t.glyph(e, `${n}.${r}`), e <= i && G(t.issues, "error", "ADVANCED_COVERAGE_INVALID", "Coverage glyphs must be strictly increasing.", t.location(`${n}.${r}`)), i = e;
 	}), r;
 }
-function eb(e, t, n) {
+function vb(e, t, n) {
 	let r = /* @__PURE__ */ new Set([0]);
 	if (!e) return r;
 	if (e.format === 1) t.each(e.classValues, (i, a) => {
@@ -42026,19 +42159,19 @@ function eb(e, t, n) {
 	} else t.unsupported(n, `ClassDef format ${e.format} is not implemented.`);
 	return r;
 }
-function tb(e, t, n, r, i) {
+function yb(e, t, n, r, i) {
 	if (t === 65535 && n === 65535) return;
 	let a = e?.itemVariationData?.[t];
 	Number.isInteger(t) && t >= 0 && t < (e?.itemVariationData?.length ?? 0) && a === null || (!Number.isInteger(t) || t < 0 || !Number.isInteger(n) || n < 0 || !a || n >= a.itemCount) && G(r.issues, "error", "ADVANCED_VARIATION_REFERENCE_INVALID", `Variation index ${t}:${n} does not select an existing delta set; missing deltas require source.`, r.location(i));
 }
-function nb(e, t, n, r) {
-	e && (e.format === 32768 ? tb(t, e.deltaSetOuterIndex, e.deltaSetInnerIndex, n, r) : [
+function bb(e, t, n, r) {
+	e && (e.format === 32768 ? yb(t, e.deltaSetOuterIndex, e.deltaSetInnerIndex, n, r) : [
 		1,
 		2,
 		3
 	].includes(e.format) ? (e.endSize < e.startSize || e.deltaValues?.length !== e.endSize - e.startSize + 1) && G(n.issues, "error", "ADVANCED_DEVICE_INVALID", "Device size range and packed delta count disagree.", n.location(r)) : n.unsupported(r, `Device format ${e.format} is not implemented.`));
 }
-var rb = class {
+var xb = class {
 	constructor(e, t) {
 		this.bytes = e, this.ctx = t, this.view = new DataView(e.buffer, e.byteOffset, e.byteLength);
 	}
@@ -42062,14 +42195,14 @@ var rb = class {
 		if (!r && n) throw RangeError(`Required offset is NULL at table byte ${e + t}.`);
 		return r ? (this.range(e + r, 2), e + r) : 0;
 	}
-}, ib = Symbol("CFF2 Private DICT blended value"), ab = /* @__PURE__ */ new Set([
+}, Sb = Symbol("CFF2 Private DICT blended value"), Cb = /* @__PURE__ */ new Set([
 	6,
 	7,
 	10,
 	11,
 	3084,
 	3085
-]), ob = /* @__PURE__ */ new Set([
+]), wb = /* @__PURE__ */ new Set([
 	10,
 	11,
 	19,
@@ -42078,13 +42211,13 @@ var rb = class {
 	3083,
 	3089,
 	3090
-]), sb = /* @__PURE__ */ new Map([
+]), Tb = /* @__PURE__ */ new Map([
 	[6, 14],
 	[7, 10],
 	[8, 14],
 	[9, 10]
-]), cb = new Map(Object.entries(be).map(([e, t]) => [t, Number(e)]));
-function lb(e, t, n, r) {
+]), Eb = new Map(Object.entries(be).map(([e, t]) => [t, Number(e)]));
+function Db(e, t, n, r) {
 	let i = e.privateDictEntries;
 	if (!i?.length) {
 		if (e.privateDict?.blend !== void 0) return G(n.issues, "warning", "CFF_CONTEXT_UNSUPPORTED", "An unordered Private DICT blend projection has lost its operand program; recover the original ordered entries.", n.location(r)), null;
@@ -42092,12 +42225,12 @@ function lb(e, t, n, r) {
 		let t = Object.entries(e.privateDict ?? {});
 		n.limits.consume(t.length);
 		for (let [e, a] of t) {
-			if (!cb.has(e)) {
+			if (!Eb.has(e)) {
 				n.unsupported(`${r}.${e}`, "Unknown Private DICT field is not interpreted.");
 				continue;
 			}
 			i.push({
-				operator: cb.get(e),
+				operator: Eb.get(e),
 				operands: Array.isArray(a) ? a : [a]
 			});
 		}
@@ -42124,7 +42257,7 @@ function lb(e, t, n, r) {
 			let t = e * (l + 1);
 			if (t > a.length) return G(n.issues, "error", "CFF_STACK_UNDERFLOW", `Private DICT blend needs ${t} values for ${l} regions but has ${a.length}.`, n.location(u)), null;
 			a.length -= t;
-			for (let t = 0; t < e; t++) a.push(ib);
+			for (let t = 0; t < e; t++) a.push(Sb);
 			continue;
 		}
 		if (p === 22) {
@@ -42137,8 +42270,8 @@ function lb(e, t, n, r) {
 			continue;
 		}
 		let m = a.length;
-		if (ob.has(p) && m !== 1 || sb.has(p) && (m % 2 != 0 || m > sb.get(p)) || (p === 3084 || p === 3085) && m > 12) return G(n.issues, "error", "CFF_INVALID_OPERAND_COUNT", `Private DICT operator ${p} has invalid operand count ${m} after blend evaluation.`, n.location(u)), null;
-		if (!ab.has(p) && a.includes(ib)) return G(n.issues, "error", "CFF_PRIVATE_DICT_BLEND_FORBIDDEN", `Private DICT operator ${p} does not permit blended operands.`, n.location(u)), null;
+		if (wb.has(p) && m !== 1 || Tb.has(p) && (m % 2 != 0 || m > Tb.get(p)) || (p === 3084 || p === 3085) && m > 12) return G(n.issues, "error", "CFF_INVALID_OPERAND_COUNT", `Private DICT operator ${p} has invalid operand count ${m} after blend evaluation.`, n.location(u)), null;
+		if (!Cb.has(p) && a.includes(Sb)) return G(n.issues, "error", "CFF_PRIVATE_DICT_BLEND_FORBIDDEN", `Private DICT operator ${p} does not permit blended operands.`, n.location(u)), null;
 		if (p === 19 && (!Number.isInteger(a[0]) || a[0] <= 0)) return G(n.issues, "error", "CFF_INVALID_OPERAND_COUNT", "Local Subrs offset must be a positive, unblended integer.", n.location(u)), null;
 		o.set(p, a.splice(0));
 	}
@@ -42151,7 +42284,7 @@ function lb(e, t, n, r) {
 }
 //#endregion
 //#region src/validate/advanced-bitmap.js
-function ub(e, t, n, r) {
+function Ob(e, t, n, r) {
 	n.limits.consume(e.length);
 	let i = [
 		137,
@@ -42167,7 +42300,7 @@ function ub(e, t, n, r) {
 		a("PNG signature or IHDR is missing/truncated; missing pixels require source.");
 		return;
 	}
-	let o = new rb(Uint8Array.from(e), n), s = 8, c = !1, l = !1;
+	let o = new xb(Uint8Array.from(e), n), s = 8, c = !1, l = !1;
 	for (; s < e.length;) {
 		let i = o.u32(s);
 		o.range(s, i + 12);
@@ -42205,7 +42338,7 @@ function ub(e, t, n, r) {
 	}
 	(!c || !l) && a("PNG requires IDAT image data and a final IEND chunk.");
 }
-function db(e, t, n, r) {
+function kb(e, t, n, r) {
 	let i = /* @__PURE__ */ new Set(), a = /* @__PURE__ */ new Map();
 	function o(s, c) {
 		if (n.limits.consume(), n.limits.checkDepth(c), i.has(s)) return G(n.issues, "error", "BITMAP_REFERENCE_CYCLE", "Bitmap duplicate/component references form a cycle.", n.location(`${r}.${s}`)), 0;
@@ -42217,9 +42350,9 @@ function db(e, t, n, r) {
 	}
 	for (let t of e.keys()) o(t, 1);
 }
-function fb(e, t, n, r) {
+function Ab(e, t, n, r) {
 	if (n.table === "sbix") {
-		let r = new rb(t, n), i = n.tables.maxp?.numGlyphs;
+		let r = new xb(t, n), i = n.tables.maxp?.numGlyphs;
 		n.each(e.strikes, (a, o) => {
 			let s = `strikes.${o}`, c = r.u32(8 + o * 4), l = o + 1 < e.strikes.length ? r.u32(12 + o * 4) : t.length;
 			if (c < 8 + e.strikes.length * 4 || l <= c) throw RangeError("sbix strike overlaps headers or has reversed bounds.");
@@ -42234,15 +42367,15 @@ function fb(e, t, n, r) {
 				if (!e) return;
 				f.set(t, e);
 				let r = `${s}.glyphs.${t}`;
-				e.graphicType === "dupe" ? e.imageData.length === 2 ? p.set(t, [e.imageData[0] << 8 | e.imageData[1]]) : G(n.issues, "error", "BITMAP_DUPLICATE_INVALID", "sbix dupe requires exactly a uint16 glyph ID.", n.location(r)) : e.graphicType === "png " ? ub(e.imageData, null, n, r) : n.unsupported(r, `Image codec ${e.graphicType} is preserved, not decoded.`);
-			}), db(f, p, n, `${s}.glyphs`);
+				e.graphicType === "dupe" ? e.imageData.length === 2 ? p.set(t, [e.imageData[0] << 8 | e.imageData[1]]) : G(n.issues, "error", "BITMAP_DUPLICATE_INVALID", "sbix dupe requires exactly a uint16 glyph ID.", n.location(r)) : e.graphicType === "png " ? Ob(e.imageData, null, n, r) : n.unsupported(r, `Image codec ${e.graphicType} is preserved, not decoded.`);
+			}), kb(f, p, n, `${s}.glyphs`);
 		});
 		return;
 	}
 	if (n.table === "EBSC") {
 		let r = n.tables.EBLC ?? n.tables.bloc;
 		n.each(e.scales, (e, i) => {
-			let a = new rb(t, n), o = a.u8(8 + i * 28 + 26), s = a.u8(8 + i * 28 + 27);
+			let a = new xb(t, n), o = a.u8(8 + i * 28 + 26), s = a.u8(8 + i * 28 + 27);
 			r?.sizes?.some((e) => e.ppemX === o && e.ppemY === s) || G(n.issues, "error", "BITMAP_SCALE_REFERENCE_INVALID", "EBSC substitute ppem does not identify a bitmap strike.", n.location(`scales.${i}`));
 		});
 		return;
@@ -42252,7 +42385,7 @@ function fb(e, t, n, r) {
 		G(n.issues, "error", "BITMAP_DATA_TABLE_MISSING", `${n.table} requires ${i}; pixel data cannot be reconstructed.`, n.location("sizes"));
 		return;
 	}
-	let o = new rb(a, n);
+	let o = new xb(a, n);
 	n.each(e.sizes, (e, t) => {
 		let r = `sizes.${t}`;
 		n.glyph(e.startGlyphIndex, `${r}.startGlyphIndex`), n.glyph(e.endGlyphIndex, `${r}.endGlyphIndex`), (!e.ppemX || !e.ppemY || e.startGlyphIndex > e.endGlyphIndex || ![
@@ -42325,7 +42458,7 @@ function fb(e, t, n, r) {
 					let e = o.u32(m + _);
 					e !== h - _ - 4 && G(n.issues, "error", "BITMAP_IMAGE_LENGTH_INVALID", "PNG byte length disagrees with the enclosing bitmap record.", n.location(p));
 					let t = Math.min(e, h - _ - 4);
-					ub(a.subarray(m + _ + 4, m + _ + 4 + t), v, n, p);
+					Ob(a.subarray(m + _ + 4, m + _ + 4 + t), v, n, p);
 				} else if ([
 					1,
 					2,
@@ -42345,12 +42478,12 @@ function fb(e, t, n, r) {
 					s.set(r, n);
 				} else n.unsupported(p, `Bitmap image format ${g} has no implemented payload check.`);
 			});
-		}), db(i, s, n, r);
+		}), kb(i, s, n, r);
 	});
 }
 //#endregion
 //#region src/validate/advanced-variation.js
-function pb(e, t, n = "itemVariationStore") {
+function jb(e, t, n = "itemVariationStore") {
 	if (!e) return;
 	if (e.format !== 1) {
 		t.unsupported(n, `Variation store format ${e.format} is not implemented.`);
@@ -42374,9 +42507,9 @@ function pb(e, t, n = "itemVariationStore") {
 		}), t.each(e.deltaSets, (n, r) => t.parallel(n.length, e.regionIndexes.length, `${a}.deltaSets.${r}`));
 	}));
 }
-function mb(e, t, n) {
+function Mb(e, t, n) {
 	let { table: r, tables: i } = n, a = i.fvar?.axes?.length ?? 0;
-	e.itemVariationStore && pb(e.itemVariationStore, n), e.variationStore && pb(e.variationStore, n, "variationStore");
+	e.itemVariationStore && jb(e.itemVariationStore, n), e.variationStore && jb(e.variationStore, n, "variationStore");
 	for (let t of [
 		"advanceWidthMapping",
 		"lsbMapping",
@@ -42393,12 +42526,12 @@ function mb(e, t, n) {
 				n.unsupported(t, `Index map format ${r.format} is unsupported.`);
 				continue;
 			}
-			n.parallel(r.mapCount, r.entries?.length, t), (r.entryFormat & 192 || (r.entryFormat & 15) + 1 > ((r.entryFormat >> 4 & 3) + 1) * 8) && G(n.issues, "error", "VARIATION_MAP_ENCODING_INVALID", "DeltaSetIndexMap entryFormat has reserved bits or insufficient entry width.", n.location(t)), n.each(r.entries, (r, i) => tb(e.itemVariationStore, r.outerIndex, r.innerIndex, n, `${t}.entries.${i}`));
+			n.parallel(r.mapCount, r.entries?.length, t), (r.entryFormat & 192 || (r.entryFormat & 15) + 1 > ((r.entryFormat >> 4 & 3) + 1) * 8) && G(n.issues, "error", "VARIATION_MAP_ENCODING_INVALID", "DeltaSetIndexMap entryFormat has reserved bits or insufficient entry width.", n.location(t)), n.each(r.entries, (r, i) => yb(e.itemVariationStore, r.outerIndex, r.innerIndex, n, `${t}.entries.${i}`));
 		}
 	}
 	if (r === "HVAR" && !e.advanceWidthMapping || r === "VVAR" && !e.advanceHeightMapping) {
 		let t = i.maxp?.numGlyphs;
-		t > 0 && tb(e.itemVariationStore, 0, t - 1, n, "implicitAdvanceMapping");
+		t > 0 && yb(e.itemVariationStore, 0, t - 1, n, "implicitAdvanceMapping");
 	}
 	if (r !== "gvar" && r !== "cvar") return;
 	let o = [];
@@ -42425,17 +42558,17 @@ function mb(e, t, n) {
 		for (let t of r === "gvar" ? ["xDeltas", "yDeltas"] : ["deltas"]) n.parallel(e[t]?.length, o, `${i}.${t}`);
 	}
 	if (t && r === "gvar") {
-		let r = new rb(t, n), i = r.u16(12), s = r.u16(14) & 1, c = r.u32(16), l = r.u16(6);
+		let r = new xb(t, n), i = r.u16(12), s = r.u16(14) & 1, c = r.u32(16), l = r.u16(6);
 		l && r.range(r.u32(8), l * e.axisCount * 2);
 		let u = 0, d = !0;
 		for (let e = 0; e <= i; e++) {
 			let i = s ? r.u32(20 + e * 4) : r.u16(20 + e * 2) * 2;
-			(i < u || c + i > t.length) && (d = !1, G(n.issues, "error", "GVAR_DATA_OFFSETS_INVALID", "Glyph variation offsets must be monotonic and inside gvar.", n.location(`glyphVariationDataOffsets.${e}`))), d && e > 0 && i > u && hb(t.subarray(c + u, c + i), a, o[e - 1] ?? 4, l, !1, n, `glyphVariationData.${e - 1}`), u = i;
+			(i < u || c + i > t.length) && (d = !1, G(n.issues, "error", "GVAR_DATA_OFFSETS_INVALID", "Glyph variation offsets must be monotonic and inside gvar.", n.location(`glyphVariationDataOffsets.${e}`))), d && e > 0 && i > u && Nb(t.subarray(c + u, c + i), a, o[e - 1] ?? 4, l, !1, n, `glyphVariationData.${e - 1}`), u = i;
 		}
-	} else t && hb(t, a, n.tables["cvt "]?.values?.length ?? 0, 0, !0, n, "tupleVariations");
+	} else t && Nb(t, a, n.tables["cvt "]?.values?.length ?? 0, 0, !0, n, "tupleVariations");
 }
-function hb(e, t, n, r, i, a, o) {
-	let s = new rb(e, a), c = i ? 4 : 0, l = s.u16(c), u = l & 4095, d = c + 4, f = s.u16(c + 2), p = [];
+function Nb(e, t, n, r, i, a, o) {
+	let s = new xb(e, a), c = i ? 4 : 0, l = s.u16(c), u = l & 4095, d = c + 4, f = s.u16(c + 2), p = [];
 	l & 28672 && G(a.issues, "error", "VARIATION_TUPLE_FLAGS_INVALID", "Tuple variation count contains reserved bits.", a.location(o));
 	for (let e = 0; e < u; e++) {
 		let n = s.u16(d), c = s.u16(d + 2);
@@ -42478,7 +42611,7 @@ function hb(e, t, n, r, i, a, o) {
 }
 //#endregion
 //#region src/validate/advanced-color.js
-function gb(e, t, n) {
+function Pb(e, t, n) {
 	let { table: r, tables: i, issues: a } = n, o = (e, t) => {
 		e !== 65535 && (!i.CPAL || e >= i.CPAL.numPaletteEntries || e < 0) && G(a, "error", "COLOR_PALETTE_REFERENCE_INVALID", `Palette entry ${e} is unavailable; original palette/artwork is required.`, n.location(t));
 	};
@@ -42508,7 +42641,7 @@ function gb(e, t, n) {
 		if (n.each(e.entries, (t, i) => {
 			n.glyph(t.startGlyphID, `entries.${i}.startGlyphID`), n.glyph(t.endGlyphID, `entries.${i}.endGlyphID`), (t.startGlyphID <= r || t.startGlyphID > t.endGlyphID || !e.documents[t.documentIndex]) && G(a, "error", "SVG_DOCUMENT_RANGE_INVALID", "SVG ranges overlap, are reversed/unsorted, or select a missing document.", n.location(`entries.${i}`)), r = t.endGlyphID;
 		}), t) {
-			let e = new rb(t, n), r = e.u32(2), i = e.u16(r);
+			let e = new xb(t, n), r = e.u32(2), i = e.u16(r);
 			e.range(r + 2, i * 12), e.u32(6) !== 0 && G(a, "error", "SVG_RESERVED_FIELD_INVALID", "SVG reserved header field must be zero.", n.location("reserved"));
 			for (let t = 0; t < i; t++) {
 				let o = r + 2 + t * 12, s = r + e.u32(o + 4), c = e.u32(o + 8);
@@ -42523,7 +42656,7 @@ function gb(e, t, n) {
 		n.glyph(e.glyphID, `baseGlyphRecords.${t}.glyphID`), (e.glyphID <= c || !e.numLayers || e.firstLayerIndex + e.numLayers > s.length) && G(a, "error", "COLR_LAYER_RANGE_INVALID", "Base glyph records must be ordered and select a nonempty in-bounds layer range.", n.location(`baseGlyphRecords.${t}`)), c = e.glyphID;
 	}), n.each(s, (e, t) => {
 		n.glyph(e.glyphID, `layerRecords.${t}.glyphID`), o(e.paletteIndex, `layerRecords.${t}.paletteIndex`);
-	}), pb(e.itemVariationStore, n);
+	}), jb(e.itemVariationStore, n);
 	let l = /* @__PURE__ */ new Map();
 	c = -1, n.each(e.baseGlyphPaintRecords, (e, t) => {
 		n.glyph(e.glyphID, `baseGlyphPaintRecords.${t}.glyphID`), e.glyphID <= c && G(a, "error", "COLR_BASE_GLYPH_ORDER_INVALID", "Base glyph paint records must be strictly increasing.", n.location(`baseGlyphPaintRecords.${t}`)), c = e.glyphID, l.set(e.glyphID, e.paint);
@@ -42536,7 +42669,7 @@ function gb(e, t, n) {
 					outerIndex: Math.floor(r / 65536),
 					innerIndex: r % 65536
 				};
-				tb(e.itemVariationStore, s?.outerIndex, s?.innerIndex, n, `${i}.${a}`);
+				yb(e.itemVariationStore, s?.outerIndex, s?.innerIndex, n, `${i}.${a}`);
 			}
 		}
 	};
@@ -42590,29 +42723,29 @@ function gb(e, t, n) {
 }
 //#endregion
 //#region src/validate/advanced-layout.js
-function _b(e, t) {
-	pb(e.itemVariationStore, t);
+function Fb(e, t) {
+	jb(e.itemVariationStore, t);
 	for (let [n, r] of [["attachList", "attachPoints"], ["ligCaretList", "ligGlyphs"]]) {
 		let i = e[n];
 		if (!i) continue;
-		let a = $y(i.coverage, t, `${n}.coverage`);
+		let a = _b(i.coverage, t, `${n}.coverage`);
 		t.parallel(i[r]?.length, a.length, `${n}.${r}`), t.each(i[r], (i, o) => {
 			let s = -1;
 			t.each(i, (i, c) => {
 				let l = `${n}.${r}.${o}.${c}`, u = r === "attachPoints" ? i : i.caretValuePointIndex;
 				if (u !== void 0) {
-					let e = Zy(a[o], t, l);
+					let e = hb(a[o], t, l);
 					(!Number.isInteger(u) || u < 0 || e !== null && u >= e || r === "attachPoints" && u <= s) && G(t.issues, "error", "GDEF_POINT_REFERENCE_INVALID", "Attachment/caret point index is out of range or attachment indices are not increasing.", t.location(l)), s = u;
 				}
-				i.device && nb(i.device, e.itemVariationStore, t, `${l}.device`);
+				i.device && bb(i.device, e.itemVariationStore, t, `${l}.device`);
 			});
 		});
 	}
 }
-function vb(e, t, n) {
+function Ib(e, t, n) {
 	let { issues: r, table: i } = t, a = e.lookupList?.lookups ?? [];
 	if (n) {
-		let e = new rb(n, t), a = e.u16(8), o = a ? e.u16(a) : 0;
+		let e = new xb(n, t), a = e.u16(8), o = a ? e.u16(a) : 0;
 		for (let n = 0; n < o; n++) {
 			let o = e.offset(a, 2 + n * 2, !0), s = e.u16(o), c = i === "GSUB" ? 7 : 9;
 			if (s !== c) continue;
@@ -42623,7 +42756,7 @@ function vb(e, t, n) {
 			}
 		}
 	}
-	let o = e.featureList?.featureRecords ?? [], s = /* @__PURE__ */ new Set(["substituteGlyphIDs", "componentGlyphIDs"]), c = /* @__PURE__ */ new WeakMap(), l = (e, n) => e ? (c.has(e) || c.set(e, $y(e, t, n)), c.get(e)) : [], u = (e, n, i, a) => {
+	let o = e.featureList?.featureRecords ?? [], s = /* @__PURE__ */ new Set(["substituteGlyphIDs", "componentGlyphIDs"]), c = /* @__PURE__ */ new WeakMap(), l = (e, n) => e ? (c.has(e) || c.set(e, _b(e, t, n)), c.get(e)) : [], u = (e, n, i, a) => {
 		(!Number.isInteger(e) || e < 0 || e >= n) && G(r, "error", "LAYOUT_GRAPH_REFERENCE_INVALID", `${a} index ${e} is outside ${n} records; intended target requires source.`, t.location(i));
 	}, d = (e, n) => t.each(e?.lookupListIndices, (e, t) => u(e, a.length, `${n}.lookupListIndices.${t}`, "Lookup"));
 	t.each(o, (e, t) => d(e.feature, `featureList.featureRecords.${t}.feature`));
@@ -42633,9 +42766,9 @@ function vb(e, t, n) {
 	t.each(e.scriptList?.scriptRecords, (e, n) => {
 		let r = `scriptList.scriptRecords.${n}.script`;
 		f(e.script.defaultLangSys, `${r}.defaultLangSys`), t.each(e.script.langSysRecords, (e, t) => f(e.langSys, `${r}.langSysRecords.${t}.langSys`));
-	}), Qy(e, t, (e, n) => {
+	}), gb(e, t, (e, n) => {
 		if (!Array.isArray(e)) {
-			for (let [r, i] of Object.entries(e)) /coverage$/i.test(r) && i && l(i, `${n}.${r}`), /coverages$/i.test(r) && t.each(i, (e, t) => l(e, `${n}.${r}.${t}`)), /classDef\d*$/.test(r) && i && eb(i, t, `${n}.${r}`), /Device$/.test(r) && nb(i, t.tables.GDEF?.itemVariationStore, t, `${n}.${r}`), s.has(r) && t.each(i, (e, i) => t.glyph(e, `${n}.${r}.${i}`));
+			for (let [r, i] of Object.entries(e)) /coverage$/i.test(r) && i && l(i, `${n}.${r}`), /coverages$/i.test(r) && t.each(i, (e, t) => l(e, `${n}.${r}.${t}`)), /classDef\d*$/.test(r) && i && vb(i, t, `${n}.${r}`), /Device$/.test(r) && bb(i, t.tables.GDEF?.itemVariationStore, t, `${n}.${r}`), s.has(r) && t.each(i, (e, i) => t.glyph(e, `${n}.${r}.${i}`));
 			e.secondGlyph !== void 0 && t.glyph(e.secondGlyph, `${n}.secondGlyph`), e.ligatureGlyph !== void 0 && t.glyph(e.ligatureGlyph, `${n}.ligatureGlyph`), e.xCoordinate !== void 0 && e.yCoordinate !== void 0 && ![
 				1,
 				2,
@@ -42645,7 +42778,7 @@ function vb(e, t, n) {
 	});
 	let p = (e, n, i) => {
 		if (!e || e.format !== 2) return;
-		let a = Zy(n, t, `${i}.anchorPoint`);
+		let a = hb(n, t, `${i}.anchorPoint`);
 		(!Number.isInteger(e.anchorPoint) || e.anchorPoint < 0 || a !== null && e.anchorPoint >= a) && G(r, "error", "GPOS_ANCHOR_POINT_INVALID", `Anchor point ${e.anchorPoint} is outside glyph ${n}'s stored contour points (${a ?? "unavailable"}).`, t.location(`${i}.anchorPoint`, { glyphIndex: n }));
 	};
 	function m(e, n, o, s, c) {
@@ -42681,7 +42814,7 @@ function vb(e, t, n) {
 		}
 		if (i === "GPOS" && n === 2 && e.format === 2) {
 			t.parallel(e.class1Records?.length, e.class1Count, `${o}.class1Records`), t.each(e.class1Records, (n, r) => t.parallel(n.length, e.class2Count, `${o}.class1Records.${r}`));
-			for (let [n, r] of [["classDef1", e.class1Count], ["classDef2", e.class2Count]]) for (let i of eb(e[n], t, `${o}.${n}`)) u(i, r, `${o}.${n}`, "Positioning class");
+			for (let [n, r] of [["classDef1", e.class1Count], ["classDef2", e.class2Count]]) for (let i of vb(e[n], t, `${o}.${n}`)) u(i, r, `${o}.${n}`, "Positioning class");
 		}
 		i === "GPOS" && n === 3 && t.each(e.entryExitRecords, (e, t) => {
 			p(e.entryAnchor, f[t], `${o}.entryExitRecords.${t}.entryAnchor`), p(e.exitAnchor, f[t], `${o}.entryExitRecords.${t}.exitAnchor`);
@@ -42710,7 +42843,7 @@ function vb(e, t, n) {
 			if (e.format === 3) c(e, (e.inputCoverages ?? e.coverages ?? []).length, o);
 			else {
 				let n = e.format === 1 ? s ? "chainedSeqRuleSets" : "seqRuleSets" : s ? "chainedClassSeqRuleSets" : "classSeqRuleSets", r = e[n] ?? [];
-				if (e.format === 2) for (let i of eb(e.inputClassDef ?? e.classDef, t, `${o}.inputClassDef`)) u(i, r.length, `${o}.${n}`, "Input class rule set");
+				if (e.format === 2) for (let i of vb(e.inputClassDef ?? e.classDef, t, `${o}.inputClassDef`)) u(i, r.length, `${o}.${n}`, "Input class rule set");
 				t.each(r, (r, i) => t.each(r, (r, a) => {
 					let s = `${o}.${n}.${i}.${a}`, l = r.inputGlyphCount ?? r.glyphCount;
 					t.parallel(r.inputSequence?.length, l - 1, `${s}.inputSequence`), c(r, l, s);
@@ -42744,7 +42877,7 @@ function vb(e, t, n) {
 }
 //#endregion
 //#region src/validate/advanced-programs.js
-function yb(e, t) {
+function Lb(e, t) {
 	function n(e, n) {
 		let r = [], i = null, a = 0;
 		for (let o = 0; o < (e?.length ?? 0); o++) {
@@ -42817,7 +42950,7 @@ function yb(e, t) {
 		(e.rangeMaxPPEM <= s || e.rangeGaspBehavior & -16) && G(t.issues, "error", "GASP_RANGE_INVALID", "gasp ranges must increase and use only defined behavior flags.", t.location(`gasp.gaspRanges.${n}`, { table: "gasp" })), s = e.rangeMaxPPEM;
 	});
 }
-function bb(e, t, n, r) {
+function Rb(e, t, n, r) {
 	let i = t.stack, a = (t) => i.length >= t || (n("CFF_STACK_UNDERFLOW", "error", `${r}: escaped operator ${e} needs ${t} operands.`), !1), o = (e) => (n("CFF_ARITHMETIC_OPERAND_INVALID", "error", `${r}: ${e}`), !1);
 	if ([
 		3,
@@ -42877,8 +43010,8 @@ function bb(e, t, n, r) {
 	} else return null;
 	return i.length > 48 ? (t.aborted = !0, t.maxStackSeen = i.length, !1) : !0;
 }
-function xb(e, t, n) {
-	let r = new rb(e, n), i = n.table === "CFF2", a = r.u8(0), o = r.u8(2);
+function zb(e, t, n) {
+	let r = new xb(e, n), i = n.table === "CFF2", a = r.u8(0), o = r.u8(2);
 	(a !== (i ? 2 : 1) || o < (i ? 5 : 4) || !i && (r.u8(3) < 1 || r.u8(3) > 4)) && G(n.issues, "error", "CFF_HEADER_INVALID", "Invalid CFF version or header size.", n.location("header")), r.u8(1) !== 0 && n.unsupported("header.minorVersion", "Only CFF 1.0 and CFF2 2.0 semantics are implemented.");
 	let s = (e) => {
 		let t = i ? r.u32(e) : r.u16(e), a = i ? 4 : 2;
@@ -43035,15 +43168,15 @@ function xb(e, t, n) {
 }
 //#endregion
 //#region src/validate/advanced-specialist.js
-function Sb(e, t, n) {
-	let r = new rb(t, n), i = new an(t, n.limits);
+function Bb(e, t, n) {
+	let r = new xb(t, n), i = new an(t, n.limits);
 	i.structureLimits = n.limits;
-	let a = (e, t) => e ? $y(R(i, e), n, t) : [], o = (e, t, a) => {
+	let a = (e, t) => e ? _b(R(i, e), n, t) : [], o = (e, t, a) => {
 		let o = r.offset(e, t - e + 2);
-		o && nb(Za(i, o), n.tables.GDEF?.itemVariationStore, n, a);
+		o && bb(Oo(i, o), n.tables.GDEF?.itemVariationStore, n, a);
 	};
 	if (n.table === "BASE") {
-		pb(e.itemVariationStore, n);
+		jb(e.itemVariationStore, n);
 		for (let t of ["horizAxis", "vertAxis"]) {
 			let r = e[t];
 			r && n.each(r.baseScriptList, (e, i) => {
@@ -43051,13 +43184,13 @@ function Sb(e, t, n) {
 				e.baseValues && (n.parallel(e.baseValues.baseCoords.length, r.baseTagList?.length ?? 0, `${a}.baseValues.baseCoords`), e.baseValues.defaultBaselineIndex >= e.baseValues.baseCoords.length && G(n.issues, "error", "BASE_DEFAULT_BASELINE_INVALID", "Default baseline index does not select a BaseCoord.", n.location(`${a}.baseValues`)));
 			});
 		}
-		Qy(e, n, (t, r) => {
+		gb(e, n, (t, r) => {
 			if (t.referenceGlyph !== void 0) {
 				n.glyph(t.referenceGlyph, `${r}.referenceGlyph`);
-				let e = Zy(t.referenceGlyph, n, r);
+				let e = hb(t.referenceGlyph, n, r);
 				(!Number.isInteger(t.baseCoordPoint) || t.baseCoordPoint < 0 || e !== null && t.baseCoordPoint >= e) && G(n.issues, "error", "BASE_POINT_REFERENCE_INVALID", "BaseCoord point is outside the reference glyph.", n.location(r));
 			}
-			t.device && nb(t.device, e.itemVariationStore, n, `${r}.device`), t.coordinate !== void 0 && ![
+			t.device && bb(t.device, e.itemVariationStore, n, `${r}.device`), t.coordinate !== void 0 && ![
 				1,
 				2,
 				3
@@ -43074,7 +43207,7 @@ function Sb(e, t, n) {
 		r.range(t, e * e), n.limits.consume(e * e);
 		for (let i = 0; i < e * e; i++) r.u8(t + i) & 136 && G(n.issues, "error", "MERG_ENTRY_FLAGS_INVALID", "Merge entry reserved flags must be zero.", n.location(`mergeEntries.${i}`));
 		r.range(o, a * 2);
-		for (let e = 0; e < a; e++) eb(Ya(i, r.u16(o + e * 2)), n, `classDefs.${e}`);
+		for (let e = 0; e < a; e++) vb(Eo(i, r.u16(o + e * 2)), n, `classDefs.${e}`);
 		return;
 	}
 	if (n.table === "JSTF") {
@@ -43179,7 +43312,7 @@ function Sb(e, t, n) {
 }
 //#endregion
 //#region src/validate/advanced-diagnostics.js
-var Cb = {
+var Vb = {
 	GSUB: [[1, 0], [1, 1]],
 	GPOS: [[1, 0], [1, 1]],
 	GDEF: [
@@ -43205,7 +43338,7 @@ var Cb = {
 	bloc: [[2, 0]],
 	EBSC: [131072]
 };
-function wb(e, t, n, r, i = {}) {
+function Hb(e, t, n, r, i = {}) {
 	let a = new Map(t.map((e) => [e.tag, e])), o = (e) => {
 		let t = a.get(e);
 		return !t || t.offset < 0 || t.length < 0 || t.offset > n.byteLength - t.length ? null : new Uint8Array(n, t.offset, t.length);
@@ -43220,7 +43353,7 @@ function wb(e, t, n, r, i = {}) {
 			U(r, l, "blocked", "table-not-parsed", "An in-bounds parsed table is required.", { table: t });
 			return;
 		}
-		let f = Cb[t];
+		let f = Vb[t];
 		if (f && !f.some((e) => Array.isArray(e) ? u.majorVersion === e[0] && u.minorVersion === e[1] : u.version === e)) {
 			U(r, l, "unsupported", "unsupported-version", `Table version ${u.version ?? `${u.majorVersion}.${u.minorVersion}`} is not implemented.`, {
 				table: t,
@@ -43230,7 +43363,7 @@ function wb(e, t, n, r, i = {}) {
 		}
 		let p = c.filter((t) => !e[t]);
 		W(r, l, () => {
-			let a = Xy(r, t, e, i);
+			let a = mb(r, t, e, i);
 			try {
 				n(u, d, a);
 			} catch (e) {
@@ -43244,23 +43377,23 @@ function wb(e, t, n, r, i = {}) {
 			partial: p.length ? `${s ?? ""} Missing parsed prerequisites: ${p.join(", ")}.` : s
 		});
 	};
-	for (let e of ["GSUB", "GPOS"]) s(e, (e, t, n) => vb(e, n, t), "Recursive graph references and array relationships; contextual lookups are not executed or shaped.");
-	s("GDEF", (e, t, n) => _b(e, n), "Coverage, simple/composite contour-point indices and variation references; no hinted point positioning.");
+	for (let e of ["GSUB", "GPOS"]) s(e, (e, t, n) => Ib(e, n, t), "Recursive graph references and array relationships; contextual lookups are not executed or shaped.");
+	s("GDEF", (e, t, n) => Fb(e, n), "Coverage, simple/composite contour-point indices and variation references; no hinted point positioning.");
 	for (let e of [
 		"gvar",
 		"cvar",
 		"HVAR",
 		"VVAR",
 		"MVAR"
-	]) s(e, mb, "Tuple, region and cross-reference invariants; no variation interpolation or exhaustive geometry sampling.", e === "cvar" ? ["fvar", "cvt "] : ["fvar", "maxp"]);
+	]) s(e, Mb, "Tuple, region and cross-reference invariants; no variation interpolation or exhaustive geometry sampling.", e === "cvar" ? ["fvar", "cvt "] : ["fvar", "maxp"]);
 	for (let e of ["CFF ", "CFF2"]) s(e, (t, n, i) => {
-		if (xb(n, t, i), mb(t, n, i), e === "CFF2") {
+		if (zb(n, t, i), Mb(t, n, i), e === "CFF2") {
 			let n = /* @__PURE__ */ new Set();
 			i.each(t.charStrings, (e, r) => {
 				let i = t.fdSelect == null ? t.fontDicts.length === 1 ? 0 : void 0 : t.fdSelect[r];
 				Number.isInteger(i) && n.add(i);
 			}), i.each(t.fontDicts, (a, o) => {
-				n.has(o) || W(r, `binary.CFF2.private-dict.${o}`, () => lb(a, t.variationStore, i, `fontDicts.${o}.privateDict`), {
+				n.has(o) || W(r, `binary.CFF2.private-dict.${o}`, () => Db(a, t.variationStore, i, `fontDicts.${o}.privateDict`), {
 					location: {
 						table: e,
 						path: `fontDicts.${o}.privateDict`
@@ -43274,14 +43407,14 @@ function wb(e, t, n, r, i = {}) {
 		"COLR",
 		"CPAL",
 		"SVG "
-	]) s(e, gb, e === "CPAL" ? void 0 : "Graph/document references and color fields are checked; artwork, variation rendering and SVG payloads are not rendered.");
+	]) s(e, Pb, e === "CPAL" ? void 0 : "Graph/document references and color fields are checked; artwork, variation rendering and SVG payloads are not rendered.");
 	for (let e of [
 		"CBLC",
 		"EBLC",
 		"bloc",
 		"sbix",
 		"EBSC"
-	]) s(e, (e, t, n) => fb(e, t, n, o), "Strike/image boundaries and supported headers only; PNG CRCs, decompression and pixels are not verified.");
+	]) s(e, (e, t, n) => Ab(e, t, n, o), "Strike/image boundaries and supported headers only; PNG CRCs, decompression and pixels are not verified.");
 	for (let t of [
 		"CBDT",
 		"EBDT",
@@ -43301,16 +43434,16 @@ function wb(e, t, n, r, i = {}) {
 		"BASE",
 		"JSTF",
 		"MERG"
-	]) s(e, Sb, "Versioned structure and reference checks only; mathematical/baseline/justification/merge behavior is not executed.");
+	]) s(e, Bb, "Versioned structure and reference checks only; mathematical/baseline/justification/merge behavior is not executed.");
 	[
 		"glyf",
 		"fpgm",
 		"prep",
 		"gasp"
 	].some((t) => e[t]) ? W(r, "binary.advanced.truetype", () => {
-		let t = Xy(r, "glyf", e, i);
+		let t = mb(r, "glyf", e, i);
 		try {
-			yb(e, t);
+			Lb(e, t);
 		} catch (e) {
 			G(r, "error", "DIAGNOSTIC_LIMIT_EXCEEDED", e.message, { table: "glyf" });
 		}
@@ -43322,10 +43455,10 @@ function K(e) {
 	if (!(e instanceof Uint8Array)) throw Error("A complete table payload is required.");
 	return new DataView(e.buffer, e.byteOffset, e.byteLength);
 }
-function Tb(e, t) {
+function Ub(e, t) {
 	return e.length === t.length && e.every((e, n) => e === t[n]);
 }
-function Eb(e) {
+function Wb(e) {
 	let t = K(e);
 	if (e.length < 6) throw Error("The name table header is truncated.");
 	let n = t.getUint16(0), r = t.getUint16(2), i = t.getUint16(4);
@@ -43367,7 +43500,7 @@ function Eb(e) {
 		languages: o
 	};
 }
-function Db(e, t = !1) {
+function Gb(e, t = !1) {
 	let n = e.get(t ? "vhea" : "hhea"), r = e.get(t ? "vmtx" : "hmtx"), i = e.get("maxp");
 	if (!n || n.length < 36 || !i || i.length < 6 || !r) throw Error("Complete maxp and metric tables are required.");
 	let a = K(i).getUint16(4), o = K(n).getUint16(34);
@@ -43386,19 +43519,19 @@ function J(e, t, n, r) {
 	if (!Number.isInteger(e) || e < t || e > n) throw Error(`${r} must be an integer in [${t}, ${n}].`);
 	return e;
 }
-function Ob(e, t) {
+function Kb(e, t) {
 	return e?.length === t?.length && e.every((e, n) => e === t[n]);
 }
-function kb(e, t) {
+function qb(e, t) {
 	if (e === t) return !0;
 	if (!e || !t || typeof e != "object" || typeof t != "object" || Array.isArray(e) !== Array.isArray(t)) return !1;
 	let n = Object.keys(e);
-	return n.length === Object.keys(t).length && n.every((n) => Object.hasOwn(t, n) && kb(e[n], t[n]));
+	return n.length === Object.keys(t).length && n.every((n) => Object.hasOwn(t, n) && qb(e[n], t[n]));
 }
-function Ab(e, t, n = []) {
+function Jb(e, t, n = []) {
 	return e?.length === t?.length && e.every((e, r) => n.some(([e, t]) => r >= e && r < t) || e === t[r]);
 }
-var jb = [
+var Yb = [
 	"fvar",
 	"gvar",
 	"cvar",
@@ -43408,7 +43541,7 @@ var jb = [
 	"MVAR",
 	"VARC",
 	"CFF2"
-], Mb = /* @__PURE__ */ new Set([
+], Xb = /* @__PURE__ */ new Set([
 	"head",
 	"maxp",
 	"loca",
@@ -43434,13 +43567,13 @@ var jb = [
 	"meta",
 	"STAT"
 ]);
-function Nb(e) {
-	let t = jb.find((t) => e.has(t));
+function Zb(e) {
+	let t = Yb.find((t) => e.has(t));
 	if (t) throw Error(`Unsupported variable geometry dependency ${t}; source-aware variation repair is required.`);
 }
-function Pb(e, t) {
-	Nb(e);
-	for (let n of e.keys()) if (!Mb.has(n) && !(t === !1 && [
+function Qb(e, t) {
+	Zb(e);
+	for (let n of e.keys()) if (!Xb.has(n) && !(t === !1 && [
 		"GDEF",
 		"GPOS",
 		"BASE",
@@ -43448,13 +43581,13 @@ function Pb(e, t) {
 		"MATH"
 	].includes(n))) throw Error(`Unsupported point-index, device-metric or opaque dependency ${n}.`);
 }
-function Fb(e) {
+function $b(e) {
 	return {
 		points: J(e.maxRepairPoints ?? 1e6, 1, 1e7, "maxRepairPoints"),
 		depth: J(e.maxRepairDepth ?? 64, 1, 64, "maxRepairDepth")
 	};
 }
-function Ib(e, t, n) {
+function ex(e, t, n) {
 	if (t === n) return null;
 	let r = K(e), i = (e, t) => {
 		if (e + t > n) throw Error("Truncated glyph structure.");
@@ -43498,22 +43631,22 @@ function Ib(e, t, n) {
 		contentEnd: o
 	};
 }
-function Lb(e, t = {}) {
+function tx(e, t = {}) {
 	let n = q(e, "head", 54), r = K(q(e, "maxp", 6)).getUint32(0);
 	if (r === 20480) throw Error("TrueType maxp 0.5 cannot be promoted without authoritative VM-dependent maxima; source data is required.");
 	if (r !== 65536) throw Error("Unknown maxp version; future or opaque layouts must not be downgraded.");
-	let i = Cu(q(e, "maxp", 32));
+	let i = $u(q(e, "maxp", 32));
 	if (i.version !== 65536 || !i.numGlyphs) throw Error("A complete TrueType maxp version 1 with nonzero glyph count is required.");
 	if (e.has("CFF ") || e.has("CFF2")) throw Error("Mixed outline representations are unsupported.");
 	let a = K(n).getInt16(50);
 	if (a !== 0 && a !== 1) throw Error("Unsupported loca format; offsets cannot be guessed.");
-	let o = cp(q(e, "loca", (i.numGlyphs + 1) * (a ? 4 : 2)), {
+	let o = Yr(q(e, "loca", (i.numGlyphs + 1) * (a ? 4 : 2)), {
 		head: { indexToLocFormat: a },
 		maxp: i
-	}).offsets, s = q(e, "glyf"), { points: c, depth: l } = Fb(t), u = Gf(s, {
+	}).offsets, s = q(e, "glyf"), { points: c, depth: l } = $b(t), u = dp(s, {
 		loca: { offsets: o },
 		maxp: i
-	}, { maxPoints: c }).glyphs, d = u.map((e, t) => Ib(s, o[t], o[t + 1])), f = /* @__PURE__ */ new Map(), p = /* @__PURE__ */ new Set(), m = 0;
+	}, { maxPoints: c }).glyphs, d = u.map((e, t) => ex(s, o[t], o[t + 1])), f = /* @__PURE__ */ new Map(), p = /* @__PURE__ */ new Set(), m = 0;
 	function h(e, t = 0) {
 		if (t > l || p.has(e)) throw Error("Cyclic or excessive composite nesting.");
 		if (f.has(e)) {
@@ -43585,7 +43718,7 @@ function Lb(e, t = {}) {
 		maxp: i
 	};
 }
-function Rb(e) {
+function nx(e) {
 	let t = [
 		Infinity,
 		Infinity,
@@ -43600,14 +43733,14 @@ function Rb(e) {
 		0
 	] : t;
 }
-function zb(e, t) {
-	Wb(e, "head", Rb(t).map((e, t) => [36 + t * 2, e]));
+function rx(e, t) {
+	cx(e, "head", nx(t).map((e, t) => [36 + t * 2, e]));
 	let n = [];
 	t.layouts.forEach((e, r) => {
 		e && t.geometry[r].bounds.forEach((t, r) => n.push([e.start + 2 + r * 2, t]));
-	}), Wb(e, "glyf", n);
+	}), cx(e, "glyf", n);
 }
-function Bb(e) {
+function ix(e) {
 	let t = /* @__PURE__ */ new Map([
 		[6, 0],
 		[8, 0],
@@ -43631,15 +43764,15 @@ function Bb(e) {
 	for (let e of t.values()) J(e, 0, 65535, "Geometric maxp field");
 	return t;
 }
-function Vb(e, t = !1) {
+function ax(e, t = !1) {
 	let n = t ? "vmtx" : "hmtx", r = t ? "vhea" : "hhea", i = K(q(e, "maxp", 6)).getUint16(4), a = q(e, r, 36), o = K(a).getUint32(0);
 	if (o !== 65536 && !(t && o === 69632)) throw Error(`Unsupported ${r} version.`);
 	let s = K(a).getUint16(34);
 	if (!s || s > i) throw Error(`${n} count is not authoritative; missing records cannot be guessed.`);
-	let c = q(e, n, i * 2 + s * 2), l = t ? Pd(c, {
+	let c = q(e, n, i * 2 + s * 2), l = t ? ef(c, {
 		maxp: { numGlyphs: i },
 		vhea: { numOfLongVerMetrics: s }
-	}) : yl(c, {
+	}) : Yl(c, {
 		maxp: { numGlyphs: i },
 		hhea: { numberOfHMetrics: s }
 	}), u = t ? l.vMetrics : l.hMetrics, d = t ? l.topSideBearings : l.leftSideBearings, f = u.map((e) => [t ? e.advanceHeight : e.advanceWidth, t ? e.topSideBearing : e.lsb]);
@@ -43652,7 +43785,7 @@ function Vb(e, t = !1) {
 		length: i * 2 + s * 2
 	};
 }
-function Hb(e, t, n) {
+function ox(e, t, n) {
 	let r = 0, i = Infinity, a = Infinity, o = -Infinity;
 	t.records.forEach(([t, s], c) => {
 		r = Math.max(r, t);
@@ -43669,27 +43802,27 @@ function Hb(e, t, n) {
 	].map((e) => Number.isFinite(e) ? e : 0);
 	return s.slice(1).forEach((e) => J(e, -32768, 32767, "Metric extrema")), s;
 }
-function Ub(e, t = !1, n = {}) {
-	return Nb(e), Hb(Lb(e, n), Vb(e, t), t);
+function sx(e, t = !1, n = {}) {
+	return Zb(e), ox(tx(e, n), ax(e, t), t);
 }
-function Wb(e, t, n) {
+function cx(e, t, n) {
 	let r = q(e, t).slice(), i = K(r);
 	for (let [e, t] of n) i.setUint16(e, t);
 	e.set(t, r);
 }
-function Gb(e) {
+function lx(e) {
 	let t = e.length;
 	for (; t > 1 && e[t - 1][0] === e[t - 2][0];) t--;
 	return t;
 }
-function Kb(e, t, n) {
+function ux(e, t, n) {
 	let r = new Uint8Array(t.length * (n ? 4 : 2)), i = K(r);
 	t.forEach((e, t) => {
 		if (J(e, 0, n ? 4294967295 : 131070, "loca offset"), !n && e % 2) throw Error("Short loca requires even glyph offsets.");
 		n ? i.setUint32(t * 4, e) : i.setUint16(t * 2, e / 2);
-	}), e.set("loca", r), Wb(e, "head", [[50, n]]);
+	}), e.set("loca", r), cx(e, "head", [[50, n]]);
 }
-function qb(e, t, n) {
+function dx(e, t, n) {
 	let r = q(e, "glyf");
 	if (t.offsets[0] !== 0 || t.offsets.at(-1) !== r.length || q(e, "loca").length !== t.offsets.length * (t.format ? 4 : 2)) throw Error("Unreferenced glyf/loca bytes block relocation.");
 	let i = [0], a = 0;
@@ -43698,9 +43831,9 @@ function qb(e, t, n) {
 		i.push(a);
 	}
 	let o = new Uint8Array(a);
-	n.forEach((e, t) => o.set(e, i[t])), e.set("glyf", o), Kb(e, i, t.format || a > 131070 ? 1 : 0);
+	n.forEach((e, t) => o.set(e, i[t])), e.set("glyf", o), ux(e, i, t.format || a > 131070 ? 1 : 0);
 }
-function Jb(e, t) {
+function fx(e, t) {
 	if (!t) return e.slice();
 	let n = t.instructionOffset, r = e.slice(), i = K(r);
 	for (let e of t.componentFlags) {
@@ -43711,10 +43844,10 @@ function Jb(e, t) {
 	let a = n - t.start, o = i.getUint16(a), s = t.componentFlags.length ? a : a + 2, c = a + 2 + o, l = new Uint8Array(r.length - (c - s));
 	return l.set(r.subarray(0, s)), l.set(r.subarray(c), s), t.componentFlags.length || K(l).setUint16(a, 0), l;
 }
-function Yb(e, t) {
+function px(e, t) {
 	return J(t.glyphIndex, 0, e.glyphs.length - 1, "glyphIndex");
 }
-function Xb(e, t) {
+function mx(e, t) {
 	if (e.glyphs[t]?.type !== "composite") throw Error("Select a nonempty composite glyph.");
 	let n = /* @__PURE__ */ new Set();
 	function r(t) {
@@ -43760,56 +43893,56 @@ function Xb(e, t) {
 		yMax: s[3]
 	};
 }
-function Zb(e, t, n = {}) {
+function hx(e, t, n = {}) {
 	let { id: r, values: i = {} } = e;
 	if (r.endsWith(".compact")) {
-		let e = Vb(t, r.startsWith("v")), n = Gb(e.records), i = q(t, e.tag).subarray(e.length), a = new Uint8Array(e.records.length * 2 + n * 2 + i.length), o = K(a), s = 0;
+		let e = ax(t, r.startsWith("v")), n = lx(e.records), i = q(t, e.tag).subarray(e.length), a = new Uint8Array(e.records.length * 2 + n * 2 + i.length), o = K(a), s = 0;
 		e.records.forEach(([e, t], r) => {
 			r < n && (o.setUint16(s, e), s += 2), o.setInt16(s, t), s += 2;
-		}), a.set(i, s), t.set(e.tag, a), Wb(t, e.headerTag, [[34, n]]);
+		}), a.set(i, s), t.set(e.tag, a), cx(t, e.headerTag, [[34, n]]);
 		return;
 	}
-	let a = Lb(t, n);
+	let a = tx(t, n);
 	if ([
 		"tt.bounds",
 		"hhea.extrema",
 		"vhea.extrema"
-	].includes(r) && Nb(t), r === "tt.bounds") zb(t, a);
-	else if (r === "tt.maxp-geometry") Wb(t, "maxp", Bb(a));
+	].includes(r) && Zb(t), r === "tt.bounds") rx(t, a);
+	else if (r === "tt.maxp-geometry") cx(t, "maxp", ix(a));
 	else if (r.endsWith(".extrema")) {
-		let e = r === "vhea.extrema", n = Vb(t, e);
-		Wb(t, n.headerTag, Hb(a, n, e).map((e, t) => [10 + t * 2, e]));
+		let e = r === "vhea.extrema", n = ax(t, e);
+		cx(t, n.headerTag, ox(a, n, e).map((e, t) => [10 + t * 2, e]));
 	} else if (r === "tt.loca-format") {
 		if (!["short", "long"].includes(i.format)) throw Error("format must be short or long.");
 		if (q(t, "loca").length !== a.offsets.length * (a.format ? 4 : 2)) throw Error("Opaque trailing loca bytes block format conversion.");
-		Kb(t, a.offsets, +(i.format === "long"));
+		ux(t, a.offsets, +(i.format === "long"));
 	} else if (r === "tt.dehint") {
-		Pb(t, !1);
+		Qb(t, !1);
 		let e = q(t, "glyf");
-		qb(t, a, a.glyphs.map((t, n) => Jb(e.subarray(a.offsets[n], a.offsets[n + 1]), a.layouts[n])));
+		dx(t, a, a.glyphs.map((t, n) => fx(e.subarray(a.offsets[n], a.offsets[n + 1]), a.layouts[n])));
 		for (let e of [
 			"fpgm",
 			"prep",
 			"cvt "
 		]) t.delete(e);
-		Wb(t, "maxp", [[26, 0]]);
+		cx(t, "maxp", [[26, 0]]);
 	} else if (r === "tt.decompose") {
-		if (Pb(t, !0), [
+		if (Qb(t, !0), [
 			"fpgm",
 			"prep",
 			"cvt "
 		].some((e) => t.has(e)) || a.glyphs.some((e) => e?.instructions.length)) throw Error("Decomposition requires an explicitly dehinted candidate first.");
-		let e = Yb(a, i), r = Xb(a, e), o = q(t, "glyf"), s = a.glyphs.map((e, t) => o.subarray(a.offsets[t], a.offsets[t + 1])), c = Uint8Array.from(Yf({ glyphs: [r] }).bytes), l = Ib(c, 0, c.length).contentEnd, u = o.subarray(a.layouts[e].contentEnd, a.offsets[e + 1]);
-		s[e] = new Uint8Array(l + u.length), s[e].set(c.subarray(0, l)), s[e].set(u, l), qb(t, a, s);
-		let d = Lb(t, n);
-		Wb(t, "maxp", Bb(d)), zb(t, d);
+		let e = px(a, i), r = mx(a, e), o = q(t, "glyf"), s = a.glyphs.map((e, t) => o.subarray(a.offsets[t], a.offsets[t + 1])), c = Uint8Array.from(hp({ glyphs: [r] }).bytes), l = ex(c, 0, c.length).contentEnd, u = o.subarray(a.layouts[e].contentEnd, a.offsets[e + 1]);
+		s[e] = new Uint8Array(l + u.length), s[e].set(c.subarray(0, l)), s[e].set(u, l), dx(t, a, s);
+		let d = tx(t, n);
+		cx(t, "maxp", ix(d)), rx(t, d);
 		for (let e of [!1, !0]) {
 			let n = e ? "vhea" : "hhea", r = e ? "vmtx" : "hmtx";
-			!t.has(n) && !t.has(r) || Wb(t, n, Hb(d, Vb(t, e), e).map((e, t) => [10 + t * 2, e]));
+			!t.has(n) && !t.has(r) || cx(t, n, ox(d, ax(t, e), e).map((e, t) => [10 + t * 2, e]));
 		}
 	} else if (r === "tt.overlap-flag") {
-		Nb(t);
-		let e = Yb(a, i);
+		Zb(t);
+		let e = px(a, i);
 		if (typeof i.overlap != "boolean") throw Error("overlap must be boolean.");
 		let n = a.layouts[e];
 		if (!n || n.firstFlag === void 0 && !n.componentFlags.length) throw Error("An empty glyph has no overlap flag.");
@@ -43821,12 +43954,12 @@ function Zb(e, t, n = {}) {
 		t.set("glyf", r);
 	} else throw Error(`Unknown TrueType repair: ${r}`);
 }
-function Qb(e, t = {}) {
+function gx(e, t = {}) {
 	let n = [];
 	if (!e.has("glyf")) return n;
 	let r;
 	try {
-		r = Lb(e, t);
+		r = tx(e, t);
 	} catch {
 		return n;
 	}
@@ -43840,25 +43973,25 @@ function Qb(e, t = {}) {
 	}
 	try {
 		let t = K(q(e, "maxp"));
-		[...Bb(r)].some(([e, n]) => t.getUint16(e) !== n) && i("TT_DERIVED_MAXP_MISMATCH", "maxp", "Geometric maxp fields disagree with complete glyph data; VM-dependent maxima are not inferred.");
+		[...ix(r)].some(([e, n]) => t.getUint16(e) !== n) && i("TT_DERIVED_MAXP_MISMATCH", "maxp", "Geometric maxp fields disagree with complete glyph data; VM-dependent maxima are not inferred.");
 	} catch {}
 	try {
-		Nb(e);
+		Zb(e);
 		let t = K(q(e, "head"));
 		(r.glyphs.some((e, t) => e && [
 			"xMin",
 			"yMin",
 			"xMax",
 			"yMax"
-		].some((n, i) => e[n] !== r.geometry[t].bounds[i])) || Rb(r).some((e, n) => t.getInt16(36 + n * 2) !== e)) && i("TT_DERIVED_BOUNDS_MISMATCH", "glyf", "Stored bounds disagree with the static TrueType control-point hull.");
+		].some((n, i) => e[n] !== r.geometry[t].bounds[i])) || nx(r).some((e, n) => t.getInt16(36 + n * 2) !== e)) && i("TT_DERIVED_BOUNDS_MISMATCH", "glyf", "Stored bounds disagree with the static TrueType control-point hull.");
 		for (let t of [!1, !0]) try {
-			let n = Vb(e, t), a = K(q(e, n.headerTag));
-			Hb(r, n, t).some((e, t) => (t ? a.getInt16(10 + t * 2) : a.getUint16(10)) !== e) && i(t ? "VHEA_DERIVED_EXTREMA_MISMATCH" : "HHEA_DERIVED_EXTREMA_MISMATCH", n.headerTag, "Metric extrema disagree with complete static geometry and stored advances/bearings.");
+			let n = ax(e, t), a = K(q(e, n.headerTag));
+			ox(r, n, t).some((e, t) => (t ? a.getInt16(10 + t * 2) : a.getUint16(10)) !== e) && i(t ? "VHEA_DERIVED_EXTREMA_MISMATCH" : "HHEA_DERIVED_EXTREMA_MISMATCH", n.headerTag, "Metric extrema disagree with complete static geometry and stored advances/bearings.");
 		} catch {}
 	} catch {}
 	return n;
 }
-function $b(e, t, n, r = {}) {
+function _x(e, t, n, r = {}) {
 	let i = new Set(n.map((e) => e.id)), a = [], o = /* @__PURE__ */ new Set(), s = /* @__PURE__ */ new Map();
 	function c(e, t, n) {
 		o.add(e), s.has(e) || s.set(e, []), s.get(e).push([t, n]);
@@ -43866,13 +43999,13 @@ function $b(e, t, n, r = {}) {
 	function l(e, t) {
 		e || a.push(t);
 	}
-	let u = n.some((e) => !e.id.endsWith(".compact")), d = u ? Lb(e, r) : null, f = u ? Lb(t, r) : null;
+	let u = n.some((e) => !e.id.endsWith(".compact")), d = u ? tx(e, r) : null, f = u ? tx(t, r) : null;
 	d && l(d.glyphs.length === f.glyphs.length, "Glyph count/order changed.");
 	let p = i.has("tt.dehint") || i.has("tt.decompose"), m = new Set(n.filter((e) => e.id === "tt.decompose").map((e) => e.values.glyphIndex)), h = new Map(n.filter((e) => e.id === "tt.overlap-flag").map((e) => [e.values.glyphIndex, e.values.overlap])), g = i.has("tt.bounds") || i.has("tt.decompose");
 	if (g) {
 		c("head", 36, 44);
 		let e = K(q(t, "head"));
-		l(Rb(f).every((t, n) => t === e.getInt16(36 + n * 2)), "Incorrect font bounds."), f.glyphs.forEach((e, t) => {
+		l(nx(f).every((t, n) => t === e.getInt16(36 + n * 2)), "Incorrect font bounds."), f.glyphs.forEach((e, t) => {
 			e && (l([
 				"xMin",
 				"yMin",
@@ -43883,7 +44016,7 @@ function $b(e, t, n, r = {}) {
 	}
 	if (i.has("tt.maxp-geometry") || i.has("tt.decompose")) {
 		let e = K(q(t, "maxp"));
-		for (let [t, n] of Bb(f)) c("maxp", t, t + 2), l(e.getUint16(t) === n, `Incorrect maxp field ${t}.`);
+		for (let [t, n] of ix(f)) c("maxp", t, t + 2), l(e.getUint16(t) === n, `Incorrect maxp field ${t}.`);
 	}
 	if (i.has("tt.dehint")) {
 		c("maxp", 26, 28), l(K(q(t, "maxp")).getUint16(26) === 0, "Glyph instruction maximum was not cleared.");
@@ -43894,7 +44027,7 @@ function $b(e, t, n, r = {}) {
 		]) o.add(e), l(!t.has(e), `${e} remains after dehinting.`);
 	}
 	if (p || i.has("tt.loca-format")) {
-		o.add("loca"), c("head", 50, 52), p || l(Ob(d.offsets, f.offsets), "loca format conversion moved glyphs.");
+		o.add("loca"), c("head", 50, 52), p || l(Kb(d.offsets, f.offsets), "loca format conversion moved glyphs.");
 		let e = n.filter((e) => e.id === "tt.loca-format").at(-1);
 		e && l(f.format === +(e.values.format === "long"), "Wrong requested loca format."), l(q(t, "loca").length === f.offsets.length * (f.format ? 4 : 2), "Unexpected loca suffix.");
 	}
@@ -43904,7 +44037,7 @@ function $b(e, t, n, r = {}) {
 			l(n === a, `Empty glyph ${r} changed.`);
 			return;
 		}
-		let o = structuredClone(m.has(r) ? Xb(d, r) : n);
+		let o = structuredClone(m.has(r) ? mx(d, r) : n);
 		if (i.has("tt.dehint")) {
 			o.instructions = [];
 			for (let e of o.components ?? []) delete e.flags.weHaveInstructions;
@@ -43916,31 +44049,31 @@ function $b(e, t, n, r = {}) {
 			"yMax"
 		].forEach((e, t) => {
 			o[e] = f.geometry[r].bounds[t];
-		}), l(kb(o, a), `Unauthorized glyph ${r} semantic change.`), m.has(r)) {
+		}), l(qb(o, a), `Unauthorized glyph ${r} semantic change.`), m.has(r)) {
 			let n = q(e, "glyf").subarray(d.layouts[r].contentEnd, d.offsets[r + 1]), i = q(t, "glyf").subarray(f.layouts[r].contentEnd, f.offsets[r + 1]), a = (f.layouts[r].contentEnd - f.layouts[r].start + n.length) % 2;
-			l(i.length === n.length + a && Ob(n, i.subarray(0, n.length)) && (!a || i.at(-1) === 0), `Glyph ${r} opaque suffix changed during decomposition.`);
+			l(i.length === n.length + a && Kb(n, i.subarray(0, n.length)) && (!a || i.at(-1) === 0), `Glyph ${r} opaque suffix changed during decomposition.`);
 		} else {
-			let n = q(e, "glyf").subarray(d.offsets[r], d.offsets[r + 1]), a = i.has("tt.dehint") ? Jb(n, d.layouts[r]) : n, o = q(t, "glyf").subarray(f.offsets[r], f.offsets[r + 1]), s = g ? [[2, 10]] : [];
+			let n = q(e, "glyf").subarray(d.offsets[r], d.offsets[r + 1]), a = i.has("tt.dehint") ? fx(n, d.layouts[r]) : n, o = q(t, "glyf").subarray(f.offsets[r], f.offsets[r + 1]), s = g ? [[2, 10]] : [];
 			if (h.has(r)) {
 				let e = f.layouts[r], t = (e.componentFlags.length ? e.componentFlags[0] : e.firstFlag) - e.start, n = e.componentFlags.length > 0;
 				s.push([t, t + (n ? 2 : 1)]), l(!(((n ? K(a).getUint16(t) : a[t]) ^ (n ? K(o).getUint16(t) : o[t])) & ~(n ? 1024 : 64)), `Glyph ${r} non-overlap flags changed.`);
 			}
-			l(o.length === a.length + (p ? a.length % 2 : 0) && Ab(a, o.subarray(0, a.length), s) && (o.length === a.length || o.at(-1) === 0), `Glyph ${r} encoded bytes/padding changed.`);
+			l(o.length === a.length + (p ? a.length % 2 : 0) && Jb(a, o.subarray(0, a.length), s) && (o.length === a.length || o.at(-1) === 0), `Glyph ${r} encoded bytes/padding changed.`);
 		}
 	}));
 	for (let n of [!1, !0]) {
 		let r = n ? "vhea" : "hhea", a = n ? "vmtx" : "hmtx", s = i.has(`${r}.extrema`) || i.has("tt.decompose") && (e.has(r) || e.has(a));
 		if (s || i.has(`${a}.compact`)) {
-			let u = Vb(e, n), d = Vb(t, n);
+			let u = ax(e, n), d = ax(t, n);
 			if (l(JSON.stringify(u.records) === JSON.stringify(d.records), `${a} advances or bearings changed.`), s) {
 				c(r, 10, 18);
 				let e = K(q(t, r));
-				l(Hb(f, d, n).every((t, n) => t === (n ? e.getInt16(10 + n * 2) : e.getUint16(10))), `${r} extrema are incorrect.`);
+				l(ox(f, d, n).every((t, n) => t === (n ? e.getInt16(10 + n * 2) : e.getUint16(10))), `${r} extrema are incorrect.`);
 			}
-			i.has(`${a}.compact`) && (o.add(a), c(r, 34, 36), l(d.longCount === Gb(d.records), `${a} is not canonically compact.`), l(Ob(q(e, a).subarray(u.length), q(t, a).subarray(d.length)), `${a} opaque suffix changed.`));
+			i.has(`${a}.compact`) && (o.add(a), c(r, 34, 36), l(d.longCount === lx(d.records), `${a} is not canonically compact.`), l(Kb(q(e, a).subarray(u.length), q(t, a).subarray(d.length)), `${a} opaque suffix changed.`));
 		}
 	}
-	for (let [n, r] of s) n === "glyf" && (p || h.size) || (n === "head" && r.push([8, 12]), l(Ab(e.get(n), t.get(n), r), `Unauthorized ${n} byte change.`));
+	for (let [n, r] of s) n === "glyf" && (p || h.size) || (n === "head" && r.push([8, 12]), l(Jb(e.get(n), t.get(n), r), `Unauthorized ${n} byte change.`));
 	return {
 		failures: a,
 		handledTags: [...o]
@@ -43954,20 +44087,20 @@ var Y = (e, t, n = -32768, r = 32767) => ({
 	type: "integer",
 	min: n,
 	max: r
-}), ex = (e, t) => ({
+}), vx = (e, t) => ({
 	key: e,
 	label: t,
 	type: "boolean"
-}), tx = {
-	...ex("authority", "I have authority to choose these metadata values"),
+}), yx = {
+	...vx("authority", "I have authority to choose these metadata values"),
 	mustBeTrue: !0
-}, nx = Y("codePoint", "Unicode scalar value (decimal)", 0, 1114111), rx = [Y("platformID", "Unicode platform (0 or 3)", 0, 3), Y("encodingID", "Existing encoding ID", 0, 10)], ix = [Y("nameID", "Name ID", 0, 65535), Y("languageID", "Windows language ID", 0, 32767)], ax = [
+}, bx = Y("codePoint", "Unicode scalar value (decimal)", 0, 1114111), xx = [Y("platformID", "Unicode platform (0 or 3)", 0, 3), Y("encodingID", "Existing encoding ID", 0, 10)], Sx = [Y("nameID", "Name ID", 0, 65535), Y("languageID", "Windows language ID", 0, 32767)], Cx = [
 	"name.family",
 	"name.style",
 	"name.order",
 	"name.record",
 	"name.remove-record"
-], ox = [
+], wx = [
 	{
 		id: "name.record",
 		title: "Set an authoritative localized name",
@@ -43981,16 +44114,16 @@ var Y = (e, t, n = -32768, r = 32767) => ({
 		ifApplied: "The chosen identity or rights text changes. Installation, style grouping or license display can change; no legal permission is inferred.",
 		ifUnfixed: "The existing localized value and its naming or rights issues remain.",
 		inputs: [
-			...ix,
+			...Sx,
 			{
 				key: "value",
 				label: "Authoritative name or rights text",
 				type: "string",
 				maxLength: 4096
 			},
-			tx
+			yx
 		],
-		conflicts: ax.filter((e) => e !== "name.record"),
+		conflicts: Cx.filter((e) => e !== "name.record"),
 		requiresRebuild: !0
 	},
 	{
@@ -44002,8 +44135,8 @@ var Y = (e, t, n = -32768, r = 32767) => ({
 		description: "Remove a single unambiguous platform/encoding/language/name record. This is not a blanket cleanup of legacy names.",
 		ifApplied: "The selected localization or compatibility name is no longer available to applications; every other record and string is retained.",
 		ifUnfixed: "The selected record remains available, including any policy warning it causes.",
-		inputs: [...rx, ...ix],
-		conflicts: ax.filter((e) => e !== "name.remove-record"),
+		inputs: [...xx, ...Sx],
+		conflicts: Cx.filter((e) => e !== "name.remove-record"),
 		requiresRebuild: !0
 	},
 	{
@@ -44017,10 +44150,10 @@ var Y = (e, t, n = -32768, r = 32767) => ({
 		inputs: [
 			Y("weight", "Intended weight", 1, 1e3),
 			Y("width", "Intended width class", 1, 9),
-			ex("bold", "Bold style-linking bit"),
-			ex("italic", "Italic style-linking bit"),
-			ex("regular", "Regular style-linking bit"),
-			tx
+			vx("bold", "Bold style-linking bit"),
+			vx("italic", "Italic style-linking bit"),
+			vx("regular", "Regular style-linking bit"),
+			yx
 		],
 		conflicts: ["os2.weight", "os2.width"]
 	},
@@ -44042,7 +44175,7 @@ var Y = (e, t, n = -32768, r = 32767) => ({
 			},
 			Y("rise", "Caret slope rise"),
 			Y("run", "Caret slope run"),
-			tx
+			yx
 		],
 		conflicts: ["post.drop-names"]
 	},
@@ -44054,7 +44187,7 @@ var Y = (e, t, n = -32768, r = 32767) => ({
 		description: "Set post.isFixedPitch; claiming fixed pitch additionally requires equal nonzero advances in a static font.",
 		ifApplied: "Applications may change their spacing classification; advance widths and artwork do not change.",
 		ifUnfixed: "The existing spacing classification remains.",
-		inputs: [ex("value", "Declare fixed pitch"), tx],
+		inputs: [vx("value", "Declare fixed pitch"), yx],
 		conflicts: ["post.drop-names"]
 	},
 	{
@@ -44065,7 +44198,7 @@ var Y = (e, t, n = -32768, r = 32767) => ({
 		description: "Set explicitly authorized OS/2 embedding flags. FFJS cannot establish ownership or grant a license.",
 		ifApplied: "Applications may permit or restrict embedding differently. Relaxing restrictions requires your explicit authority.",
 		ifUnfixed: "The current embedding restrictions remain in force in consumers that honor them.",
-		inputs: [Y("value", "Authorized fsType bit mask", 0, 65535), tx]
+		inputs: [Y("value", "Authorized fsType bit mask", 0, 65535), yx]
 	},
 	{
 		id: "metrics.line",
@@ -44081,8 +44214,8 @@ var Y = (e, t, n = -32768, r = 32767) => ({
 			Y("lineGap", "Chosen line gap", 0),
 			Y("winAscent", "Chosen Windows ascent", 0, 65535),
 			Y("winDescent", "Chosen Windows descent", 0, 65535),
-			ex("useTypoMetrics", "Use OS/2 typographic metrics"),
-			tx
+			vx("useTypoMetrics", "Use OS/2 typographic metrics"),
+			yx
 		],
 		conflicts: ["os2.typo-linegap"]
 	},
@@ -44120,7 +44253,7 @@ var Y = (e, t, n = -32768, r = 32767) => ({
 		description: "For OS/2 v4/v5, explicitly choose the OpenType 1.5 / Unicode 5.1 bit assignments using presence in Windows Unicode mappings. Functional range support is a designer decision, not inferred conformance.",
 		ifApplied: "Only the four Unicode-range words and checksums change. Reserved bits are cleared; consumer coverage classification can change. Newer Unicode blocks without assigned bits are not invented.",
 		ifUnfixed: "The existing designer-selected Unicode-range declarations remain; they need not equal a presence-based policy.",
-		inputs: [tx],
+		inputs: [yx],
 		policyVersion: Qt,
 		after: ["cmap.mapping", "cmap.remove-mapping"]
 	},
@@ -44141,7 +44274,7 @@ var Y = (e, t, n = -32768, r = 32767) => ({
 				type: "string",
 				maxLength: 1024
 			},
-			tx
+			yx
 		]
 	},
 	{
@@ -44153,10 +44286,10 @@ var Y = (e, t, n = -32768, r = 32767) => ({
 		ifApplied: "Text using this character, including space or NBSP, may shape differently. All other encodings and UVS remain byte-preserved.",
 		ifUnfixed: "The selected encoding retains its previous mapping or missing coverage.",
 		inputs: [
-			...rx,
-			nx,
+			...xx,
+			bx,
 			Y("glyphID", "Authoritative existing glyph ID", 1, 65535),
-			tx
+			yx
 		],
 		conflicts: [
 			"cmap.remove-mapping",
@@ -44175,7 +44308,7 @@ var Y = (e, t, n = -32768, r = 32767) => ({
 		description: "Remove one scalar mapping from one selected Unicode encoding, for example an explicitly chosen control/soft-hyphen policy.",
 		ifApplied: "The selected character is unmapped in this encoding; fallback and shaping may change. Glyphs and all other encodings/UVS remain.",
 		ifUnfixed: "The existing mapping and its compatibility behavior remain.",
-		inputs: [...rx, nx],
+		inputs: [...xx, bx],
 		conflicts: [
 			"cmap.mapping",
 			"cmap.order",
@@ -44195,7 +44328,7 @@ var Y = (e, t, n = -32768, r = 32767) => ({
 		inputs: [
 			Y("glyphID", "Existing glyph ID", 0, 65535),
 			Y("value", "Chosen advance width", 0, 65535),
-			tx
+			yx
 		],
 		requiresRebuild: !0,
 		companions: ["os2.average-width"],
@@ -44227,8 +44360,8 @@ var Y = (e, t, n = -32768, r = 32767) => ({
 	riskReason: e.risk === "safe" ? "Only a specification-defined value derived from complete static data is changed." : e.risk === "potentially-lossy" ? "Explicitly selected compatibility or naming information is removed; consent is mandatory." : "The authoritative value and its application consequences must be chosen by the caller.",
 	...e,
 	optional: e.risk !== "safe"
-})), sx = new Map(ox.map((e) => [e.id, e]));
-function cx(e, t = {}) {
+})), Tx = new Map(wx.map((e) => [e.id, e]));
+function Ex(e, t = {}) {
 	let n = /* @__PURE__ */ new Map(), r = 0, i = (e, i) => {
 		if (++r > (t.maxStructureNodes ?? 1e6)) throw Error("Mapping work exceeds maxStructureNodes.");
 		i && n.set(e, i);
@@ -44250,9 +44383,9 @@ function cx(e, t = {}) {
 	else throw Error("This operation requires Unicode cmap format 4, 12 or 13.");
 	return n;
 }
-function lx(e, t, n = !1) {
+function Dx(e, t, n = !1) {
 	if (!e.has("cmap")) throw Error("A complete cmap table is required for coverage metadata.");
-	let r = lr(e.get("cmap")), i = /* @__PURE__ */ new Set(), a = /* @__PURE__ */ new Set(), o = /* @__PURE__ */ new Set(), s = !1;
+	let r = ur(e.get("cmap")), i = /* @__PURE__ */ new Set(), a = /* @__PURE__ */ new Set(), o = /* @__PURE__ */ new Set(), s = !1;
 	for (let e of r.encodingRecords) {
 		if (e.platformID !== 3 || ![
 			1,
@@ -44264,14 +44397,14 @@ function lx(e, t, n = !1) {
 		let c = r.subtables[e.subtableIndex];
 		if (!a.has(e.subtableIndex)) {
 			a.add(e.subtableIndex);
-			for (let e of cx(c, t).keys()) i.add(e);
+			for (let e of Ex(c, t).keys()) i.add(e);
 		}
 	}
 	if (!s) throw Error("No supported Windows cmap encoding is available for this OS/2 derivation.");
 	return i;
 }
-function ux(e, t) {
-	let n = lx(e, t, !0);
+function Ox(e, t) {
+	let n = Dx(e, t, !0);
 	if (!n.size) throw Error("No complete nonempty supported Unicode repertoire is available.");
 	let r = 65535, i = 0;
 	for (let e of n) {
@@ -44280,13 +44413,13 @@ function ux(e, t) {
 	}
 	return [r, i];
 }
-function dx(e) {
-	let t = Db(e).filter((e) => e !== 0), n = t.length ? Math.round(t.reduce((e, t) => e + t, 0) / t.length) : 0;
+function kx(e) {
+	let t = Gb(e).filter((e) => e !== 0), n = t.length ? Math.round(t.reduce((e, t) => e + t, 0) / t.length) : 0;
 	if (n > 32767) throw Error("Derived average width exceeds the signed OS/2 representation.");
 	return n;
 }
-function fx(e, t, n = {}) {
-	let r = sx.get(e);
+function Ax(e, t, n = {}) {
+	let r = Tx.get(e);
 	if (!r) throw Error(`Unknown metadata repair: ${e}`);
 	try {
 		for (let e of r.affectedTables) if (!t.has(e)) throw Error(`${e} is missing; recover source data.`);
@@ -44299,7 +44432,7 @@ function fx(e, t, n = {}) {
 			name: 6
 		};
 		for (let e of r.affectedTables) if (t.get(e).length < (i[e] ?? 0)) throw Error(`${e} is incomplete.`);
-		if (e.startsWith("name.") && Eb(t.get("name")), [
+		if (e.startsWith("name.") && Wb(t.get("name")), [
 			"metadata.style",
 			"metadata.italic",
 			"metadata.fixed-pitch",
@@ -44317,17 +44450,17 @@ function fx(e, t, n = {}) {
 			"os2.average-width",
 			"metrics.advance",
 			"metadata.fixed-pitch"
-		].includes(e) && Db(t), e === "os2.average-width") {
+		].includes(e) && Gb(t), e === "os2.average-width") {
 			if (K(t.get("OS/2")).getUint16(0) < 3) throw Error("OS/2 versions below 3 use a different average-width policy.");
-			dx(t);
+			kx(t);
 		}
-		if (e === "os2.character-range" && ux(t, n), e === "os2.unicode-ranges") {
+		if (e === "os2.character-range" && Ox(t, n), e === "os2.unicode-ranges") {
 			if (![4, 5].includes(K(t.get("OS/2")).getUint16(0))) throw Error("This Unicode-range policy requires OS/2 v4 or v5; earlier assignments may encode different designer intent.");
-			en(lx(t, n));
+			en(Dx(t, n));
 		}
 		if (e === "os2.code-pages" && (t.get("OS/2").length < 86 || K(t.get("OS/2")).getUint16(0) < 1)) throw Error("Code-page fields require OS/2 version 1 or later.");
 		if (e === "metrics.line" && K(t.get("OS/2")).getUint16(0) < 4) throw Error("USE_TYPO_METRICS requires OS/2 version 4 or later.");
-		if (e === "metrics.advance" && Ub(t, !1, n), e === "post.drop-names" && ![
+		if (e === "metrics.advance" && sx(t, !1, n), e === "post.drop-names" && ![
 			65536,
 			131072,
 			151552,
@@ -44338,7 +44471,7 @@ function fx(e, t, n = {}) {
 		return e.message;
 	}
 }
-function px(e, t, n) {
+function jx(e, t, n) {
 	let r = e.values, i = () => K(t.get("OS/2"));
 	switch (e.id) {
 		case "metadata.style":
@@ -44394,7 +44527,7 @@ function px(e, t, n) {
 				]
 			];
 		case "metadata.fixed-pitch":
-			if (r.value && new Set(Db(t).filter(Boolean)).size > 1) throw Error("Unequal nonzero advances do not establish fixed pitch.");
+			if (r.value && new Set(Gb(t).filter(Boolean)).size > 1) throw Error("Unequal nonzero advances do not establish fixed pitch.");
 			return [[
 				"post",
 				12,
@@ -44474,10 +44607,10 @@ function px(e, t, n) {
 			"OS/2",
 			2,
 			"Int16",
-			dx(t)
+			kx(t)
 		]];
 		case "os2.character-range": {
-			let [e, r] = ux(t, n);
+			let [e, r] = Ox(t, n);
 			return [[
 				"OS/2",
 				64,
@@ -44501,7 +44634,7 @@ function px(e, t, n) {
 			"Uint32",
 			r.range2
 		]];
-		case "os2.unicode-ranges": return en(lx(t, n)).map((e, t) => [
+		case "os2.unicode-ranges": return en(Dx(t, n)).map((e, t) => [
 			"OS/2",
 			42 + t * 4,
 			"Uint32",
@@ -44510,7 +44643,7 @@ function px(e, t, n) {
 		default: return [];
 	}
 }
-function mx(e, t) {
+function Mx(e, t) {
 	let n = t.values, r = [
 		t.id === "name.record" ? 3 : n.platformID,
 		t.id === "name.record" ? 1 : n.encodingID,
@@ -44524,8 +44657,8 @@ function mx(e, t) {
 		record: i[0]
 	};
 }
-function hx(e, t) {
-	let n = Eb(e), { key: r, record: i } = mx(n, t), a = t.id === "name.remove-record";
+function Nx(e, t) {
+	let n = Wb(e), { key: r, record: i } = Mx(n, t), a = t.id === "name.remove-record";
 	if (!a && t.values.nameID === 6 && !/^[!-~]{1,63}$/.test(t.values.value.replace(/[[\](){}<>/%]/g, " "))) throw Error("PostScript names must contain 1-63 permitted ASCII characters without whitespace or delimiters.");
 	if (!a && [
 		1,
@@ -44535,8 +44668,8 @@ function hx(e, t) {
 		16,
 		17
 	].includes(t.values.nameID) && t.values.value.trim() !== t.values.value) throw Error("Identity names must not start or end with whitespace.");
-	let o = a ? /* @__PURE__ */ new Uint8Array() : Uint8Array.from(Vu(t.values.value));
-	if (i && !a && Tb(Uint8Array.from(i.bytes), o)) return e;
+	let o = a ? /* @__PURE__ */ new Uint8Array() : Uint8Array.from(Ur(t.values.value));
+	if (i && !a && Ub(Uint8Array.from(i.bytes), o)) return e;
 	let s = a ? -12 : i ? 0 : 12;
 	if (n.count + s / 12 > 65535 || e.length + s + o.length > 65535) throw Error("The name edit exceeds 16-bit storage limits.");
 	let c = n.records.filter((e) => e !== i).map((t) => ({
@@ -44557,9 +44690,9 @@ function hx(e, t) {
 	let l = new Uint8Array(e.length + s + o.length);
 	return l.set(e.subarray(0, 6)), K(l).setUint16(2, c.length), K(l).setUint16(4, n.storage + s), c.forEach((e, t) => l.set(e.raw, 6 + t * 12)), l.set(e.subarray(6 + n.count * 12), 6 + c.length * 12), l.set(o, e.length + s), l;
 }
-function gx(e, t, n) {
+function Px(e, t, n) {
 	if (!(t.platformID === 0 || t.platformID === 3 && [1, 10].includes(t.encodingID)) || t.codePoint >= 55296 && t.codePoint <= 57343) throw Error("Choose a Unicode encoding and a Unicode scalar, not a surrogate.");
-	let r = lr(e), i = r.encodingRecords.map((e, t) => ({
+	let r = ur(e), i = r.encodingRecords.map((e, t) => ({
 		record: e,
 		index: t
 	})).filter(({ record: e }) => e.platformID === t.platformID && e.encodingID === t.encodingID);
@@ -44570,21 +44703,21 @@ function gx(e, t, n) {
 	return {
 		subtable: s,
 		index: o,
-		mappings: cx(s, n)
+		mappings: Ex(s, n)
 	};
 }
-function _x(e, t, n = {}) {
-	let r = fx(e.id, t, n);
+function Fx(e, t, n = {}) {
+	let r = Ax(e.id, t, n);
 	if (r) throw Error(r);
-	if (e.id === "name.record" || e.id === "name.remove-record") t.set("name", hx(t.get("name"), e));
+	if (e.id === "name.record" || e.id === "name.remove-record") t.set("name", Nx(t.get("name"), e));
 	else if (e.id === "cmap.mapping" || e.id === "cmap.remove-mapping") {
-		let r = t.get("cmap"), { subtable: i, index: a, mappings: o } = gx(r, e.values, n);
+		let r = t.get("cmap"), { subtable: i, index: a, mappings: o } = Px(r, e.values, n);
 		if (e.id === "cmap.mapping") {
 			if (e.values.glyphID >= K(t.get("maxp")).getUint16(4)) throw Error("The chosen glyph does not exist.");
 			if (o.get(e.values.codePoint) === e.values.glyphID) return;
 			o.set(e.values.codePoint, e.values.glyphID);
 		} else if (!o.delete(e.values.codePoint)) throw Error("The selected mapping does not exist.");
-		let s = [...o].sort((e, t) => e[0] - t[0]), c = Cr({
+		let s = [...o].sort((e, t) => e[0] - t[0]), c = wr({
 			version: 0,
 			encodingRecords: [{
 				platformID: 0,
@@ -44594,11 +44727,11 @@ function _x(e, t, n = {}) {
 			subtables: [i.format === 4 ? {
 				format: 4,
 				language: i.language,
-				...yi(s)
+				...Yi(s)
 			} : {
 				format: 12,
 				language: i.language,
-				groups: vi(s)
+				groups: Ji(s)
 			}]
 		}).slice(12);
 		if (r.length + c.length > (n.maxTableBytes ?? 268435456)) throw Error("The mapping edit exceeds maxTableBytes.");
@@ -44608,40 +44741,40 @@ function _x(e, t, n = {}) {
 		let e = t.get("post").slice(0, 32);
 		K(e).setUint32(0, 196608), t.set("post", e);
 	} else if (e.id === "metrics.advance") {
-		let r = Vb(t);
+		let r = ax(t);
 		if (e.values.glyphID >= r.records.length) throw Error("The selected glyph does not exist.");
 		if (r.records[e.values.glyphID][0] = e.values.value, t.has("post") && K(t.get("post")).getUint32(12) && new Set(r.records.map(([e]) => e).filter(Boolean)).size > 1) throw Error("The advance would contradict the fixed-pitch declaration; choose that policy separately first.");
 		let i = t.get("hmtx").subarray(r.length), a = new Uint8Array(r.records.length * 4 + i.length), o = K(a);
 		r.records.forEach(([e, t], n) => {
 			o.setUint16(n * 4, e), o.setInt16(n * 4 + 2, t);
 		}), a.set(i, r.records.length * 4), t.set("hmtx", a), K(t.get("hhea")).setUint16(34, r.records.length);
-		let s = Ub(t, !1, n), c = K(t.get("hhea"));
+		let s = sx(t, !1, n), c = K(t.get("hhea"));
 		c.setUint16(10, s[0]), s.slice(1).forEach((e, t) => c.setInt16(12 + t * 2, e));
-	} else for (let [r, i, a, o] of px(e, t, n)) K(t.get(r))[`set${a}`](i, o);
+	} else for (let [r, i, a, o] of jx(e, t, n)) K(t.get(r))[`set${a}`](i, o);
 }
-function vx(e, t, n, r = {}, i = []) {
-	let a = n.filter((e) => sx.has(e.id)), o = [], s = /* @__PURE__ */ new Set(), c = /* @__PURE__ */ new Map(), l = /* @__PURE__ */ new Map();
+function Ix(e, t, n, r = {}, i = []) {
+	let a = n.filter((e) => Tx.has(e.id)), o = [], s = /* @__PURE__ */ new Set(), c = /* @__PURE__ */ new Map(), l = /* @__PURE__ */ new Map();
 	for (let n of a) if (n.id.startsWith("name.")) {
-		let r = e.get("name"), i = t.get("name"), a = Eb(r), c = Eb(i), { record: l, key: u } = mx(a, n), d = a.records.filter((e) => e !== l).map((e) => JSON.stringify([e.key, e.bytes]));
-		n.id === "name.record" && d.push(JSON.stringify([u, Vu(n.values.value)])), (JSON.stringify(d.sort()) !== JSON.stringify(c.records.map((e) => JSON.stringify([e.key, e.bytes])).sort()) || a.version !== c.version || JSON.stringify(a.languages) !== JSON.stringify(c.languages) || !Tb(r.subarray(6 + a.count * 12), i.subarray(6 + c.count * 12, 6 + c.count * 12 + r.length - 6 - a.count * 12))) && o.push("Unapproved localized name, language tag, or retained string changes."), s.add("name");
+		let r = e.get("name"), i = t.get("name"), a = Wb(r), c = Wb(i), { record: l, key: u } = Mx(a, n), d = a.records.filter((e) => e !== l).map((e) => JSON.stringify([e.key, e.bytes]));
+		n.id === "name.record" && d.push(JSON.stringify([u, Ur(n.values.value)])), (JSON.stringify(d.sort()) !== JSON.stringify(c.records.map((e) => JSON.stringify([e.key, e.bytes])).sort()) || a.version !== c.version || JSON.stringify(a.languages) !== JSON.stringify(c.languages) || !Ub(r.subarray(6 + a.count * 12), i.subarray(6 + c.count * 12, 6 + c.count * 12 + r.length - 6 - a.count * 12))) && o.push("Unapproved localized name, language tag, or retained string changes."), s.add("name");
 	} else if (n.id.startsWith("cmap.")) {
-		let i = e.get("cmap"), a = t.get("cmap"), c = gx(i, n.values, r), l = gx(a, n.values, r), u = new Map(c.mappings);
+		let i = e.get("cmap"), a = t.get("cmap"), c = Px(i, n.values, r), l = Px(a, n.values, r), u = new Map(c.mappings);
 		n.id === "cmap.mapping" ? u.set(n.values.codePoint, n.values.glyphID) : u.delete(n.values.codePoint);
 		let d = i.slice(), f = a.slice(0, i.length);
-		d.fill(0, 8 + c.index * 8, 12 + c.index * 8), f.fill(0, 8 + c.index * 8, 12 + c.index * 8), (!Tb(d, f) || u.size !== l.mappings.size || [...u].some(([e, t]) => l.mappings.get(e) !== t)) && o.push("Unapproved cmap mapping, UVS or unrelated encoding changes."), s.add("cmap");
-	} else if (n.id === "post.drop-names") (t.get("post").length !== 32 || K(t.get("post")).getUint32(0) !== 196608 || !Tb(e.get("post").subarray(4, 32), t.get("post").subarray(4))) && o.push("post format-3 header preservation failed."), s.add("post");
+		d.fill(0, 8 + c.index * 8, 12 + c.index * 8), f.fill(0, 8 + c.index * 8, 12 + c.index * 8), (!Ub(d, f) || u.size !== l.mappings.size || [...u].some(([e, t]) => l.mappings.get(e) !== t)) && o.push("Unapproved cmap mapping, UVS or unrelated encoding changes."), s.add("cmap");
+	} else if (n.id === "post.drop-names") (t.get("post").length !== 32 || K(t.get("post")).getUint32(0) !== 196608 || !Ub(e.get("post").subarray(4, 32), t.get("post").subarray(4))) && o.push("post format-3 header preservation failed."), s.add("post");
 	else if (n.id === "metrics.advance") {
-		let i = Vb(e), a = Vb(t);
-		(i.records.length !== a.records.length || i.records.some(([e, t], r) => a.records[r][0] !== (r === n.values.glyphID ? n.values.value : e) || a.records[r][1] !== t) || !Tb(e.get("hmtx").subarray(i.length), t.get("hmtx").subarray(a.length))) && o.push("Unapproved glyph advance, bearing, or retained metric-suffix changes.");
-		let c = Ub(t, !1, r), l = K(t.get("hhea"));
+		let i = ax(e), a = ax(t);
+		(i.records.length !== a.records.length || i.records.some(([e, t], r) => a.records[r][0] !== (r === n.values.glyphID ? n.values.value : e) || a.records[r][1] !== t) || !Ub(e.get("hmtx").subarray(i.length), t.get("hmtx").subarray(a.length))) && o.push("Unapproved glyph advance, bearing, or retained metric-suffix changes.");
+		let c = sx(t, !1, r), l = K(t.get("hhea"));
 		(l.getUint16(10) !== c[0] || c.slice(1).some((e, t) => l.getInt16(12 + t * 2) !== e)) && o.push("Horizontal extrema do not match the authorized advances and preserved geometry.");
 		let u = e.get("hhea").slice(), d = t.get("hhea").slice();
 		for (let e of [u, d]) e.fill(0, 10, 18), e.fill(0, 34, 36);
-		Tb(u, d) || o.push("Unapproved horizontal header changes."), s.add("hmtx"), s.add("hhea");
+		Ub(u, d) || o.push("Unapproved horizontal header changes."), s.add("hmtx"), s.add("hhea");
 	} else {
 		let i = new Map(e);
 		["os2.character-range", "os2.unicode-ranges"].includes(n.id) && a.some((e) => e.id.startsWith("cmap.")) && i.set("cmap", t.get("cmap")), n.id === "os2.average-width" && a.some((e) => e.id === "metrics.advance") && (i.set("hmtx", t.get("hmtx")), i.set("hhea", t.get("hhea")));
-		for (let [a, u, d, f, p] of px(n, i, r)) {
+		for (let [a, u, d, f, p] of jx(n, i, r)) {
 			let n = K(t.get(a))[`get${d}`](u);
 			(p === void 0 ? n !== f : (n & p) !== (f & p)) && o.push(`The selected ${a} field at ${u} was not applied.`), c.has(a) || (c.set(a, e.get(a).slice()), l.set(a, t.get(a).slice()));
 			let r = d.endsWith("32") ? 4 : 2;
@@ -44656,16 +44789,16 @@ function vx(e, t, n, r = {}, i = []) {
 	for (let [e, t] of c) {
 		let n = l.get(e);
 		for (let [r, a, o] of i) r === e && (t.fill(0, a, a + o), n.fill(0, a, a + o));
-		e === "head" && (t.fill(0, 8, 12), n.fill(0, 8, 12)), Tb(t, n) || o.push(`Unapproved metadata changes in ${e}.`);
+		e === "head" && (t.fill(0, 8, 12), n.fill(0, 8, 12)), Ub(t, n) || o.push(`Unapproved metadata changes in ${e}.`);
 	}
 	return {
 		failures: o,
 		handledTags: [...s]
 	};
 }
-function yx(e, t = {}) {
+function Lx(e, t = {}) {
 	let n = [], r = e.get("name");
-	if (r) for (let e of Eb(r).records) {
+	if (r) for (let e of Wb(r).records) {
 		if (!(e.key[0] === 0 || e.key[0] === 3 && [
 			0,
 			1,
@@ -44709,13 +44842,13 @@ function yx(e, t = {}) {
 			location: t
 		});
 	}
-	if (!fx("os2.average-width", e, t) && K(e.get("OS/2")).getInt16(2) !== dx(e) && n.push({
+	if (!Ax("os2.average-width", e, t) && K(e.get("OS/2")).getInt16(2) !== kx(e) && n.push({
 		severity: "warning",
 		code: "QUALITY_AVERAGE_WIDTH_MISMATCH",
 		message: "OS/2 xAvgCharWidth differs from the version-3+ nonzero-advance average.",
 		location: { table: "OS/2" }
-	}), !fx("os2.character-range", e, t)) {
-		let r = ux(e, t), i = K(e.get("OS/2"));
+	}), !Ax("os2.character-range", e, t)) {
+		let r = Ox(e, t), i = K(e.get("OS/2"));
 		(i.getUint16(64) !== r[0] || i.getUint16(66) !== r[1]) && n.push({
 			severity: "warning",
 			code: "QUALITY_CHARACTER_RANGE_MISMATCH",
@@ -44727,11 +44860,11 @@ function yx(e, t = {}) {
 }
 //#endregion
 //#region src/validate/repair-cff.js
-function bx(e, t, n) {
+function Rx(e, t, n) {
 	if (!Number.isInteger(t) || !Number.isInteger(n) || t < 0 || n < 0 || t + n > e.length) throw Error("Truncated CFF structure; source data is required.");
 }
-function xx(e, t, n) {
-	bx(e, t, n);
+function zx(e, t, n) {
+	Rx(e, t, n);
 	let r = t + n, i = [], a = [], o = t;
 	for (; o < r;) {
 		let t = o, n = e[o++];
@@ -44769,19 +44902,19 @@ function xx(e, t, n) {
 		spans: i
 	};
 }
-function Sx(e, t) {
+function Bx(e, t) {
 	let n = e.filter((e) => e.operator === t);
 	if (n.length > 1) throw Error("Ambiguous duplicate CFF DICT operator.");
 	return n[0]?.operands;
 }
-function Cx(e, t = {}, n) {
+function Vx(e, t = {}, n) {
 	if (e.has("glyf") || e.has("CFF ") && e.has("CFF2")) throw Error("Mixed outline representations are unsupported.");
 	let r = e.has("CFF2"), i = r ? "CFF2" : "CFF ", a = q(e, i, r ? 5 : 4), o = K(a);
 	if (a[0] !== (r ? 2 : 1) || a[1] !== 0 || a[2] < (r ? 5 : 4) || !r && (a[3] < 1 || a[3] > 4)) throw Error("Unsupported CFF header.");
 	let s = J(t.maxRepairCffObjects ?? 1e5, 1, 1e6, "maxRepairCffObjects"), c = 0;
 	function l(e) {
 		let t = r ? 4 : 2;
-		bx(a, e, t);
+		Rx(a, e, t);
 		let n = r ? o.getUint32(e) : o.getUint16(e);
 		if (c += n, c > s) throw Error("CFF INDEX objects exceed the supported work limit.");
 		if (!n) return {
@@ -44789,10 +44922,10 @@ function Cx(e, t = {}, n) {
 			totalBytes: t,
 			starts: []
 		};
-		bx(a, e + t, 1);
+		Rx(a, e + t, 1);
 		let i = a[e + t];
 		if (i < 1 || i > 4) throw Error("Invalid CFF INDEX offSize.");
-		bx(a, e + t + 1, (n + 1) * i);
+		Rx(a, e + t + 1, (n + 1) * i);
 		let l = [], u = e + t + 1;
 		for (let e = 0; e <= n; e++) {
 			let t = 0;
@@ -44800,7 +44933,7 @@ function Cx(e, t = {}, n) {
 			if (e === 0 && t !== 1 || e && t < l.at(-1)) throw Error("Invalid CFF INDEX offsets; object boundaries cannot be reconstructed.");
 			l.push(t);
 		}
-		return bx(a, u, l.at(-1) - 1), {
+		return Rx(a, u, l.at(-1) - 1), {
 			...(r ? le : ce)(a, e),
 			starts: l.slice(0, -1).map((e) => u + e - 1)
 		};
@@ -44808,66 +44941,66 @@ function Cx(e, t = {}, n) {
 	let u;
 	if (r) {
 		let e = o.getUint16(3);
-		u = xx(a, a[2], e), l(a[2] + e);
+		u = zx(a, a[2], e), l(a[2] + e);
 	} else {
 		let e = a[2], t = l(e);
 		if (t.items.length !== 1) throw Error("Only standalone single-font CFF is supported.");
 		e += t.totalBytes;
 		let n = l(e);
 		if (n.items.length !== 1) throw Error("CFF Top DICT count is ambiguous.");
-		u = xx(a, n.starts[0], n.items[0].length), e += n.totalBytes, e += l(e).totalBytes, l(e);
+		u = zx(a, n.starts[0], n.items[0].length), e += n.totalBytes, e += l(e).totalBytes, l(e);
 	}
-	let d = Sx(u.entries, 17);
+	let d = Bx(u.entries, 17);
 	if (d?.length !== 1 || !Number.isInteger(d[0])) throw Error("A unique authoritative CharStrings INDEX offset is required.");
 	let f = l(d[0]);
 	if (!f.items.length || f.items.length > 65535) throw Error("CFF glyph count cannot be represented in SFNT maxp.");
 	if (!r) {
-		let e = Sx(u.entries, 15) ?? [0];
+		let e = Bx(u.entries, 15) ?? [0];
 		if (e.length !== 1 || !Number.isInteger(e[0]) || e[0] < 0) throw Error("Invalid CFF charset reference.");
 		if (e[0] > 2) {
 			let t = e[0];
-			bx(a, t, 1);
+			Rx(a, t, 1);
 			let n = a[t++];
 			if (n > 2) throw Error("Unsupported CFF charset format.");
 			let r = f.items.length - 1;
 			for (; r > 0;) {
-				bx(a, t, n === 0 ? 2 : n === 1 ? 3 : 4);
+				Rx(a, t, n === 0 ? 2 : n === 1 ? 3 : 4);
 				let e = o.getUint16(t), i = n === 0 ? 1 : (n === 1 ? a[t + 2] : o.getUint16(t + 2)) + 1;
 				if (i > r || e + i - 1 > 65535) throw Error("CFF charset range exceeds its glyph/SID count.");
 				r -= i, t += n === 0 ? 2 : n === 1 ? 3 : 4;
 			}
 		}
-		let t = Sx(u.entries, 16) ?? [0];
+		let t = Bx(u.entries, 16) ?? [0];
 		if (t.length !== 1 || !Number.isInteger(t[0]) || t[0] < 0) throw Error("Invalid CFF Encoding reference.");
 		if (t[0] > 1) {
 			let e = t[0];
-			bx(a, e, 2);
+			Rx(a, e, 2);
 			let n = a[e] & 127, r = a[e] & 128, i = a[e + 1];
 			if (e += 2, n > 1) throw Error("Unsupported CFF Encoding format.");
-			if (bx(a, e, i * (n ? 2 : 1)), n === 1) {
+			if (Rx(a, e, i * (n ? 2 : 1)), n === 1) {
 				for (let t = 0; t < i; t++) if (a[e + t * 2] + a[e + t * 2 + 1] > 255) throw Error("CFF Encoding range exceeds byte codes.");
 			}
-			e += i * (n ? 2 : 1), r && (bx(a, e, 1), bx(a, e + 1, a[e] * 3));
+			e += i * (n ? 2 : 1), r && (Rx(a, e, 1), Rx(a, e + 1, a[e] * 3));
 		}
 	}
 	function p(e) {
-		let t = Sx(e, 18);
+		let t = Bx(e, 18);
 		if (!t) return;
 		if (t.length !== 2) throw Error("Invalid CFF Private DICT reference.");
-		let n = Sx(xx(a, t[1], t[0]).entries, 19);
+		let n = Bx(zx(a, t[1], t[0]).entries, 19);
 		if (n) {
 			if (n.length !== 1) throw Error("Invalid CFF local subroutine reference.");
 			l(t[1] + n[0]);
 		}
 	}
 	p(u.entries);
-	let m = Sx(u.entries, 3108);
+	let m = Bx(u.entries, 3108);
 	if (m) {
 		if (m.length !== 1) throw Error("Invalid CFF FDArray reference.");
 		let e = l(m[0]);
-		for (let t = 0; t < e.items.length; t++) p(xx(a, e.starts[t], e.items[t].length).entries);
+		for (let t = 0; t < e.items.length; t++) p(zx(a, e.starts[t], e.items[t].length).entries);
 	}
-	let h = r ? Ha(a) : ka(a), g = r ? h.charStrings : h.fonts[0].charStrings;
+	let h = r ? yo(a) : ao(a), g = r ? h.charStrings : h.fonts[0].charStrings;
 	if (g.length !== f.items.length) throw Error("CFF glyph count is inconsistent.");
 	if (n !== void 0) {
 		if (r) throw Error("CFF2 empty programs are valid and must not receive CFF1 endchar.");
@@ -44875,7 +45008,7 @@ function Cx(e, t = {}, n) {
 		g[n] = [14];
 	}
 	let _ = [], v = J(t.maxCharStringOperations ?? 1e6, 1, 1e7, "maxCharStringOperations");
-	if (HC.validateCffCharStrings(h, i, _, r, { maxCharStringOperations: Math.max(1, Math.floor(v / g.length)) }), _.length) throw Error(`CFF program/context is not completely supported: ${_[0].code}. Source-aware repair is required.`);
+	if (ow.validateCffCharStrings(h, i, _, r, { maxCharStringOperations: Math.max(1, Math.floor(v / g.length)) }), _.length) throw Error(`CFF program/context is not completely supported: ${_[0].code}. Source-aware repair is required.`);
 	return {
 		tag: i,
 		bytes: a,
@@ -44887,43 +45020,43 @@ function Cx(e, t = {}, n) {
 		indexLength: f.totalBytes
 	};
 }
-function wx(e) {
+function Hx(e) {
 	let [t, n] = e.operand;
 	if (n - t !== 5 || e.bytes[t] !== 29) throw Error("INDEX relocation currently requires an existing five-byte DICT offset; other encodings need source-aware rebuilding.");
 	if (e.bytes.length > 2147483647) throw Error("CFF offset would overflow a signed DICT integer.");
 }
-function Tx(e) {
+function Ux(e) {
 	let t = q(e, "maxp", 6), n = K(t).getUint32(0);
 	if (n !== 20480 && n !== 65536) throw Error("Unknown maxp version; future or opaque layouts must not be downgraded.");
 	return n === 65536 && q(e, "maxp", 32), t;
 }
-function Ex(e, t, n = {}) {
+function Wx(e, t, n = {}) {
 	let r = e.id === "cff.empty-glyph";
 	if (r && e.values?.confirmedEmpty !== !0) throw Error("Explicit confirmation of source-known empty glyph intent is required.");
-	let i = Cx(t, n, r ? e.values.glyphIndex : void 0);
+	let i = Vx(t, n, r ? e.values.glyphIndex : void 0);
 	if (e.id === "cff.maxp") {
-		let e = Tx(t).slice();
+		let e = Ux(t).slice();
 		K(e).setUint32(0, 20480), K(e).setUint16(4, i.programs.length), t.set("maxp", e);
 		return;
 	}
 	if (e.id !== "cff.charstrings-index" && !r) throw Error(`Unknown CFF repair: ${e.id}`);
-	wx(i);
+	Hx(i);
 	let a = (i.isCff2 ? fe : de)(i.programs.map((e) => Uint8Array.from(e))), o = new Uint8Array(i.bytes.length + a.length);
 	o.set(i.bytes), o.set(a, i.bytes.length), K(o).setInt32(i.operand[0] + 1, i.bytes.length), t.set(i.tag, o);
 }
-function Dx(e, t, n = {}) {
+function Gx(e, t, n = {}) {
 	if (e === "cff.empty-glyph") {
 		if (t.has("CFF2")) throw Error("CFF2 empty programs are valid; CFF1 endchar repair is unsupported.");
 		q(t, "CFF ", 4);
 		return;
 	}
-	let r = Cx(t, n);
-	e === "cff.maxp" ? Tx(t) : wx(r);
+	let r = Vx(t, n);
+	e === "cff.maxp" ? Ux(t) : Hx(r);
 }
-function Ox(e, t = {}) {
+function Kx(e, t = {}) {
 	if (!e.has("CFF ") && !e.has("CFF2")) return [];
 	try {
-		let n = Cx(e, t), r = K(Tx(e));
+		let n = Vx(e, t), r = K(Ux(e));
 		return r.getUint32(0) === 20480 && r.getUint16(4) === n.programs.length ? [] : [{
 			severity: "warning",
 			code: "CFF_DERIVED_MAXP_MISMATCH",
@@ -44934,23 +45067,23 @@ function Ox(e, t = {}) {
 		return [];
 	}
 }
-function kx(e, t, n, r = {}) {
+function qx(e, t, n, r = {}) {
 	let i = [], a = /* @__PURE__ */ new Set(), o = n.filter((e) => e.id === "cff.empty-glyph");
 	if (o.length > 1) throw Error("Only one known-empty glyph repair per transaction is supported.");
 	if (o.some((e) => e.values?.confirmedEmpty !== !0)) throw Error("Source-known empty glyph confirmation is missing.");
-	let s = Cx(e, r, o[0]?.values.glyphIndex), c = Cx(t, r);
+	let s = Vx(e, r, o[0]?.values.glyphIndex), c = Vx(t, r);
 	if (JSON.stringify(s.parsed) !== JSON.stringify(c.parsed) && i.push("CFF geometry programs, widths, dictionaries, FD assignments, or variation data changed."), n.some((e) => e.id === "cff.maxp")) {
-		a.add("maxp"), Tx(e);
+		a.add("maxp"), Ux(e);
 		let n = q(t, "maxp", 6);
-		(K(n).getUint32(0) !== 20480 || K(n).getUint16(4) !== c.programs.length || !Ab(q(e, "maxp"), n, [[0, 6]])) && i.push("Incorrect CFF maxp fields or unauthorized trailing maxp changes.");
+		(K(n).getUint32(0) !== 20480 || K(n).getUint16(4) !== c.programs.length || !Jb(q(e, "maxp"), n, [[0, 6]])) && i.push("Incorrect CFF maxp fields or unauthorized trailing maxp changes.");
 	}
 	let l = n.filter((e) => e.id !== "cff.maxp");
 	if (l.length) {
-		a.add(s.tag), Ab(s.bytes, c.bytes.subarray(0, s.bytes.length), [[s.operand[0] + 1, s.operand[1]]]) || i.push("Original CFF bytes outside the selected DICT offset changed.");
+		a.add(s.tag), Jb(s.bytes, c.bytes.subarray(0, s.bytes.length), [[s.operand[0] + 1, s.operand[1]]]) || i.push("Original CFF bytes outside the selected DICT offset changed.");
 		let e = s.bytes.length;
 		for (let t = 0; t < l.length; t++) {
 			let n = (s.isCff2 ? le : ce)(c.bytes, e);
-			(n.items.length !== s.programs.length || n.items.some((e, t) => !Ob(e, c.programs[t]))) && i.push("Appended INDEX programs or object boundaries changed."), t === l.length - 1 && c.indexOffset !== e && i.push("CharStrings offset does not address the final INDEX."), e += n.totalBytes;
+			(n.items.length !== s.programs.length || n.items.some((e, t) => !Kb(e, c.programs[t]))) && i.push("Appended INDEX programs or object boundaries changed."), t === l.length - 1 && c.indexOffset !== e && i.push("CharStrings offset does not address the final INDEX."), e += n.totalBytes;
 		}
 		e !== c.bytes.length && i.push("Unexpected appended CFF data.");
 	}
@@ -44961,7 +45094,7 @@ function kx(e, t, n, r = {}) {
 }
 //#endregion
 //#region src/validate/repair-mitigations.js
-var Ax = Object.freeze([
+var Jx = Object.freeze([
 	"gasp",
 	"kern",
 	"SVG ",
@@ -44971,7 +45104,7 @@ var Ax = Object.freeze([
 	"hdmx",
 	"LTSH",
 	"VDMX"
-]), jx = [
+]), Yx = [
 	"head",
 	"maxp",
 	"name",
@@ -44983,9 +45116,9 @@ var Ax = Object.freeze([
 	"glyf",
 	"loca",
 	"DSIG"
-], Mx = /* @__PURE__ */ new Set([
-	...jx,
-	...Ax,
+], Xx = /* @__PURE__ */ new Set([
+	...Yx,
+	...Jx,
 	"CFF ",
 	"vhea",
 	"vmtx",
@@ -44998,29 +45131,29 @@ var Ax = Object.freeze([
 	"fpgm",
 	"prep",
 	"cvt "
-]), Nx = /* @__PURE__ */ new Set([
-	...jx,
+]), Zx = /* @__PURE__ */ new Set([
+	...Yx,
 	"vhea",
 	"vmtx",
 	"gasp",
 	"COLR",
 	"CPAL"
 ]);
-function Px(e, t) {
-	Nb(e);
+function Qx(e, t) {
+	Zb(e);
 	for (let n of e.keys()) if (!t.has(n)) throw Error(`Unsupported opaque or reference dependency ${n}.`);
 }
-function Fx(e, t) {
+function $x(e, t) {
 	if ([
 		"fpgm",
 		"prep",
 		"cvt "
 	].some((e) => t.has(e)) || e.glyphs.some((e) => e?.instructions.length)) throw Error("Apply an explicitly verified dehinting transaction first.");
 }
-function Ix(e) {
+function eS(e) {
 	if (K(q(e, "head", 54)).getUint32(0) !== 65536) throw Error("Unsupported head version.");
 	if (K(e.get("head")).getInt16(52) !== 0) throw Error("Unsupported head glyphDataFormat.");
-	if (e.has("name") && Eb(q(e, "name", 6)), e.has("OS/2")) {
+	if (e.has("name") && Wb(q(e, "name", 6)), e.has("OS/2")) {
 		let t = q(e, "OS/2", 2), n = K(t).getUint16(0);
 		if (n > 5 || t.length < [
 			78,
@@ -45036,7 +45169,7 @@ function Ix(e) {
 		if (K(t).getUint32(0) !== 196608 || t.length !== 32) throw Error("A complete post format 3 header is required; explicitly drop glyph names first.");
 	}
 }
-function Lx(e, t, n, r) {
+function tS(e, t, n, r) {
 	let i = q(e, "cmap", 4), a = K(i), o = a.getUint16(2);
 	if (a.getUint16(0) !== 0 || 4 + o * 8 > i.length) throw Error("Invalid cmap dependency.");
 	for (let e = 0; e < o; e++) {
@@ -45051,11 +45184,11 @@ function Lx(e, t, n, r) {
 			if (!e || e % 2 || r % 2 || 16 + 4 * e > r) throw Error("Invalid cmap format-4 arrays.");
 		} else if (r !== 16 + a.getUint32(t + 12) * 12) throw Error("Invalid cmap format-12 group count.");
 	}
-	let s = lr(i), c = [];
-	if (HC.validateCmapDeep(s, { numGlyphs: t }, c, r), c.length) throw Error(`cmap reference proof blocked by ${c[0].code}.`);
+	let s = ur(i), c = [];
+	if (ow.validateCmapDeep(s, { numGlyphs: t }, c, r), c.length) throw Error(`cmap reference proof blocked by ${c[0].code}.`);
 	let l = 0, u = J(r.maxStructureNodes ?? 1e6, 1, 1e7, "maxStructureNodes");
 	for (let e of s.subtables) {
-		let i = cx(e, {
+		let i = Ex(e, {
 			...r,
 			maxStructureNodes: u - l
 		});
@@ -45066,27 +45199,27 @@ function Lx(e, t, n, r) {
 		}
 	}
 }
-function Rx(e, t) {
+function nS(e, t) {
 	if (q(e, "maxp").length !== 32 || q(e, "loca").length !== t.offsets.length * (t.format ? 4 : 2) || t.offsets[0] !== 0 || t.offsets.at(-1) !== q(e, "glyf").length) throw Error("Opaque maxp/loca/glyf storage prevents complete outline replacement proof.");
 }
-function zx(e, t, n) {
+function rS(e, t, n) {
 	let r = e.values?.tag;
-	if (!Ax.includes(r)) throw Error("Select exactly one supported optional table.");
-	if (q(t, r), Px(t, Mx), r === "CPAL" && (t.has("COLR") || t.has("SVG "))) throw Error("CPAL is retained while COLR or SVG may reference its palettes.");
-	return ["COLR", "SVG "].includes(r) && (t.has("glyf") ? Lb(t, n) : Cx(t, n)), r;
+	if (!Jx.includes(r)) throw Error("Select exactly one supported optional table.");
+	if (q(t, r), Qx(t, Xx), r === "CPAL" && (t.has("COLR") || t.has("SVG "))) throw Error("CPAL is retained while COLR or SVG may reference its palettes.");
+	return ["COLR", "SVG "].includes(r) && (t.has("glyf") ? tx(t, n) : Vx(t, n)), r;
 }
-function Bx(e, t, n) {
-	Px(e, Nx);
-	let r = Lb(e, t);
-	Fx(r, e), Ix(e), Rx(e, r);
+function iS(e, t, n) {
+	Qx(e, Zx);
+	let r = tx(e, t);
+	$x(r, e), eS(e), nS(e, r);
 	let i = r.glyphs.length - 1;
 	if (i < 1) throw Error("The original .notdef glyph cannot be removed.");
 	if (n !== void 0 && J(n, 1, i, "glyphIndex") !== i) throw Error("Only the isolated final glyph may be removed; no renumbering is offered.");
 	for (let e of r.glyphs.slice(0, i)) if (e?.components?.some((e) => e.glyphIndex === i)) throw Error("A retained composite references the selected final glyph.");
-	if (Lx(e, r.glyphs.length, i, t), e.has("COLR")) {
+	if (tS(e, r.glyphs.length, i, t), e.has("COLR")) {
 		let n = q(e, "COLR", 14), r = K(n);
 		if (r.getUint16(0) !== 0 || r.getUint16(2) && r.getUint32(4) < 14 || r.getUint16(12) && r.getUint32(8) < 14) throw Error("Only complete COLR v0 references are supported.");
-		let a = Ms(n, t);
+		let a = cc(n, t);
 		if (a.baseGlyphRecords.length !== r.getUint16(2) || a.layerRecords.length !== r.getUint16(12) || a.baseGlyphRecords.some((e) => e.firstLayerIndex + e.numLayers > a.layerRecords.length)) throw Error("Invalid COLR reference arrays.");
 		cr(a, "COLR", new Map(Array.from({ length: i }, (e, t) => [t, t])));
 	}
@@ -45095,13 +45228,13 @@ function Bx(e, t, n) {
 	for (let t of [!1, !0]) {
 		let n = t ? "vhea" : "hhea", r = t ? "vmtx" : "hmtx";
 		if (t && !e.has(n) && !e.has(r)) continue;
-		let i = Vb(e, t);
+		let i = ax(e, t);
 		if (q(e, r).length !== i.length) throw Error(`Opaque ${r} suffix blocks glyph-count changes.`);
 	}
-	if (Qb(e, t).some((e) => e.code === "TT_DERIVED_BOUNDS_MISMATCH")) throw Error("Repair derived bounds first; removing a glyph must not reposition retained glyphs.");
+	if (gx(e, t).some((e) => e.code === "TT_DERIVED_BOUNDS_MISMATCH")) throw Error("Repair derived bounds first; removing a glyph must not reposition retained glyphs.");
 	return r;
 }
-function Vx(e) {
+function aS(e) {
 	if (e.length < 2 || !e[0].onCurve || !e.at(-1).onCurve) throw Error("Conversion currently requires explicit on-curve contour endpoints; implied starts/closure require source-aware conversion.");
 	let t = [{
 		type: "M",
@@ -45131,17 +45264,17 @@ function Vx(e) {
 	}
 	return t;
 }
-function Hx(e, t) {
-	Px(e, new Set(jx));
-	let n = Lb(e, t);
-	if (Ix(e), Rx(e, n), Fx(n, e), J(n.glyphs.length, 1, 65146, "CFF custom charset SID count"), !e.has("post")) throw Error("A complete post format 3 header is required before conversion.");
-	if (Lx(e, n.glyphs.length, -1, t), Qb(e, t).some((e) => e.code === "TT_DERIVED_BOUNDS_MISMATCH")) throw Error("Repair derived TrueType bounds before converting outlines.");
-	let r = Vb(e), i = J(K(q(e, "head")).getUint16(18), 16, 16384, "unitsPerEm"), a = n.glyphs.map((t, i) => {
+function oS(e, t) {
+	Qx(e, new Set(Yx));
+	let n = tx(e, t);
+	if (eS(e), nS(e, n), $x(n, e), J(n.glyphs.length, 1, 65146, "CFF custom charset SID count"), !e.has("post")) throw Error("A complete post format 3 header is required before conversion.");
+	if (tS(e, n.glyphs.length, -1, t), gx(e, t).some((e) => e.code === "TT_DERIVED_BOUNDS_MISMATCH")) throw Error("Repair derived TrueType bounds before converting outlines.");
+	let r = ax(e), i = J(K(q(e, "head")).getUint16(18), 16, 16384, "unitsPerEm"), a = n.glyphs.map((t, i) => {
 		if (t?.components) throw Error("Explicitly decompose composite glyphs before outline conversion.");
 		if (n.geometry[i].points && r.records[i][1] !== n.geometry[i].bounds[0]) throw Error("TrueType bearing/outline origin mismatch requires source-aware position reconciliation.");
 		let a = n.layouts[i];
 		if (a && q(e, "glyf").subarray(a.contentEnd, a.end).some((e) => e)) throw Error("Nonzero opaque glyph suffixes cannot be lost in conversion.");
-		return (t?.contours ?? []).map(Vx);
+		return (t?.contours ?? []).map(aS);
 	}), o = K(q(e, "post")), s = {
 		isFixedPitch: o.getUint32(12),
 		ItalicAngle: o.getInt32(4) / 65536,
@@ -45157,12 +45290,12 @@ function Hx(e, t) {
 		postMetadata: s
 	};
 }
-function Ux(e) {
+function sS(e) {
 	if (e.allowOutlineLoss !== !0) throw Error("Explicit outline/program representation loss authorization is required.");
 	if (typeof e.tolerance != "number" || !Number.isFinite(e.tolerance) || e.tolerance < 0 || e.tolerance > 1) throw Error("tolerance must be a finite Euclidean font-unit bound between 0 and 1.");
 	if (typeof e.postScriptName != "string" || !/^[!-~]{1,63}$/.test(e.postScriptName) || /[[\](){}<>/%]/.test(e.postScriptName)) throw Error("Supply a valid authoritative ASCII PostScript font name of at most 63 characters.");
 }
-function Wx(e, t, n, r) {
+function cS(e, t, n, r) {
 	if (t.isCff2 || t.parsed.fonts.length !== 1 || t.programs.length !== e.tt.glyphs.length) throw Error("Converted CFF glyph count/context differs from the original.");
 	let i = t.parsed.fonts[0];
 	if (i.isCIDFont || t.parsed.globalSubrs.length || i.localSubrs.length) throw Error("Unexpected converted CFF subroutine or CID context.");
@@ -45181,7 +45314,7 @@ function Wx(e, t, n, r) {
 		0,
 		0
 	];
-	if (!Ob(a, o)) throw Error("Converted font matrix changed scale or origin.");
+	if (!Kb(a, o)) throw Error("Converted font matrix changed scale or origin.");
 	let s = Array.from({ length: e.tt.glyphs.length - 1 }, (e, t) => `gid${t + 1}`), c = e.tt.geometry.filter((e) => e.points).map((e) => e.bounds), l = c.length ? [
 		Math.min(...c.map((e) => e[0])),
 		Math.min(...c.map((e) => e[1])),
@@ -45193,11 +45326,11 @@ function Wx(e, t, n, r) {
 		0,
 		0
 	];
-	if (!kb(i.topDict, {
+	if (!qb(i.topDict, {
 		FontMatrix: o,
 		FontBBox: l,
 		...e.postMetadata
-	}) || !kb(i.privateDict, {}) || !Ob(t.parsed.strings, s) || !Ob(i.charset, s.map((e, t) => 391 + t)) || i.encoding !== "Standard" || t.parsed.majorVersion !== 1 || t.parsed.minorVersion !== 0) throw Error("Unexpected converted CFF dictionary, charset, encoding or naming data.");
+	}) || !qb(i.privateDict, {}) || !Kb(t.parsed.strings, s) || !Kb(i.charset, s.map((e, t) => 391 + t)) || i.encoding !== "Standard" || t.parsed.majorVersion !== 1 || t.parsed.minorVersion !== 0) throw Error("Unexpected converted CFF dictionary, charset, encoding or naming data.");
 	let u = J(r.maxCharStringOperations ?? 1e6, 1, 1e7, "maxCharStringOperations");
 	for (let r = 0; r < t.programs.length; r++) {
 		let a = t.programs[r];
@@ -45235,23 +45368,23 @@ function Wx(e, t, n, r) {
 		}
 	}
 }
-function Gx(e, t, n = {}) {
-	if (e === "tt.remove-last-glyph") Bx(t, n);
-	else if (e === "outlines.to-cff") Hx(t, n);
+function lS(e, t, n = {}) {
+	if (e === "tt.remove-last-glyph") iS(t, n);
+	else if (e === "outlines.to-cff") oS(t, n);
 	else if (e === "tables.remove-optional") {
-		if (Px(t, Mx), !Ax.some((e) => t.has(e))) throw Error("No supported optional table is present.");
+		if (Qx(t, Xx), !Jx.some((e) => t.has(e))) throw Error("No supported optional table is present.");
 	} else throw Error(`Unknown mitigation: ${e}`);
 }
-function Kx(e, t, n = {}) {
+function uS(e, t, n = {}) {
 	if (e.id === "tables.remove-optional") {
-		t.delete(zx(e, t, n));
+		t.delete(rS(e, t, n));
 		return;
 	}
 	if (e.id === "tt.remove-last-glyph") {
-		let r = Bx(t, n, J(e.values?.glyphIndex, 1, 65534, "glyphIndex")), i = r.glyphs.length - 1;
+		let r = iS(t, n, J(e.values?.glyphIndex, 1, 65534, "glyphIndex")), i = r.glyphs.length - 1;
 		for (let e of [!1, !0]) {
 			if (e && !t.has("vmtx") && !t.has("vhea")) continue;
-			let n = Vb(t, e);
+			let n = ax(t, e);
 			t.set(n.tag, q(t, n.tag).slice(0, n.length - (n.longCount === i + 1 ? 4 : 2)));
 			let r = q(t, n.headerTag).slice();
 			K(r).setUint16(34, Math.min(i, n.longCount)), t.set(n.headerTag, r);
@@ -45264,17 +45397,17 @@ function Kx(e, t, n = {}) {
 			"tt.maxp-geometry",
 			"hhea.extrema",
 			...t.has("vhea") ? ["vhea.extrema"] : []
-		]) Zb({ id: e }, t, n);
-		t.has("OS/2") && K(t.get("OS/2")).getUint16(0) >= 3 && _x({
+		]) hx({ id: e }, t, n);
+		t.has("OS/2") && K(t.get("OS/2")).getUint16(0) >= 3 && Fx({
 			id: "os2.average-width",
 			values: {}
 		}, t, n);
 		return;
 	}
 	if (e.id !== "outlines.to-cff") throw Error(`Unknown mitigation: ${e.id}`);
-	Ux(e.values ?? {});
-	let r = Hx(t, n);
-	if (t.has("name") && Wu(Array.from(t.get("name"))).names.some((t) => t.nameID === 6 && t.value !== e.values.postScriptName)) throw Error("The CFF font name must agree with every existing PostScript name record; repair naming separately first.");
+	sS(e.values ?? {});
+	let r = oS(t, n);
+	if (t.has("name") && Kr(Array.from(t.get("name"))).names.some((t) => t.nameID === 6 && t.value !== e.values.postScriptName)) throw Error("The CFF font name must agree with every existing PostScript name record; repair naming separately first.");
 	let i = Bt({
 		font: { unitsPerEm: r.upm },
 		glyphs: r.tt.glyphs.map((e, t) => ({
@@ -45285,7 +45418,7 @@ function Kx(e, t, n = {}) {
 		})),
 		tables: { glyf: { glyphs: r.tt.glyphs } }
 	}, "cff"), a = i.glyphs.slice(1).map((e) => e.name), o = K(q(t, "head"));
-	t.set("CFF ", Uint8Array.from(ja({
+	t.set("CFF ", Uint8Array.from(so({
 		majorVersion: 1,
 		minorVersion: 0,
 		names: [e.values.postScriptName],
@@ -45319,21 +45452,21 @@ function Kx(e, t, n = {}) {
 	let s = /* @__PURE__ */ new Uint8Array(6);
 	K(s).setUint32(0, 20480), K(s).setUint16(4, r.tt.glyphs.length), t.set("maxp", s);
 	let c = q(t, "head").slice();
-	K(c).setInt16(50, 0), t.set("head", c), Wx(r, Cx(t, n), e.values.tolerance, n);
+	K(c).setInt16(50, 0), t.set("head", c), cS(r, Vx(t, n), e.values.tolerance, n);
 }
-function qx(e, t, n, r = {}) {
+function dS(e, t, n, r = {}) {
 	let i = [], a = /* @__PURE__ */ new Set(), o = (e, t) => {
 		e || i.push(t);
 	};
 	for (let i of n) if (i.id === "tables.remove-optional") {
-		let n = zx(i, e, r);
+		let n = rS(i, e, r);
 		a.add(n), o(!t.has(n), `Selected optional table ${n} was not removed.`);
 	} else if (i.id === "outlines.to-cff") {
-		Ux(i.values ?? {});
-		let n = Hx(e, r), s = Cx(t, r);
-		Wx(n, s, i.values.tolerance, r), o(s.parsed.names.length === 1 && s.parsed.names[0] === i.values.postScriptName, "Unauthorized CFF font name.");
+		sS(i.values ?? {});
+		let n = oS(e, r), s = Vx(t, r);
+		cS(n, s, i.values.tolerance, r), o(s.parsed.names.length === 1 && s.parsed.names[0] === i.values.postScriptName, "Unauthorized CFF font name.");
 		let c = q(t, "maxp", 6);
-		o(c.length === 6 && K(c).getUint32(0) === 20480 && K(c).getUint16(4) === n.tt.glyphs.length, "Incorrect converted maxp encoding."), o(!t.has("glyf") && !t.has("loca"), "TrueType outline tables remain after conversion."), o(K(q(t, "head", 54)).getInt16(50) === 0 && Ab(q(e, "head"), q(t, "head"), [[8, 12], [50, 52]]), "Unapproved converted head format or metadata change.");
+		o(c.length === 6 && K(c).getUint32(0) === 20480 && K(c).getUint16(4) === n.tt.glyphs.length, "Incorrect converted maxp encoding."), o(!t.has("glyf") && !t.has("loca"), "TrueType outline tables remain after conversion."), o(K(q(t, "head", 54)).getInt16(50) === 0 && Jb(q(e, "head"), q(t, "head"), [[8, 12], [50, 52]]), "Unapproved converted head format or metadata change.");
 		for (let e of [
 			"glyf",
 			"loca",
@@ -45342,8 +45475,8 @@ function qx(e, t, n, r = {}) {
 			"head"
 		]) a.add(e);
 	} else if (i.id === "tt.remove-last-glyph") {
-		let n = Bx(e, r, J(i.values?.glyphIndex, 1, 65534, "glyphIndex")), s = Lb(t, r), c = n.glyphs.length - 1;
-		o(s.glyphs.length === c && Ob(s.offsets, n.offsets.slice(0, -1)), "Unexpected glyph count or retained loca offsets."), o(q(t, "glyf").length === n.offsets[c], "Unexpected trailing glyph data after removal."), o(Ob(q(t, "loca"), q(e, "loca").subarray(0, -(n.format ? 4 : 2))), "Retained loca bytes changed."), s.glyphs.forEach((r, i) => {
+		let n = iS(e, r, J(i.values?.glyphIndex, 1, 65534, "glyphIndex")), s = tx(t, r), c = n.glyphs.length - 1;
+		o(s.glyphs.length === c && Kb(s.offsets, n.offsets.slice(0, -1)), "Unexpected glyph count or retained loca offsets."), o(q(t, "glyf").length === n.offsets[c], "Unexpected trailing glyph data after removal."), o(Kb(q(t, "loca"), q(e, "loca").subarray(0, -(n.format ? 4 : 2))), "Retained loca bytes changed."), s.glyphs.forEach((r, i) => {
 			let a = n.glyphs[i];
 			if (!r || !a) {
 				o(r === a, "Retained empty glyph changed.");
@@ -45356,14 +45489,14 @@ function qx(e, t, n, r = {}) {
 				"xMax",
 				"yMax"
 			]) c[e] = r[e];
-			o(kb(c, r), `Retained glyph ${i} topology/program changed.`), o(Ab(q(e, "glyf").subarray(n.offsets[i], n.offsets[i + 1]), q(t, "glyf").subarray(s.offsets[i], s.offsets[i + 1]), [[2, 10]]), "Retained glyph bytes changed.");
-		}), o(Qb(t, r).length === 0, "Derived structures remain inconsistent after glyph removal."), o(Ab(q(e, "head"), q(t, "head"), [[8, 12], [36, 44]]), "Unapproved head mutation."), o(Ab(q(e, "maxp"), q(t, "maxp"), [[4, 14], [26, 32]]), "Unapproved VM maximum mutation.");
+			o(qb(c, r), `Retained glyph ${i} topology/program changed.`), o(Jb(q(e, "glyf").subarray(n.offsets[i], n.offsets[i + 1]), q(t, "glyf").subarray(s.offsets[i], s.offsets[i + 1]), [[2, 10]]), "Retained glyph bytes changed.");
+		}), o(gx(t, r).length === 0, "Derived structures remain inconsistent after glyph removal."), o(Jb(q(e, "head"), q(t, "head"), [[8, 12], [36, 44]]), "Unapproved head mutation."), o(Jb(q(e, "maxp"), q(t, "maxp"), [[4, 14], [26, 32]]), "Unapproved VM maximum mutation.");
 		for (let n of [!1, !0]) {
 			if (n && !e.has("vmtx") && !e.has("vhea")) continue;
-			let i = Vb(e, n), s = Vb(t, n);
-			o(s.longCount === Math.min(c, i.longCount), "Unapproved long-metric count after removal."), o(kb(i.records.slice(0, -1), s.records), "Retained metrics changed."), o(Ob(q(t, i.tag), q(e, i.tag).subarray(0, s.length)), "Retained metric encoding changed."), o(Ab(q(e, i.headerTag), q(t, i.headerTag), [[10, 18], [34, 36]]), "Unapproved metric header mutation.");
+			let i = ax(e, n), s = ax(t, n);
+			o(s.longCount === Math.min(c, i.longCount), "Unapproved long-metric count after removal."), o(qb(i.records.slice(0, -1), s.records), "Retained metrics changed."), o(Kb(q(t, i.tag), q(e, i.tag).subarray(0, s.length)), "Retained metric encoding changed."), o(Jb(q(e, i.headerTag), q(t, i.headerTag), [[10, 18], [34, 36]]), "Unapproved metric header mutation.");
 			let l = K(q(t, i.headerTag));
-			o(Ub(t, n, r).every((e, t) => e === (t ? l.getInt16(10 + t * 2) : l.getUint16(10))), "Incorrect retained metric extrema."), a.add(i.tag), a.add(i.headerTag);
+			o(sx(t, n, r).every((e, t) => e === (t ? l.getInt16(10 + t * 2) : l.getUint16(10))), "Incorrect retained metric extrema."), a.add(i.tag), a.add(i.headerTag);
 		}
 		for (let e of [
 			"glyf",
@@ -45372,8 +45505,8 @@ function qx(e, t, n, r = {}) {
 			"head"
 		]) a.add(e);
 		if (e.has("OS/2") && K(e.get("OS/2")).getUint16(0) >= 3) {
-			let n = Vb(t).records.map(([e]) => e).filter((e) => e !== 0), r = n.length ? Math.round(n.reduce((e, t) => e + t, 0) / n.length) : 0;
-			o(K(q(t, "OS/2")).getInt16(2) === r && Ab(q(e, "OS/2"), q(t, "OS/2"), [[2, 4]]), "Unapproved OS/2 average or metadata change."), a.add("OS/2");
+			let n = ax(t).records.map(([e]) => e).filter((e) => e !== 0), r = n.length ? Math.round(n.reduce((e, t) => e + t, 0) / n.length) : 0;
+			o(K(q(t, "OS/2")).getInt16(2) === r && Jb(q(e, "OS/2"), q(t, "OS/2"), [[2, 4]]), "Unapproved OS/2 average or metadata change."), a.add("OS/2");
 		}
 	} else throw Error(`Unknown mitigation: ${i.id}`);
 	return {
@@ -45383,23 +45516,23 @@ function qx(e, t, n, r = {}) {
 }
 //#endregion
 //#region src/validate/repair-variable.js
-function Jx(e, t, n, r) {
+function fS(e, t, n, r) {
 	if (!Number.isInteger(t) || t < 0 || t + n > e.length) throw Error(`Truncated or invalid ${r}.`);
 }
-function Yx(e) {
-	return new Set(Eb(q(e, "name", 6)).records.filter((e) => e.bytes.length).map((e) => e.key[3]));
+function pS(e) {
+	return new Set(Wb(q(e, "name", 6)).records.filter((e) => e.bytes.length).map((e) => e.key[3]));
 }
-function Xx(e, t, n = 256, r = !1) {
+function mS(e, t, n = 256, r = !1) {
 	if (J(t, n, r ? 65535 : 32767, "nameID"), r && t === 65535) return t;
-	if (t > 32767 || !Yx(e).has(t)) throw Error(`nameID ${t} does not identify a nonempty existing name; supply authoritative localized names first.`);
+	if (t > 32767 || !pS(e).has(t)) throw Error(`nameID ${t} does not identify a nonempty existing name; supply authoritative localized names first.`);
 	return t;
 }
-function Zx(e) {
+function hS(e) {
 	let t = q(e, "fvar", 16), n = K(t), r = n.getUint16(4), i = n.getUint16(8), a = n.getUint16(10), o = n.getUint16(12), s = n.getUint16(14);
 	if (n.getUint16(0) !== 1 || n.getUint16(2) !== 0 || r < 16 || a !== 20 || !i || i > 256 || ![4 + i * 4, 6 + i * 4].includes(s)) throw Error("Unsupported fvar version, axis layout, or instance layout.");
 	let c = r + i * a, l = c + o * s;
-	Jx(t, r, l - r, "fvar axes/instances");
-	let u = Qs(t), d = /* @__PURE__ */ new Set();
+	fS(t, r, l - r, "fvar axes/instances");
+	let u = Oc(t), d = /* @__PURE__ */ new Set();
 	for (let e of u.axes) {
 		if (d.has(e.axisTag)) throw Error("Duplicate fvar axis tags require source-aware repair.");
 		if (d.add(e.axisTag), e.minValue > e.defaultValue || e.defaultValue > e.maxValue) throw Error("Contradictory axis range/default requires source-aware variation repair.");
@@ -45418,14 +45551,14 @@ function Zx(e) {
 		end: l
 	};
 }
-function Qx(e) {
+function gS(e) {
 	let t = q(e, "STAT", 18), n = K(t), r = n.getUint16(2), i = r ? 20 : 18;
 	if (n.getUint16(0) !== 1 || r > 2 || t.length < i) throw Error("Unsupported STAT version.");
 	let a = n.getUint16(4), o = n.getUint16(6), s = n.getUint32(8), c = n.getUint16(12), l = n.getUint32(14);
 	if (o > 256 || a < 8) throw Error("Unsupported STAT axis layout.");
 	let u = [[0, i]];
 	function d(e, n) {
-		if (Jx(t, e, n, "STAT structure"), n) {
+		if (fS(t, e, n, "STAT structure"), n) {
 			if (u.some(([t, r]) => e < r && e + n > t)) throw Error("Aliased or overlapping STAT structures are unsupported.");
 			u.push([e, e + n]);
 		}
@@ -45434,7 +45567,7 @@ function Qx(e) {
 	let f = [];
 	for (let e = 0; e < c; e++) {
 		let i = l + n.getUint16(l + e * 2);
-		Jx(t, i, 4, "STAT axis value");
+		fS(t, i, 4, "STAT axis value");
 		let a = n.getUint16(i), o = {
 			1: 12,
 			2: 20,
@@ -45443,7 +45576,7 @@ function Qx(e) {
 		if (!o) throw Error("Unsupported STAT axis value format.");
 		d(i, o), f.push(i);
 	}
-	let p = _d(t), m = /* @__PURE__ */ new Set();
+	let p = Ld(t), m = /* @__PURE__ */ new Set();
 	for (let e of p.designAxes) {
 		if (m.has(e.axisTag)) throw Error("Duplicate STAT axes require source-aware repair.");
 		m.add(e.axisTag);
@@ -45463,11 +45596,11 @@ function Qx(e) {
 		minor: r
 	};
 }
-function $x(e, t) {
-	if (e.startsWith("stat.") ? Qx(t) : Zx(t), e === "fvar.default-style") q(t, "OS/2", 8);
-	else if (!Yx(t).size) throw Error("Existing authoritative name records are required.");
+function _S(e, t) {
+	if (e.startsWith("stat.") ? gS(t) : hS(t), e === "fvar.default-style") q(t, "OS/2", 8);
+	else if (!pS(t).size) throw Error("Existing authoritative name records are required.");
 }
-function eS(e, t) {
+function vS(e, t) {
 	if (typeof e != "string" || e.length > 8192) throw Error("coordinates must be a comma-separated decimal string.");
 	let n = e.split(",").map((e) => e.trim());
 	if (n.length !== t.axisCount || n.some((e) => !/^[+-]?\d+(?:\.\d+)?$/.test(e))) throw Error("Supply exactly one decimal coordinate per existing fvar axis, in its existing order.");
@@ -45479,9 +45612,9 @@ function eS(e, t) {
 		return r;
 	});
 }
-function tS(e, t) {
+function yS(e, t) {
 	if (e.id === "fvar.standard-instance") {
-		let n = Zx(t);
+		let n = hS(t);
 		if (![
 			"100",
 			"200",
@@ -45496,7 +45629,7 @@ function tS(e, t) {
 		let r = n.parsed.axes.findIndex((e) => e.axisTag === "wght");
 		if (r < 0) throw Error("The standard weight-instance policy requires an existing wght axis.");
 		let i = n.parsed.axes.map((t, n) => n === r ? Number(e.values.weight) : t.defaultValue);
-		return tS({
+		return yS({
 			id: "fvar.add-instance",
 			values: {
 				nameID: e.values.nameID,
@@ -45507,7 +45640,7 @@ function tS(e, t) {
 	}
 	let { id: n, values: r = {} } = e;
 	if (n.startsWith("stat.")) {
-		let e = Qx(t), i = Xx(t, r.nameID, n === "stat.fallback-name" ? 2 : 256);
+		let e = gS(t), i = mS(t, r.nameID, n === "stat.fallback-name" ? 2 : 256);
 		if (n === "stat.axis-name") {
 			let t = J(r.axisIndex, 0, e.count - 1, "axisIndex");
 			return {
@@ -45534,13 +45667,13 @@ function tS(e, t) {
 		}
 		throw Error(`Unknown variable metadata repair: ${n}`);
 	}
-	let i = Zx(t);
+	let i = hS(t);
 	if (n === "fvar.axis-name") {
 		let e = J(r.axisIndex, 0, i.axisCount - 1, "axisIndex");
 		return {
 			tag: "fvar",
 			offset: i.start + e * 20 + 18,
-			value: Xx(t, r.nameID)
+			value: mS(t, r.nameID)
 		};
 	}
 	if (n === "fvar.instance-name") {
@@ -45548,7 +45681,7 @@ function tS(e, t) {
 		if (!["subfamily", "postscript"].includes(r.field)) throw Error("field must be subfamily or postscript.");
 		let n = r.field === "postscript";
 		if (n && i.instanceSize !== 6 + i.axisCount * 4) throw Error("This fvar layout has no PostScript instance name field.");
-		let a = Xx(t, r.nameID, 2, n);
+		let a = mS(t, r.nameID, 2, n);
 		if (!n && a < 256 && a !== 2 && a !== 17) throw Error("Instance subfamily name IDs must be 2, 17, or font-specific IDs.");
 		if (n && a < 256 && a !== 6) throw Error("Instance PostScript name IDs must be 6, 65535, or font-specific IDs.");
 		return {
@@ -45582,7 +45715,7 @@ function tS(e, t) {
 	}
 	if (n === "fvar.add-instance") {
 		if (i.instanceCount === 65535) throw Error("fvar instance count would overflow.");
-		let e = Xx(t, r.nameID), n = eS(r.coordinates, i), a = Xx(t, r.postScriptNameID ?? 65535, 6, !0);
+		let e = mS(t, r.nameID), n = vS(r.coordinates, i), a = mS(t, r.postScriptNameID ?? 65535, 6, !0);
 		if (a < 256 && a !== 6) throw Error("Invalid PostScript name ID.");
 		if (i.instanceSize === 4 + i.axisCount * 4 && a !== 65535) throw Error("The existing instance layout has no PostScript name field.");
 		if (i.parsed.instances.some((e) => e.coordinates.every((e, t) => e === n[t]))) throw Error("An instance already exists at these coordinates; custom instances are not overwritten or duplicated.");
@@ -45597,8 +45730,8 @@ function tS(e, t) {
 	}
 	throw Error(`Unknown variable metadata repair: ${n}`);
 }
-function nS(e, t) {
-	let n = tS(e, t);
+function bS(e, t) {
+	let n = yS(e, t);
 	if (!n.append) {
 		let e = q(t, n.tag).slice();
 		K(e).setUint16(n.offset, n.value), t.set(n.tag, e);
@@ -45609,24 +45742,24 @@ function nS(e, t) {
 	let c = K(s);
 	c.setUint16(12, r.instanceCount + 1), c.setUint16(r.end, i), o.forEach((e, t) => c.setInt32(r.end + 4 + t * 4, e * 65536)), r.instanceSize === 6 + r.axisCount * 4 && c.setUint16(r.end + 4 + r.axisCount * 4, a), t.set("fvar", s);
 }
-function rS(e, t, n) {
+function xS(e, t, n) {
 	let r = [], i = /* @__PURE__ */ new Map(), a = n.filter((e) => ["fvar.add-instance", "fvar.standard-instance"].includes(e.id));
 	if (a.length > 1) throw Error("Only one appended instance per transaction is supported.");
 	for (let a of n) {
-		let o = tS(a, e);
+		let o = yS(a, e);
 		if (i.has(o.tag) || i.set(o.tag, []), !o.append) i.get(o.tag).push([o.offset, o.offset + 2]), !n.slice(n.indexOf(a) + 1).some((t) => {
-			let n = tS(t, e);
+			let n = yS(t, e);
 			return !n.append && n.tag === o.tag && n.offset === o.offset;
 		}) && K(q(t, o.tag)).getUint16(o.offset) !== o.value && r.push(`${o.tag} did not retain the requested name/style value.`);
 		else {
 			i.get("fvar").push([12, 14]);
-			let e = Zx(t), n = e.parsed.instances.at(-1);
-			(e.instanceCount !== o.fvar.instanceCount + 1 || n.subfamilyNameID !== o.name || n.flags !== 0 || !Ob(n.coordinates, o.coordinates) || n.postScriptNameID !== void 0 && n.postScriptNameID !== o.ps) && r.push("Appended instance does not match the authoritative metadata."), Ob(o.fvar.bytes.subarray(o.fvar.end), e.bytes.subarray(e.end)) || r.push("Opaque fvar suffix changed.");
+			let e = hS(t), n = e.parsed.instances.at(-1);
+			(e.instanceCount !== o.fvar.instanceCount + 1 || n.subfamilyNameID !== o.name || n.flags !== 0 || !Kb(n.coordinates, o.coordinates) || n.postScriptNameID !== void 0 && n.postScriptNameID !== o.ps) && r.push("Appended instance does not match the authoritative metadata."), Kb(o.fvar.bytes.subarray(o.fvar.end), e.bytes.subarray(e.end)) || r.push("Opaque fvar suffix changed.");
 		}
 	}
 	for (let [n, o] of i) {
-		let i = q(e, n), s = q(t, n), c = n === "fvar" && a.length, l = c ? Zx(e).end : i.length;
-		(!Ab(i.subarray(0, l), s.subarray(0, l), o) || !c && i.length !== s.length) && r.push(`Unselected ${n} metadata, coordinates, or opaque bytes changed.`), n === "fvar" && Zx(t), n === "STAT" && Qx(t);
+		let i = q(e, n), s = q(t, n), c = n === "fvar" && a.length, l = c ? hS(e).end : i.length;
+		(!Jb(i.subarray(0, l), s.subarray(0, l), o) || !c && i.length !== s.length) && r.push(`Unselected ${n} metadata, coordinates, or opaque bytes changed.`), n === "fvar" && hS(t), n === "STAT" && gS(t);
 	}
 	return {
 		failures: r,
@@ -45635,32 +45768,32 @@ function rS(e, t, n) {
 }
 //#endregion
 //#region src/validate/repair-extensions.js
-var iS = (e, t) => ({
+var SS = (e, t) => ({
 	key: e,
 	label: t,
 	type: "integer",
 	min: 0,
 	max: 65535
-}), aS = {
+}), CS = {
 	key: "nameID",
 	label: "Authoritative existing name ID",
 	type: "integer",
 	min: 2,
 	max: 32767
-}, oS = iS("glyphIndex", "Glyph index (existing glyph order)"), sS = "Complete, bounded authoritative table structures. No guessed geometry, missing metrics, or recovered variation deltas. Parent SFNT/signature guards and explicit lossy consent still apply.", cS = "Every unrelated byte, glyph ID, mapping, advance, bearing, instruction and variation program is retained unless the selected action explicitly lists that loss.", lS = [
+}, wS = SS("glyphIndex", "Glyph index (existing glyph order)"), TS = "Complete, bounded authoritative table structures. No guessed geometry, missing metrics, or recovered variation deltas. Parent SFNT/signature guards and explicit lossy consent still apply.", ES = "Every unrelated byte, glyph ID, mapping, advance, bearing, instruction and variation program is retained unless the selected action explicitly lists that loss.", DS = [
 	"head.magic",
 	"head.glyph-data-format",
 	"metadata.style"
-], uS = [
+], OS = [
 	"metadata.italic",
 	"metrics.line",
 	"metrics.advance"
-], dS = [
+], kS = [
 	"name.record",
 	"name.remove-record",
 	"name.family",
 	"name.style"
-], fS = [
+], AS = [
 	"tt.bounds",
 	"tt.maxp-geometry",
 	"hhea.extrema",
@@ -45671,14 +45804,14 @@ var iS = (e, t) => ({
 	"tt.dehint",
 	"tt.decompose",
 	"tt.overlap-flag"
-], pS = [
+], jS = [
 	{
 		id: "tt.bounds",
 		title: "Recalculate static TrueType control-point bounds",
 		risk: "safe",
 		codes: ["TT_DERIVED_BOUNDS_MISMATCH"],
 		affectedTables: ["glyf", "head"],
-		conflicts: lS,
+		conflicts: DS,
 		after: ["tt.decompose", "tt.dehint"],
 		description: "Set per-glyph and font bounds from complete recursively transformed control points; empty glyphs do not enlarge font bounds.",
 		ifApplied: "Only stored bounds change. These are control-point hulls, not tight curve extrema or all-instance variation bounds.",
@@ -45701,7 +45834,7 @@ var iS = (e, t) => ({
 		risk: "safe",
 		codes: [e === "h" ? "HHEA_DERIVED_EXTREMA_MISMATCH" : "VHEA_DERIVED_EXTREMA_MISMATCH"],
 		affectedTables: [`${e}hea`],
-		conflicts: e === "h" ? uS : [],
+		conflicts: e === "h" ? OS : [],
 		after: ["tt.decompose"],
 		description: "Derive advance maximum and bearing/extent extrema from complete stored metrics and static glyph geometry, including compact trailing metrics.",
 		ifApplied: "Only four extrema fields change; intended advances and bearings remain exact.",
@@ -45714,7 +45847,7 @@ var iS = (e, t) => ({
 		optional: !0,
 		requiresRebuild: !0,
 		affectedTables: [`${e}mtx`, `${e}hea`],
-		conflicts: e === "h" ? uS : [],
+		conflicts: e === "h" ? OS : [],
 		description: "Encode repeated trailing advances using the normative compact representation and coordinate the long-metric count.",
 		ifApplied: "Glyph-indexed advances/bearings and opaque suffix bytes remain exact; missing metrics cannot be recovered.",
 		riskReason: "The existing valid count establishes every authoritative metric; no count is inferred from ambiguous byte length."
@@ -45726,7 +45859,7 @@ var iS = (e, t) => ({
 		optional: !0,
 		requiresRebuild: !0,
 		affectedTables: ["loca", "head"],
-		conflicts: lS,
+		conflicts: DS,
 		after: ["tt.dehint", "tt.decompose"],
 		inputs: [{
 			key: "format",
@@ -45768,7 +45901,7 @@ var iS = (e, t) => ({
 		optional: !0,
 		requiresRebuild: !0,
 		affectedTables: ["CFF "],
-		inputs: [oS, {
+		inputs: [wS, {
 			key: "confirmedEmpty",
 			label: "Source confirms this zero-byte program is intentionally empty",
 			type: "boolean"
@@ -45792,7 +45925,7 @@ var iS = (e, t) => ({
 			"prep",
 			"cvt "
 		],
-		conflicts: lS,
+		conflicts: DS,
 		description: "Remove glyph instructions and fpgm/prep/cvt while retaining encoded contours, components and existing rasterizer gasp policy.",
 		ifApplied: "Small-size rasterization may change. Instruction maxima and loca are coordinated; VM maxima are conservatively retained, not guessed.",
 		riskReason: "Hinting behavior is intentionally lost. Variable, device-metric and opaque dependencies are refused."
@@ -45811,9 +45944,9 @@ var iS = (e, t) => ({
 			"hhea",
 			"vhea"
 		],
-		conflicts: [...lS, ...uS],
+		conflicts: [...DS, ...OS],
 		after: ["tt.dehint"],
-		inputs: [oS],
+		inputs: [wS],
 		description: "Flatten complete nested/transformed and point-attached components into simple contours in an already dehinted font.",
 		ifApplied: "Point order within flattened contours is retained; fractional points round to integer font units. Component structure is lost and overlap is marked, not unioned. Dependent bounds, geometric maxima and existing metric extrema are coordinated.",
 		riskReason: "Topology, rounding, rasterization and file size may change. USE_MY_METRICS, variation, hints and point-index/opaque dependencies are blocked."
@@ -45825,7 +45958,7 @@ var iS = (e, t) => ({
 		optional: !0,
 		affectedTables: ["glyf"],
 		after: ["tt.dehint", "tt.decompose"],
-		inputs: [oS, {
+		inputs: [wS, {
 			key: "overlap",
 			label: "Authoritative overlap flag",
 			type: "boolean"
@@ -45841,8 +45974,8 @@ var iS = (e, t) => ({
 		codes: ["FVAR_AXIS_NAMEID_RESERVED", "FVAR_AXIS_NAMEID_MISSING"],
 		optional: !0,
 		affectedTables: ["fvar"],
-		inputs: [iS("axisIndex", "Axis index in the existing order"), aS],
-		conflicts: dS,
+		inputs: [SS("axisIndex", "Axis index in the existing order"), CS],
+		conflicts: kS,
 		description: "Change one fvar axisNameID reference to authoritative existing localized names.",
 		ifApplied: "Axis tags, order, ranges, defaults, flags, instances and deltas remain byte-identical.",
 		riskReason: "A display-name reference is not an axis tag rename or topology change."
@@ -45854,9 +45987,9 @@ var iS = (e, t) => ({
 		codes: ["FVAR_INSTANCE_NAMEID_MISSING"],
 		optional: !0,
 		affectedTables: ["fvar"],
-		conflicts: dS,
+		conflicts: kS,
 		inputs: [
-			iS("instanceIndex", "Existing instance index"),
+			SS("instanceIndex", "Existing instance index"),
 			{
 				key: "field",
 				label: "Instance name field",
@@ -45864,7 +45997,7 @@ var iS = (e, t) => ({
 				values: ["subfamily", "postscript"]
 			},
 			{
-				...aS,
+				...CS,
 				max: 65535
 			}
 		],
@@ -45886,8 +46019,8 @@ var iS = (e, t) => ({
 		risk: "assisted",
 		optional: !0,
 		affectedTables: ["STAT"],
-		inputs: [iS(t, n), aS],
-		conflicts: dS,
+		inputs: [SS(t, n), CS],
+		conflicts: kS,
 		description: `Change one supported STAT ${e} name reference using authoritative existing localized names.`,
 		ifApplied: "Only that reference changes; axis order, ranges, values, flags and opaque extension bytes stay intact.",
 		riskReason: "Supported versions/formats are structurally checked; unknown and aliased structures are blocked."
@@ -45898,8 +46031,8 @@ var iS = (e, t) => ({
 		risk: "assisted",
 		optional: !0,
 		affectedTables: ["STAT"],
-		inputs: [aS],
-		conflicts: dS,
+		inputs: [CS],
+		conflicts: kS,
 		description: "Change the existing STAT 1.1/1.2 elidedFallbackNameID.",
 		ifApplied: "Only the fallback name reference changes; no STAT 1.0 upgrade or fabricated axis value is performed.",
 		riskReason: "Fallback display naming is an explicit author decision."
@@ -45938,9 +46071,9 @@ var iS = (e, t) => ({
 		optional: !0,
 		requiresRebuild: !0,
 		affectedTables: ["fvar"],
-		conflicts: dS,
+		conflicts: kS,
 		inputs: [
-			aS,
+			CS,
 			{
 				key: "coordinates",
 				label: "Exact decimal coordinates in existing axis order, comma separated",
@@ -45966,9 +46099,9 @@ var iS = (e, t) => ({
 		optional: !0,
 		requiresRebuild: !0,
 		affectedTables: ["fvar"],
-		conflicts: [...dS, "fvar.add-instance"],
+		conflicts: [...kS, "fvar.add-instance"],
 		inputs: [
-			aS,
+			CS,
 			{
 				key: "weight",
 				label: "Standard wght coordinate; other axes use their existing defaults",
@@ -46003,12 +46136,12 @@ var iS = (e, t) => ({
 		risk: "potentially-lossy",
 		optional: !0,
 		requiresRebuild: !0,
-		affectedTables: Ax,
+		affectedTables: Jx,
 		inputs: [{
 			key: "tag",
 			label: "Exactly one table to remove",
 			type: "enum",
-			values: Ax
+			values: Jx
 		}],
 		description: "Remove exactly the chosen optional color, kerning, rasterizer/device-policy or metadata table. No other optional table is implicitly purged.",
 		ifApplied: "The selected table feature is lost. Palette removal is blocked while COLR/SVG may reference it; color removal requires supported fallback outlines.",
@@ -46032,9 +46165,9 @@ var iS = (e, t) => ({
 			"OS/2"
 		],
 		conflicts: [
-			...fS,
-			...lS,
-			...uS,
+			...AS,
+			...DS,
+			...OS,
 			"post.drop-names",
 			"cmap.mapping",
 			"cmap.remove-mapping",
@@ -46046,7 +46179,7 @@ var iS = (e, t) => ({
 			"os2.width",
 			"os2.typo-linegap"
 		],
-		inputs: [oS],
+		inputs: [wS],
 		description: "Remove only the final non-.notdef glyph after complete supported cmap, composite and COLR-v0 reference proof; all retained glyph IDs remain unchanged.",
 		ifApplied: "Only the chosen glyph and its metric records disappear. Font bounds, geometric maxima, metric counts/extrema and OS/2 v3+ average advance are coordinated; retained glyph bytes/positions and metrics remain intact.",
 		riskReason: "A glyph is intentionally lost. Hinting, names, unsupported layout/UVS, variation and opaque reference dependencies require separate source-aware work."
@@ -46065,8 +46198,8 @@ var iS = (e, t) => ({
 			"CFF "
 		],
 		conflicts: [
-			...fS,
-			...lS,
+			...AS,
+			...DS,
 			"tt.remove-last-glyph",
 			"tables.remove-optional",
 			"cff.maxp",
@@ -46103,52 +46236,52 @@ var iS = (e, t) => ({
 ].map((e) => ({
 	revision: 1,
 	formats: ["sfnt"],
-	prerequisites: sS,
-	invariants: [cS],
+	prerequisites: TS,
+	invariants: [ES],
 	codes: [],
 	inputs: [],
 	requiresRebuild: !1,
 	ifUnfixed: "Retain the original; unsupported or missing authoritative data requires source-aware editing.",
 	...e
 }));
-function mS(e) {
+function MS(e) {
 	if (e && typeof e == "object") {
-		for (let t of Object.values(e)) mS(t);
+		for (let t of Object.values(e)) MS(t);
 		Object.freeze(e);
 	}
 	return e;
 }
-mS(pS);
-var hS = new Map(pS.map((e) => [e.id, e]));
-function gS(e) {
-	let t = hS.get(e);
+MS(jS);
+var NS = new Map(jS.map((e) => [e.id, e]));
+function PS(e) {
+	let t = NS.get(e);
 	if (!t) throw Error(`Unknown extended repair ID: ${e}`);
 	return t;
 }
-function _S(e) {
+function FS(e) {
 	return [
 		"tables.remove-optional",
 		"tt.remove-last-glyph",
 		"outlines.to-cff"
 	].includes(e) ? "mitigation" : e.startsWith("cff.") ? "cff" : e.startsWith("fvar.") || e.startsWith("stat.") ? "variable" : "tt";
 }
-function vS(e, t, n) {
-	let r = _S(e.id);
-	r === "cff" ? Ex(e, t, n) : r === "variable" ? nS(e, t) : r === "mitigation" ? Kx(e, t, n) : Zb(e, t, n);
+function IS(e, t, n) {
+	let r = FS(e.id);
+	r === "cff" ? Wx(e, t, n) : r === "variable" ? bS(e, t) : r === "mitigation" ? uS(e, t, n) : hx(e, t, n);
 }
-function yS(e, t, n = {}) {
-	let r = gS(e);
+function LS(e, t, n = {}) {
+	let r = PS(e);
 	try {
-		if (n.values !== void 0 || !r.inputs.length) vS({
+		if (n.values !== void 0 || !r.inputs.length) IS({
 			id: e,
 			values: n.values ?? {}
 		}, new Map(t), n);
-		else if (_S(e) === "variable") $x(e, t);
-		else if (_S(e) === "cff") Dx(e, t, n);
-		else if (_S(e) === "mitigation") Gx(e, t, n);
+		else if (FS(e) === "variable") _S(e, t);
+		else if (FS(e) === "cff") Gx(e, t, n);
+		else if (FS(e) === "mitigation") lS(e, t, n);
 		else {
-			let r = Lb(t, n);
-			vS({
+			let r = tx(t, n);
+			IS({
 				id: e,
 				values: e === "tt.loca-format" ? { format: r.format ? "long" : "short" } : {
 					glyphIndex: r.glyphs.findIndex((t) => e === "tt.decompose" ? t?.type === "composite" : t?.type === "composite" || t?.contours.some((e) => e.length)),
@@ -46161,22 +46294,22 @@ function yS(e, t, n = {}) {
 		return e instanceof Error ? e.message : String(e);
 	}
 }
-function bS(e, t, n = {}) {
-	gS(e?.id);
+function RS(e, t, n = {}) {
+	PS(e?.id);
 	let r = new Map(t);
-	vS(e, r, n), t.clear();
+	IS(e, r, n), t.clear();
 	for (let [e, n] of r) t.set(e, n);
 }
-function xS(e, t) {
+function zS(e, t) {
 	let n = /* @__PURE__ */ new Set(), r = /* @__PURE__ */ new Set();
 	for (let i of e) {
-		if (gS(i?.id), i.id === "tt.dehint") for (let e of [
+		if (PS(i?.id), i.id === "tt.dehint") for (let e of [
 			"fpgm",
 			"prep",
 			"cvt "
 		]) t.has(e) && n.add(e);
 		if (i.id === "tables.remove-optional") {
-			if (!Ax.includes(i.values?.tag)) throw Error("Unknown optional table selection.");
+			if (!Jx.includes(i.values?.tag)) throw Error("Unknown optional table selection.");
 			t.has(i.values.tag) && n.add(i.values.tag);
 		}
 		if (i.id === "outlines.to-cff") {
@@ -46189,14 +46322,14 @@ function xS(e, t) {
 		added: [...r]
 	};
 }
-function SS(e) {
-	for (let t of e) gS(t?.id);
+function BS(e) {
+	for (let t of e) PS(t?.id);
 	return e.some((e) => e.id === "outlines.to-cff") ? 1330926671 : null;
 }
-function CS(e, t = {}) {
-	return [...Qb(e, t), ...Ox(e, t)];
+function VS(e, t = {}) {
+	return [...gx(e, t), ...Kx(e, t)];
 }
-function wS(e, t = {}) {
+function HS(e, t = {}) {
 	return [
 		"tt.bounds",
 		"tt.maxp-geometry",
@@ -46209,7 +46342,7 @@ function wS(e, t = {}) {
 			outcome: "skipped",
 			reason: "The applicable outline representation is absent."
 		};
-		let r = yS(n, e, t);
+		let r = LS(n, e, t);
 		return r ? {
 			id: n,
 			outcome: /unsupported|unknown|variable|future|ambiguous|source-aware|limit|exceed/i.test(r) ? "unsupported" : "blocked",
@@ -46221,17 +46354,17 @@ function wS(e, t = {}) {
 		};
 	});
 }
-function TS(e, t, n, r = {}) {
-	for (let e of n) gS(e?.id);
+function US(e, t, n, r = {}) {
+	for (let e of n) PS(e?.id);
 	if (new Set(n.map((e) => e.id)).size !== n.length) throw Error("Extended repair IDs must be unique within a transaction.");
 	let i = [], a = /* @__PURE__ */ new Set();
 	for (let [o, s] of [
-		["tt", $b],
-		["cff", kx],
-		["variable", rS],
-		["mitigation", qx]
+		["tt", _x],
+		["cff", qx],
+		["variable", xS],
+		["mitigation", dS]
 	]) {
-		let c = n.filter((e) => _S(e.id) === o);
+		let c = n.filter((e) => FS(e.id) === o);
 		if (c.length) try {
 			let n = s(e, t, c, r);
 			i.push(...n.failures);
@@ -46247,11 +46380,11 @@ function TS(e, t, n, r = {}) {
 }
 //#endregion
 //#region src/validate/diagnoseFont.js
-var ES = /* @__PURE__ */ new Map([
+var WS = /* @__PURE__ */ new Map([
 	[65536, "TrueType"],
 	[1330926671, "OpenType (CFF)"],
 	[1953658213, "TrueType (Apple)"]
-]), DS = {
+]), GS = {
 	maxInputBytes: 268435456,
 	maxTableBytes: 268435456,
 	maxTables: 4096,
@@ -46263,9 +46396,9 @@ var ES = /* @__PURE__ */ new Map([
 	...tn
 };
 function X(e, t, n, r, i) {
-	qy(e, t, n, r, i);
+	db(e, t, n, r, i);
 }
-function OS(e) {
+function KS(e) {
 	let t = e.filter((e) => e.severity === "error"), n = e.filter((e) => e.severity === "warning"), r = e.filter((e) => e.severity === "info");
 	return {
 		valid: t.length === 0,
@@ -46281,14 +46414,14 @@ function OS(e) {
 		}
 	};
 }
-function kS(e) {
+function qS(e) {
 	for (let t = 0; t < e.length; t++) {
 		let n = e.charCodeAt(t);
 		if (n < 32 || n > 126) return !1;
 	}
 	return !0;
 }
-function AS(e, t, n, r = !1) {
+function JS(e, t, n, r = !1) {
 	let i = new DataView(e.buffer, e.byteOffset, e.byteLength), a = 0, o = n - n % 4;
 	for (let e = 0; e < o; e += 4) r && e === 8 || (a = a + i.getUint32(t + e) >>> 0);
 	if (n & 3) {
@@ -46298,7 +46431,7 @@ function AS(e, t, n, r = !1) {
 	}
 	return a;
 }
-function jS(e, t, n) {
+function YS(e, t, n) {
 	if (!(e instanceof ArrayBuffer)) return X(t, "error", "NOT_ARRAYBUFFER", "Input is not an ArrayBuffer."), null;
 	if (e.byteLength < 12) return X(t, "error", "TOO_SHORT", `File is only ${e.byteLength} bytes — too short for a valid font header (minimum 12 bytes).`), null;
 	let r = new Uint8Array(e), i = String.fromCharCode(r[0], r[1], r[2], r[3]);
@@ -46312,9 +46445,9 @@ function jS(e, t, n) {
 		}
 	}
 	if (i === "wOFF") {
-		X(t, "info", "FORMAT_WOFF1", "File is WOFF1-wrapped."), W(t, "binary.woff1-wrapper", () => ZS(e, t));
+		X(t, "info", "FORMAT_WOFF1", "File is WOFF1-wrapped."), W(t, "binary.woff1-wrapper", () => hC(e, t));
 		try {
-			let { sfnt: r } = cv(e, n);
+			let { sfnt: r } = Ev(e, n);
 			return X(t, "info", "WOFF1_UNWRAPPED", "WOFF1 wrapper decompressed successfully."), {
 				format: "woff1",
 				sfnt: r
@@ -46324,9 +46457,9 @@ function jS(e, t, n) {
 		}
 	}
 	if (i === "wOF2") {
-		if (X(t, "info", "FORMAT_WOFF2", "File is WOFF2-wrapped."), W(t, "binary.woff2-wrapper", () => QS(e, t), { partial: "Header and auxiliary-block checks; transform decoding is separately inspected." }), new DataView(e).getUint32(4) === 1953784678) return X(t, "error", "WOFF2_COLLECTION_UNSUPPORTED", "WOFF2 collection diagnosis is unavailable: the decoder does not yet reconstruct file-relative TTC table offsets. Face checks were skipped."), null;
+		if (X(t, "info", "FORMAT_WOFF2", "File is WOFF2-wrapped."), W(t, "binary.woff2-wrapper", () => gC(e, t), { partial: "Header and auxiliary-block checks; transform decoding is separately inspected." }), new DataView(e).getUint32(4) === 1953784678) return X(t, "error", "WOFF2_COLLECTION_UNSUPPORTED", "WOFF2 collection diagnosis is unavailable: the decoder does not yet reconstruct file-relative TTC table offsets. Face checks were skipped."), null;
 		try {
-			let { sfnt: r } = Nv(e, n);
+			let { sfnt: r } = Zv(e, n);
 			return X(t, "info", "WOFF2_UNWRAPPED", "WOFF2 wrapper decompressed successfully."), {
 				format: "woff2",
 				sfnt: r
@@ -46343,7 +46476,7 @@ function jS(e, t, n) {
 		sfnt: e
 	};
 }
-function MS(e, t, n, r) {
+function XS(e, t, n, r) {
 	let i = new N(new Uint8Array(e), n), a;
 	try {
 		a = {
@@ -46356,7 +46489,7 @@ function MS(e, t, n, r) {
 	} catch (e) {
 		return X(t, "error", "HEADER_UNREADABLE", `Could not read font header: ${e.message}`), null;
 	}
-	let o = ES.get(a.sfVersion);
+	let o = WS.get(a.sfVersion);
 	if (o ? X(t, "info", "SF_VERSION", `sfVersion indicates ${o}.`) : X(t, "error", "BAD_SF_VERSION", `Unrecognized sfVersion ${"0x" + a.sfVersion.toString(16).padStart(8, "0")}. Expected 0x00010000 (TrueType), 0x4F54544F (OTTO), or 0x74727565 ('true').`), a.numTables === 0 ? X(t, "error", "NO_TABLES", "numTables is 0 — the font contains no tables.") : a.numTables > 200 && X(t, "warning", "EXCESSIVE_TABLES", `numTables is ${a.numTables}, which is unusually high.`), a.numTables > r.maxTables) return X(t, "error", "DIAGNOSTIC_LIMIT_EXCEEDED", `Face table count ${a.numTables} exceeds maxTables (${r.maxTables}); remaining face checks were skipped.`), null;
 	let s = n + 12 + a.numTables * 16;
 	if (s > e.byteLength) return X(t, "error", "DIRECTORY_TRUNCATED", `Table directory requires ${s} bytes but the file is only ${e.byteLength} bytes. The file appears truncated.`), null;
@@ -46366,7 +46499,7 @@ function MS(e, t, n, r) {
 	}
 	return a;
 }
-function NS(e, t, n, r) {
+function ZS(e, t, n, r) {
 	let i = new N(new Uint8Array(e), r + 12), a = [], o = /* @__PURE__ */ new Set();
 	for (let s = 0; s < t.numTables; s++) {
 		let c;
@@ -46381,7 +46514,7 @@ function NS(e, t, n, r) {
 			X(n, "error", "DIRECTORY_ENTRY_UNREADABLE", `Could not read table directory entry ${s}: ${e.message}`);
 			continue;
 		}
-		if (!kS(c.tag)) {
+		if (!qS(c.tag)) {
 			let e = [...c.tag].map((e) => e.charCodeAt(0).toString(16).padStart(2, "0")).join(" ");
 			X(n, "error", "BAD_TABLE_TAG", `Table ${s} has non-printable tag bytes (${e}).`);
 		}
@@ -46409,14 +46542,14 @@ function NS(e, t, n, r) {
 	}
 	return a;
 }
-function PS(e, t) {
+function QS(e, t) {
 	let n = new Set(e.map((e) => e.tag));
-	for (let e of Hr) n.has(e) || X(t, "error", "MISSING_REQUIRED_TABLE", `Required table '${e}' is missing.`);
+	for (let e of vi) n.has(e) || X(t, "error", "MISSING_REQUIRED_TABLE", `Required table '${e}' is missing.`);
 	let r = n.has("glyf") && n.has("loca"), i = n.has("CFF ") || n.has("CFF2");
 	!r && !i && X(t, "error", "NO_OUTLINES", "No outline data found. Expected glyf+loca (TrueType) or CFF/CFF2 (OpenType)."), r && i && X(t, "warning", "MIXED_OUTLINES", "Font has both TrueType (glyf) and CFF outlines — unusual.");
-	for (let e of n) Vr.has(e) || X(t, "info", "UNKNOWN_TABLE", `Unrecognized table '${e}' — will be preserved as raw bytes.`);
+	for (let e of n) _i.has(e) || X(t, "info", "UNKNOWN_TABLE", `Unrecognized table '${e}' — will be preserved as raw bytes.`);
 }
-function FS(e, t, n, r) {
+function $S(e, t, n, r) {
 	let i = new Uint8Array(e);
 	for (let r of t) {
 		let t = `binary.table-checksum.${r.tag}`, a = {
@@ -46428,17 +46561,17 @@ function FS(e, t, n, r) {
 			continue;
 		}
 		W(n, t, () => {
-			let e = AS(i, r.offset, r.length, r.tag === "head");
+			let e = JS(i, r.offset, r.length, r.tag === "head");
 			e !== r.checksum && X(n, "warning", "BAD_CHECKSUM", `Table '${r.tag}' checksum mismatch: directory says 0x${r.checksum.toString(16).padStart(8, "0")}, computed 0x${e.toString(16).padStart(8, "0")}.`);
 		}, { location: a });
 	}
 	r && t.some((t) => t.tag === "head" && t.length >= 12 && t.offset + t.length <= e.byteLength) ? W(n, "binary.sfnt-adjustment", () => {
-		let e = AS(i, 0, i.length);
+		let e = JS(i, 0, i.length);
 		e !== 2981146554 && X(n, "warning", "BAD_CHECKSUM_ADJUSTMENT", `Whole-font checksum is 0x${e.toString(16).padStart(8, "0")}, expected 0xb1b0afba; head.checksumAdjustment or other font bytes are inconsistent.`);
 	}, { location: { table: "head" } }) : U(n, "binary.sfnt-adjustment", r ? "blocked" : "skipped", r ? "head-unreadable" : "not-applicable", r ? "A readable head table is required." : "The standalone checksum formula does not apply to collections or reconstructed wrappers.");
 }
-function IS(e, t, n, r) {
-	let i = new Map(t.map((e) => [e.tag, e])), a = {}, o = oy.filter((e) => i.has(e)), s = t.map((e) => e.tag).filter((e) => !o.includes(e)), c = [...o, ...s], l = !1;
+function eC(e, t, n, r) {
+	let i = new Map(t.map((e) => [e.tag, e])), a = {}, o = wy.filter((e) => i.has(e)), s = t.map((e) => e.tag).filter((e) => !o.includes(e)), c = [...o, ...s], l = !1;
 	for (let t of c) {
 		let o = i.get(t), s = `binary.parse.${t}`, c = {
 			table: t,
@@ -46448,7 +46581,7 @@ function IS(e, t, n, r) {
 			U(n, s, "blocked", l ? "resource-limit" : "table-out-of-bounds", l ? "An earlier table exceeded an execution limit." : "The declared table bytes are not readable.", c);
 			continue;
 		}
-		let u = ay[t];
+		let u = Cy[t];
 		if (!u) {
 			U(n, s, "unsupported", "parser-unavailable", "No table parser is registered; payload semantics were not checked.", c);
 			continue;
@@ -46461,7 +46594,7 @@ function IS(e, t, n, r) {
 					if (W(n, `binary.preflight.${t}`, () => {
 						let o = [];
 						try {
-							xb(i, {}, Xy(o, t, a, r));
+							zb(i, {}, mb(o, t, a, r));
 						} catch (r) {
 							e = !1, r instanceof nn && X(n, "error", "DIAGNOSTIC_LIMIT_EXCEEDED", r.message, c), X(n, "error", "TABLE_PARSE_FAILED", `CFF INDEX/DICT storage preflight rejected the table: ${r.message}`, c), U(n, `binary.preflight.${t}.storage`, "blocked", "unsafe-storage", "CFF parsing was not attempted after storage validation failed.", c);
 						}
@@ -46482,20 +46615,20 @@ function IS(e, t, n, r) {
 	}
 	return a;
 }
-function LS(e) {
+function tC(e) {
 	return e >= 6155 && e <= 6157 || e === 6159 || e >= 65024 && e <= 65039 || e >= 917760 && e <= 917999;
 }
-function RS(e) {
+function nC(e) {
 	if (e.idRangeOffset === 0) {
 		let t = e.startCode + e.idDelta & 65535, n = e.endCode + e.idDelta & 65535;
 		return n < t ? 65535 : n;
 	}
 	return null;
 }
-function zS(e, t) {
+function rC(e, t) {
 	return Number.isInteger(e) && Number.isInteger(t) && e >= 0 && t <= 1114111 && e <= t && !(e <= 57343 && t >= 55296);
 }
-function BS(e, t, n, r = DS) {
+function iC(e, t, n, r = GS) {
 	typeof e.version == "number" && e.version !== 0 && X(n, "error", "CMAP_VERSION_INVALID", `cmap.version is ${e.version}; must be 0.`);
 	let i = e.encodingRecords || [], a = e.subtables || [];
 	if (i.length === 0) {
@@ -46534,7 +46667,7 @@ function BS(e, t, n, r = DS) {
 			let r = i === 4 ? t.segments ?? [] : t.groups ?? [];
 			for (let t = 0; t < r.length; t++) {
 				let a = r[t], o = i === 4 ? a.startCode : a.startCharCode, s = i === 4 ? a.endCode : a.endCharCode;
-				if (o <= s && !zS(o, s)) {
+				if (o <= s && !rC(o, s)) {
 					X(n, "error", "CMAP_UNICODE_SCALAR_INVALID", `Unicode cmap format-${i} subtable ${e} range ${t} includes non-scalar values.`, {
 						table: "cmap",
 						subtableIndex: e
@@ -46575,7 +46708,7 @@ function BS(e, t, n, r = DS) {
 			if (s !== void 0) {
 				let t = !1;
 				for (let r = 0; r < i.length && !t; r++) {
-					let a = i[r], o = RS(a);
+					let a = i[r], o = nC(a);
 					o !== null && o >= s && (X(n, "error", "CMAP_GLYPH_OUT_OF_RANGE", `cmap format-4 subtable ${e} segment ${r}: glyph id ${o} >= numGlyphs (${s}).`), t = !0);
 				}
 			}
@@ -46635,7 +46768,7 @@ function BS(e, t, n, r = DS) {
 			let r = t.varSelectorRecords || [], i = -1, a = !1, o = !1;
 			for (let t = 0; t < r.length; t++) {
 				let c = r[t];
-				if (!LS(c.varSelector) && !o) {
+				if (!tC(c.varSelector) && !o) {
 					X(n, "error", "CMAP_FORMAT14_VS_OUT_OF_RANGE", `cmap format-14 subtable ${e} record ${t}: varSelector U+${c.varSelector.toString(16).toUpperCase()} is not in a valid variation-selector range.`), o = !0;
 					break;
 				}
@@ -46653,9 +46786,9 @@ function BS(e, t, n, r = DS) {
 		}
 	}
 }
-var VS = 783, HS = 127;
-function US(e, t, n) {
-	typeof e.usWeightClass == "number" && (e.usWeightClass < 1 || e.usWeightClass > 1e3) && X(n, "warning", "OS2_WEIGHT_CLAMPED", `OS/2.usWeightClass is ${e.usWeightClass}, outside [1, 1000]; diagnosis does not clamp or repair it.`), typeof e.usWidthClass == "number" && (e.usWidthClass < 1 || e.usWidthClass > 9) && X(n, "warning", "OS2_WIDTH_CLAMPED", `OS/2.usWidthClass is ${e.usWidthClass}, outside [1, 9]; diagnosis does not clamp or repair it.`), typeof e.fsType == "number" && e.fsType & -784 && X(n, "warning", "OS2_FSTYPE_RESERVED_BITS_SET", `OS/2.fsType has reserved bits set (0x${(e.fsType >>> 0).toString(16).padStart(4, "0")}); valid mask is 0x${VS.toString(16).padStart(4, "0")}.`);
+var aC = 783, oC = 127;
+function sC(e, t, n) {
+	typeof e.usWeightClass == "number" && (e.usWeightClass < 1 || e.usWeightClass > 1e3) && X(n, "warning", "OS2_WEIGHT_CLAMPED", `OS/2.usWeightClass is ${e.usWeightClass}, outside [1, 1000]; diagnosis does not clamp or repair it.`), typeof e.usWidthClass == "number" && (e.usWidthClass < 1 || e.usWidthClass > 9) && X(n, "warning", "OS2_WIDTH_CLAMPED", `OS/2.usWidthClass is ${e.usWidthClass}, outside [1, 9]; diagnosis does not clamp or repair it.`), typeof e.fsType == "number" && e.fsType & -784 && X(n, "warning", "OS2_FSTYPE_RESERVED_BITS_SET", `OS/2.fsType has reserved bits set (0x${(e.fsType >>> 0).toString(16).padStart(4, "0")}); valid mask is 0x${aC.toString(16).padStart(4, "0")}.`);
 	for (let t of [
 		"ySubscriptXSize",
 		"ySubscriptYSize",
@@ -46668,11 +46801,11 @@ function US(e, t, n) {
 	}
 	if (typeof e.usFirstCharIndex == "number" && typeof e.usLastCharIndex == "number" && e.usFirstCharIndex > e.usLastCharIndex && X(n, "warning", "OS2_FIRST_LAST_CHAR_INVERTED", `OS/2.usFirstCharIndex (${e.usFirstCharIndex}) > usLastCharIndex (${e.usLastCharIndex}).`), typeof e.sTypoLineGap == "number" && e.sTypoLineGap < 0 && X(n, "warning", "OS2_TYPO_LINEGAP_NEGATIVE", `OS/2.sTypoLineGap is ${e.sTypoLineGap}; must be ≥ 0.`), typeof e.sxHeight == "number" && e.sxHeight < 0 && X(n, "warning", "OS2_X_HEIGHT_NEGATIVE", `OS/2.sxHeight is ${e.sxHeight}; must be ≥ 0.`), typeof e.sCapHeight == "number" && e.sCapHeight < 0 && X(n, "warning", "OS2_CAP_HEIGHT_NEGATIVE", `OS/2.sCapHeight is ${e.sCapHeight}; must be ≥ 0.`), typeof e.usLowerOpticalPointSize == "number" && e.usLowerOpticalPointSize > 65534 && X(n, "warning", "OS2_OPTICAL_POINTSIZE_OUT_OF_RANGE", `OS/2.usLowerOpticalPointSize is ${e.usLowerOpticalPointSize}; must be ≤ 0xFFFE.`), typeof e.usUpperOpticalPointSize == "number" && e.usUpperOpticalPointSize < 2 && X(n, "warning", "OS2_OPTICAL_POINTSIZE_OUT_OF_RANGE", `OS/2.usUpperOpticalPointSize is ${e.usUpperOpticalPointSize}; must be ≥ 2.`), t && typeof e.fsSelection == "number" && typeof t.macStyle == "number") {
 		let r = !!(e.fsSelection & 1), i = !!(e.fsSelection & 32), a = !!(t.macStyle & 1), o = !!(t.macStyle & 2);
-		(r !== o || i !== a) && X(n, "warning", "OS2_FSSELECTION_HEAD_MACSTYLE_MISMATCH", `OS/2.fsSelection (italic=${r}, bold=${i}) does not match head.macStyle (italic=${o}, bold=${a}).`), t.macStyle & -128 && X(n, "warning", "HEAD_MACSTYLE_RESERVED_BITS_SET", `head.macStyle has reserved bits set (0x${t.macStyle.toString(16).padStart(4, "0")}); valid mask is 0x${HS.toString(16).padStart(4, "0")}.`);
+		(r !== o || i !== a) && X(n, "warning", "OS2_FSSELECTION_HEAD_MACSTYLE_MISMATCH", `OS/2.fsSelection (italic=${r}, bold=${i}) does not match head.macStyle (italic=${o}, bold=${a}).`), t.macStyle & -128 && X(n, "warning", "HEAD_MACSTYLE_RESERVED_BITS_SET", `head.macStyle has reserved bits set (0x${t.macStyle.toString(16).padStart(4, "0")}); valid mask is 0x${oC.toString(16).padStart(4, "0")}.`);
 	}
 }
-var WS = 32768, GS = 200, KS = /[\x00-\x20\x7F-\uFFFF[\](){}<>/%]/;
-function qS(e, t, n, r) {
+var cC = 32768, lC = 200, uC = /[\x00-\x20\x7F-\uFFFF[\](){}<>/%]/;
+function dC(e, t, n, r) {
 	typeof e.version == "number" && e.version > 1 && X(r, "error", "NAME_FORMAT_INVALID", `name table format is ${e.version}; must be 0 or 1.`);
 	let i = t.find((e) => e.tag === "name");
 	if (i && i.length >= 6 && i.offset + i.length <= n.byteLength) {
@@ -46681,33 +46814,33 @@ function qS(e, t, n, r) {
 		let s = !1, c = Math.min(t, Math.floor((i.length - 6) / 12));
 		for (let t = 0; t < c; t++) {
 			let n = 6 + t * 12, o = e.getUint16(n + 8), c = a + e.getUint16(n + 10), l = c + o;
-			l > i.length && (s ||= (X(r, "error", "NAME_RECORD_OUT_OF_BOUNDS", `name record ${t} string overruns the table (offset ${c} + length ${o} = ${l}, table length ${i.length}).`), !0)), o > WS && X(r, "warning", "NAME_STRING_TOO_LONG", `name record ${t} (nameID=${e.getUint16(n + 6)}) is ${o} bytes; > ${WS} is suspicious.`);
+			l > i.length && (s ||= (X(r, "error", "NAME_RECORD_OUT_OF_BOUNDS", `name record ${t} string overruns the table (offset ${c} + length ${o} = ${l}, table length ${i.length}).`), !0)), o > cC && X(r, "warning", "NAME_STRING_TOO_LONG", `name record ${t} (nameID=${e.getUint16(n + 6)}) is ${o} bytes; > ${cC} is suspicious.`);
 		}
 	}
 	if (Array.isArray(e.langTagRecords)) for (let t = 0; t < e.langTagRecords.length; t++) {
 		let n = (e.langTagRecords[t].tag ?? "").length * 2;
-		n > GS && X(r, "error", "NAME_LANG_TAG_TOO_LONG", `name.langTagRecord ${t} is ${n} bytes; spec limit is ${GS}.`);
+		n > lC && X(r, "error", "NAME_LANG_TAG_TOO_LONG", `name.langTagRecord ${t} is ${n} bytes; spec limit is ${lC}.`);
 	}
 	let a = e.nameRecords ?? e.names ?? e.records ?? [];
 	for (let e of a) {
 		if (e.nameID !== 6) continue;
 		let t = e.value ?? e.string ?? "";
-		if (typeof t == "string" && KS.test(t)) {
+		if (typeof t == "string" && uC.test(t)) {
 			X(r, "warning", "NAME_POSTSCRIPT_NAME_INVALID_CHARS", `PostScript name "${t}" contains invalid characters; only printable 7-bit ASCII excluding [](){}<>/% is allowed.`);
 			break;
 		}
 	}
 }
-var JS = 44, YS = 20, XS = 48;
-function ZS(e, t) {
-	if (e.byteLength < JS) return;
+var fC = 44, pC = 20, mC = 48;
+function hC(e, t) {
+	if (e.byteLength < fC) return;
 	let n = new DataView(e), r = n.getUint32(8), i = n.getUint16(12), a = n.getUint16(14), o = n.getUint32(16), s = n.getUint32(24), c = n.getUint32(28), l = n.getUint32(36), u = n.getUint32(40);
 	a !== 0 && X(t, "error", "WOFF1_RESERVED_FIELD_NONZERO", `WOFF1 header reserved field is 0x${a.toString(16)}; must be 0.`), r !== e.byteLength && X(t, "error", "WOFF1_FILE_SIZE_MISMATCH", `WOFF1 header.length (${r}) does not match file size (${e.byteLength}).`);
-	let d = JS + i * YS, f = d, p = [];
+	let d = fC + i * pC, f = d, p = [];
 	if (d <= e.byteLength) {
 		let r = 12 + 16 * i, a = /* @__PURE__ */ new Set(), s = "";
 		for (let o = 0; o < i; o++) {
-			let i = JS + o * YS, c = String.fromCharCode(...new Uint8Array(e, i, 4)), l = n.getUint32(i + 4), u = n.getUint32(i + 8), m = n.getUint32(i + 12), h = {
+			let i = fC + o * pC, c = String.fromCharCode(...new Uint8Array(e, i, 4)), l = n.getUint32(i + 4), u = n.getUint32(i + 8), m = n.getUint32(i + 12), h = {
 				table: c,
 				byteOffset: i,
 				directoryIndex: o
@@ -46736,7 +46869,7 @@ function ZS(e, t) {
 	}
 	let m = d;
 	if (d <= e.byteLength) for (let e = 0; e < i; e++) {
-		let t = n.getUint32(JS + e * YS + 4), r = n.getUint32(JS + e * YS + 8), i = Math.ceil((t + r) / 4) * 4;
+		let t = n.getUint32(fC + e * pC + 4), r = n.getUint32(fC + e * pC + 8), i = Math.ceil((t + r) / 4) * 4;
 		i > m && (m = i);
 	}
 	if (c > 0) {
@@ -46752,13 +46885,13 @@ function ZS(e, t) {
 		n > 3 && X(t, "warning", "WOFF1_TRAILING_JUNK", `WOFF1 file has ${n} bytes of trailing data after the last block (ends at ${m}, file size ${e.byteLength}).`);
 	}
 }
-function QS(e, t) {
-	if (e.byteLength < XS) return;
+function gC(e, t) {
+	if (e.byteLength < mC) return;
 	let n = new DataView(e), r = n.getUint32(8), i = n.getUint16(14), a = n.getUint32(16), o = n.getUint32(20), s = n.getUint32(28), c = n.getUint32(32), l = n.getUint32(36), u = n.getUint32(40), d = n.getUint32(44);
-	(s === 0 != (c === 0) || s === 0 != (l === 0) || c > 0 && (s < XS || s % 4 || s + c > e.byteLength)) && X(t, "error", "WOFF2_METADATA_BLOCK_INVALID", "WOFF2 metadata offset/length/original length is inconsistent, unaligned, or outside the file.", { byteOffset: 28 }), (u === 0 != (d === 0) || d > 0 && (u < Math.max(XS, s + c) || u % 4 || u + d > e.byteLength)) && X(t, "error", "WOFF2_PRIVATE_BLOCK_INVALID", "WOFF2 private data range is inconsistent, unaligned, outside the file, or precedes metadata.", { byteOffset: 40 }), i !== 0 && X(t, "error", "WOFF2_RESERVED_FIELD_NONZERO", `WOFF2 header reserved field is 0x${i.toString(16)}; must be 0.`), r !== e.byteLength && X(t, "error", "WOFF2_FILE_SIZE_MISMATCH", `WOFF2 header.length (${r}) does not match file size (${e.byteLength}).`), a < 12 && X(t, "error", "WOFF2_DECOMPRESSED_SIZE_INVALID", `WOFF2 header.totalSfntSize (${a}) is too small to be a valid SFNT.`), o > e.byteLength && X(t, "error", "WOFF2_DECOMPRESSED_SIZE_INVALID", `WOFF2 header.totalCompressedSize (${o}) exceeds file size (${e.byteLength}).`);
+	(s === 0 != (c === 0) || s === 0 != (l === 0) || c > 0 && (s < mC || s % 4 || s + c > e.byteLength)) && X(t, "error", "WOFF2_METADATA_BLOCK_INVALID", "WOFF2 metadata offset/length/original length is inconsistent, unaligned, or outside the file.", { byteOffset: 28 }), (u === 0 != (d === 0) || d > 0 && (u < Math.max(mC, s + c) || u % 4 || u + d > e.byteLength)) && X(t, "error", "WOFF2_PRIVATE_BLOCK_INVALID", "WOFF2 private data range is inconsistent, unaligned, outside the file, or precedes metadata.", { byteOffset: 40 }), i !== 0 && X(t, "error", "WOFF2_RESERVED_FIELD_NONZERO", `WOFF2 header reserved field is 0x${i.toString(16)}; must be 0.`), r !== e.byteLength && X(t, "error", "WOFF2_FILE_SIZE_MISMATCH", `WOFF2 header.length (${r}) does not match file size (${e.byteLength}).`), a < 12 && X(t, "error", "WOFF2_DECOMPRESSED_SIZE_INVALID", `WOFF2 header.totalSfntSize (${a}) is too small to be a valid SFNT.`), o > e.byteLength && X(t, "error", "WOFF2_DECOMPRESSED_SIZE_INVALID", `WOFF2 header.totalCompressedSize (${o}) exceeds file size (${e.byteLength}).`);
 }
-var $S = 224;
-function eC(e, t, n, r) {
+var _C = 224;
+function vC(e, t, n, r) {
 	let i = e.lookupList?.lookups ?? [];
 	for (let e = 0; e < i.length; e++) {
 		let a = i[e], o = a.lookupFlag ?? 0;
@@ -46779,7 +46912,7 @@ function eC(e, t, n, r) {
 		}, { location: s });
 	}
 }
-function tC(e, t) {
+function yC(e, t) {
 	let n = e.axes ?? [], r = /* @__PURE__ */ new Set();
 	for (let e = 0; e < n.length; e++) {
 		let i = n[e];
@@ -46797,32 +46930,32 @@ function tC(e, t) {
 		}
 	}
 }
-function nC(e, t, n) {
+function bC(e, t, n) {
 	let r = e?.lookupList?.lookups ?? [], i = t === "GSUB" ? 8 : 9, a = !1, o = !1;
 	for (let e = 0; e < r.length; e++) {
 		let s = r[e];
-		if ((typeof s.lookupType != "number" || s.lookupType < 1 || s.lookupType > i) && (a ||= (X(n, "error", `${t}_LOOKUP_TYPE_INVALID`, `${t} lookup ${e} has invalid lookupType ${s.lookupType}; must be in [1, ${i}].`), !0)), typeof s.lookupFlag == "number" && (s.lookupFlag & $S) !== 0 && !o && (X(n, "warning", "LAYOUT_LOOKUP_FLAG_RESERVED", `${t} lookup ${e} has reserved bits set in lookupFlag (0x${s.lookupFlag.toString(16).padStart(4, "0")}); reserved mask is 0x${$S.toString(16).padStart(4, "0")}.`), o = !0), typeof s.lookupFlag == "number" && (!Number.isInteger(s.lookupFlag) || s.lookupFlag < 0 || s.lookupFlag > 65535)) {
+		if ((typeof s.lookupType != "number" || s.lookupType < 1 || s.lookupType > i) && (a ||= (X(n, "error", `${t}_LOOKUP_TYPE_INVALID`, `${t} lookup ${e} has invalid lookupType ${s.lookupType}; must be in [1, ${i}].`), !0)), typeof s.lookupFlag == "number" && (s.lookupFlag & _C) !== 0 && !o && (X(n, "warning", "LAYOUT_LOOKUP_FLAG_RESERVED", `${t} lookup ${e} has reserved bits set in lookupFlag (0x${s.lookupFlag.toString(16).padStart(4, "0")}); reserved mask is 0x${_C.toString(16).padStart(4, "0")}.`), o = !0), typeof s.lookupFlag == "number" && (!Number.isInteger(s.lookupFlag) || s.lookupFlag < 0 || s.lookupFlag > 65535)) {
 			X(n, "error", "LAYOUT_LOOKUP_FLAG_INVALID", `${t} lookup ${e} has lookupFlag ${s.lookupFlag}, outside the uint16 range.`);
 			break;
 		}
 	}
 }
-var rC = 65534, iC = 65534;
-function aC(e, t, n) {
+var xC = 65534, SC = 65534;
+function CC(e, t, n) {
 	let r = e.axes ?? [], i = e.instances ?? [], a = /* @__PURE__ */ new Set();
 	if (t && Array.isArray(t.names)) for (let e of t.names) e && typeof e.nameID == "number" && a.add(e.nameID);
 	for (let e = 0; e < r.length; e++) {
 		let t = r[e];
-		typeof t.flags == "number" && (t.flags & rC) !== 0 && X(n, "warning", "FVAR_AXIS_FLAGS_RESERVED", `fvar axis '${t.axisTag}' has reserved bits set in flags (0x${t.flags.toString(16).padStart(4, "0")}); only bit 0 (HIDDEN_AXIS) is defined.`), typeof t.axisNameID == "number" && t.axisNameID < 256 ? X(n, "warning", "FVAR_AXIS_NAMEID_RESERVED", `fvar axis '${t.axisTag}' axisNameID is ${t.axisNameID}; axis name IDs should be ≥ 256.`) : typeof t.axisNameID == "number" && a.size > 0 && !a.has(t.axisNameID) && X(n, "warning", "FVAR_AXIS_NAMEID_MISSING", `fvar axis '${t.axisTag}' axisNameID ${t.axisNameID} has no matching name record.`);
+		typeof t.flags == "number" && (t.flags & xC) !== 0 && X(n, "warning", "FVAR_AXIS_FLAGS_RESERVED", `fvar axis '${t.axisTag}' has reserved bits set in flags (0x${t.flags.toString(16).padStart(4, "0")}); only bit 0 (HIDDEN_AXIS) is defined.`), typeof t.axisNameID == "number" && t.axisNameID < 256 ? X(n, "warning", "FVAR_AXIS_NAMEID_RESERVED", `fvar axis '${t.axisTag}' axisNameID is ${t.axisNameID}; axis name IDs should be ≥ 256.`) : typeof t.axisNameID == "number" && a.size > 0 && !a.has(t.axisNameID) && X(n, "warning", "FVAR_AXIS_NAMEID_MISSING", `fvar axis '${t.axisTag}' axisNameID ${t.axisNameID} has no matching name record.`);
 	}
 	for (let e = 0; e < i.length; e++) {
 		let t = i[e];
-		typeof t.flags == "number" && (t.flags & iC) !== 0 && X(n, "warning", "FVAR_INSTANCE_FLAGS_RESERVED", `fvar instance ${e} has reserved bits set in flags (0x${t.flags.toString(16).padStart(4, "0")}).`);
+		typeof t.flags == "number" && (t.flags & SC) !== 0 && X(n, "warning", "FVAR_INSTANCE_FLAGS_RESERVED", `fvar instance ${e} has reserved bits set in flags (0x${t.flags.toString(16).padStart(4, "0")}).`);
 		let r = [["subfamilyNameID", t.subfamilyNameID], ["postScriptNameID", t.postScriptNameID]];
 		for (let [t, i] of r) i !== void 0 && i !== 65535 && typeof i == "number" && a.size > 0 && !a.has(i) && i !== 2 && i !== 17 && i !== 6 && X(n, "warning", "FVAR_INSTANCE_NAMEID_MISSING", `fvar instance ${e} ${t} ${i} has no matching name record.`);
 	}
 }
-function oC(e, t, n) {
+function wC(e, t, n) {
 	typeof e.majorVersion == "number" && e.majorVersion !== 1 && X(n, "error", "STAT_VERSION_INVALID", `STAT majorVersion must be 1, got ${e.majorVersion}.`), typeof e.designAxisSize == "number" && e.designAxisSize < 8 && X(n, "error", "STAT_DESIGN_AXIS_SIZE_INVALID", `STAT designAxisSize must be ≥ 8, got ${e.designAxisSize}.`);
 	let r = e.designAxes ?? [], i = t?.axes ?? [], a = /* @__PURE__ */ new Set();
 	for (let e = 0; e < r.length; e++) {
@@ -46841,7 +46974,7 @@ function oC(e, t, n) {
 		}
 	}
 }
-function sC(e, t, n) {
+function TC(e, t, n) {
 	let r = e.segmentMaps ?? [], i = t?.axes ?? [];
 	i.length > 0 && r.length !== i.length && X(n, "error", "AVAR_SEGMENT_COUNT_MISMATCH", `avar has ${r.length} segment maps but fvar declares ${i.length} axes.`);
 	for (let e = 0; e < r.length; e++) {
@@ -46853,7 +46986,7 @@ function sC(e, t, n) {
 		t.length > 0 && !(a && o && s) && X(n, "error", "AVAR_MISSING_REQUIRED_ENDPOINTS", `avar axis ${e} segment map must include (-1,-1), (0,0), and (1,1) entries when non-empty.`);
 	}
 }
-function cC(e, t, n, r) {
+function EC(e, t, n, r) {
 	if (!e) return;
 	let i = e.variationRegionList;
 	if (!i) return;
@@ -46874,7 +47007,7 @@ function cC(e, t, n, r) {
 		for (let t = 0; t < i.length; t++) i[t] >= a.length && !c && (X(r, "error", "IVS_REGION_INDEX_OUT_OF_RANGE", `${n} ItemVariationData ${e} regionIndex ${i[t]} is ≥ regionCount (${a.length}).`), c = !0);
 	}
 }
-function lC(e, t, n) {
+function DC(e, t, n) {
 	typeof e.valueRecordSize == "number" && e.valueRecordSize < 8 && X(n, "error", "MVAR_VALUE_RECORD_SIZE_INVALID", `MVAR valueRecordSize must be ≥ 8, got ${e.valueRecordSize}.`);
 	let r = e.itemVariationStore, i = e.valueRecords ?? [], a = r?.itemVariationData ?? [], o = !1, s = !1;
 	for (let e = 0; e < i.length; e++) {
@@ -46883,22 +47016,22 @@ function lC(e, t, n) {
 		let l = a[r];
 		!s && l && typeof c == "number" && c >= (l.itemCount ?? 0) && (X(n, "error", "MVAR_DELTA_SET_INNER_OUT_OF_RANGE", `MVAR record '${t.valueTag}' deltaSetInnerIndex ${c} is ≥ itemCount (${l.itemCount}).`), s = !0);
 	}
-	cC(r, t?.axes?.length ?? 0, "MVAR", n);
+	EC(r, t?.axes?.length ?? 0, "MVAR", n);
 }
-function uC(e, t, n, r) {
-	cC(e.itemVariationStore, n?.axes?.length ?? 0, t, r);
+function OC(e, t, n, r) {
+	EC(e.itemVariationStore, n?.axes?.length ?? 0, t, r);
 }
-function dC(e, t, n, r, i) {
-	if (i ||= fC(), typeof e.majorVersion == "number" && e.majorVersion !== 1 && X(r, "error", "GDEF_VERSION_INVALID", `GDEF majorVersion must be 1, got ${e.majorVersion}.`), e.glyphClassDef && mC(e.glyphClassDef, t, "GDEF.glyphClassDef", r, { maxClass: 4 }, i), e.markAttachClassDef && mC(e.markAttachClassDef, t, "GDEF.markAttachClassDef", r, {}, i), e.attachList?.coverage && pC(e.attachList.coverage, t, "GDEF.attachList.coverage", r, i), e.ligCaretList?.coverage && pC(e.ligCaretList.coverage, t, "GDEF.ligCaretList.coverage", r, i), e.markGlyphSetsDef?.coverages) for (let n = 0; n < e.markGlyphSetsDef.coverages.length; n++) pC(e.markGlyphSetsDef.coverages[n], t, `GDEF.markGlyphSetsDef.coverages[${n}]`, r, i);
-	e.itemVariationStore && cC(e.itemVariationStore, n?.axes?.length ?? 0, "GDEF", r);
+function kC(e, t, n, r, i) {
+	if (i ||= AC(), typeof e.majorVersion == "number" && e.majorVersion !== 1 && X(r, "error", "GDEF_VERSION_INVALID", `GDEF majorVersion must be 1, got ${e.majorVersion}.`), e.glyphClassDef && MC(e.glyphClassDef, t, "GDEF.glyphClassDef", r, { maxClass: 4 }, i), e.markAttachClassDef && MC(e.markAttachClassDef, t, "GDEF.markAttachClassDef", r, {}, i), e.attachList?.coverage && jC(e.attachList.coverage, t, "GDEF.attachList.coverage", r, i), e.ligCaretList?.coverage && jC(e.ligCaretList.coverage, t, "GDEF.ligCaretList.coverage", r, i), e.markGlyphSetsDef?.coverages) for (let n = 0; n < e.markGlyphSetsDef.coverages.length; n++) jC(e.markGlyphSetsDef.coverages[n], t, `GDEF.markGlyphSetsDef.coverages[${n}]`, r, i);
+	e.itemVariationStore && EC(e.itemVariationStore, n?.axes?.length ?? 0, "GDEF", r);
 }
-function fC() {
+function AC() {
 	return {
 		coverages: /* @__PURE__ */ new WeakSet(),
 		classDefs: /* @__PURE__ */ new WeakSet()
 	};
 }
-function pC(e, t, n, r, i) {
+function jC(e, t, n, r, i) {
 	if (e) {
 		if (i) {
 			if (i.coverages.has(e)) return;
@@ -46943,7 +47076,7 @@ function pC(e, t, n, r, i) {
 		}
 	}
 }
-function mC(e, t, n, r, i = {}, a) {
+function MC(e, t, n, r, i = {}, a) {
 	if (!e) return;
 	if (a) {
 		if (a.classDefs.has(e)) return;
@@ -46990,8 +47123,8 @@ function mC(e, t, n, r, i = {}, a) {
 		}
 	}
 }
-function hC(e, t, n, r, i) {
-	i ||= fC();
+function NC(e, t, n, r, i) {
+	i ||= AC();
 	let a = e?.lookupList?.lookups ?? [];
 	for (let e = 0; e < a.length; e++) {
 		let o = a[e], s = o.subtables ?? [];
@@ -46999,8 +47132,8 @@ function hC(e, t, n, r, i) {
 			let c = s[a];
 			if (!c || typeof c != "object") continue;
 			let l = `${t} lookup ${e} (type ${o.lookupType}) subtable ${a}`;
-			if (c.coverage && pC(c.coverage, n, `${l}.coverage`, r, i), Array.isArray(c.coverages)) for (let e = 0; e < c.coverages.length; e++) pC(c.coverages[e], n, `${l}.coverages[${e}]`, r, i);
-			if (c.classDef && mC(c.classDef, n, `${l}.classDef`, r, {}, i), t === "GSUB" && o.lookupType === 1 && Array.isArray(c.substituteGlyphIDs)) {
+			if (c.coverage && jC(c.coverage, n, `${l}.coverage`, r, i), Array.isArray(c.coverages)) for (let e = 0; e < c.coverages.length; e++) jC(c.coverages[e], n, `${l}.coverages[${e}]`, r, i);
+			if (c.classDef && MC(c.classDef, n, `${l}.classDef`, r, {}, i), t === "GSUB" && o.lookupType === 1 && Array.isArray(c.substituteGlyphIDs)) {
 				for (let e of c.substituteGlyphIDs) if (n > 0 && e >= n) {
 					X(r, "error", "GSUB_SUBSTITUTE_GLYPH_OUT_OF_RANGE", `${l}: substituteGlyphID ${e} is ≥ numGlyphs (${n}).`);
 					break;
@@ -47025,10 +47158,10 @@ function hC(e, t, n, r, i) {
 		}
 	}
 }
-function gC(e, t) {
+function PC(e, t) {
 	typeof e.version == "number" && e.version !== 65536 && X(t, "error", "MATH_VERSION_INVALID", `MATH table version must be 0x00010000, got 0x${e.version.toString(16).padStart(8, "0")}.`);
 }
-var _C = /* @__PURE__ */ new Set([
+var FC = /* @__PURE__ */ new Set([
 	1,
 	3,
 	4,
@@ -47052,7 +47185,7 @@ var _C = /* @__PURE__ */ new Set([
 	29,
 	30,
 	31
-]), vC = /* @__PURE__ */ new Set([
+]), IC = /* @__PURE__ */ new Set([
 	1,
 	3,
 	4,
@@ -47076,7 +47209,7 @@ var _C = /* @__PURE__ */ new Set([
 	29,
 	30,
 	31
-]), yC = /* @__PURE__ */ new Set([
+]), LC = /* @__PURE__ */ new Set([
 	34,
 	35,
 	36,
@@ -47102,8 +47235,8 @@ var _C = /* @__PURE__ */ new Set([
 	28,
 	29,
 	30
-]), bC = 10, xC = 48, SC = 513, CC = Symbol("blended design coordinate");
-function wC(e, t, n, r, i, a, o) {
+]), RC = 10, zC = 48, BC = 513, VC = Symbol("blended design coordinate");
+function HC(e, t, n, r, i, a, o) {
 	let s = r ? t.fontDicts : t.fdArray, c = r || t.isCIDFont || t.topDict?.ROS !== void 0 || s !== void 0 || t.fdSelect != null, l = t, u = 0;
 	if (c) {
 		if (!Array.isArray(s) || s.length === 0) return i("CFF_FDARRAY_MISSING", "error", `${a}: no font dictionaries are available; bytecode checks were skipped.`), null;
@@ -47123,24 +47256,24 @@ function wC(e, t, n, r, i, a, o) {
 		...d
 	} : null;
 }
-function TC(e, t, n, r) {
+function UC(e, t, n, r) {
 	if (!e) return n("CFF_VARIATION_CONTEXT_MISSING", "error", `${r}: vsindex/blend requires a CFF2 VariationStore.`), null;
 	if (!Number.isInteger(t) || t < 0 || t >= (e.itemVariationData?.length ?? 0)) return n("CFF_VSINDEX_OUT_OF_RANGE", "error", `${r}: vsindex ${t} does not select an ItemVariationData subtable.`), null;
 	let i = e.variationRegionList?.regions, a = e.itemVariationData[t]?.regionIndexes;
 	return e.format !== 1 || !Array.isArray(i) || !Array.isArray(a) || a.some((e) => !Number.isInteger(e) || e < 0 || e >= i.length) ? (n("CFF_VARIATION_CONTEXT_INVALID", "error", `${r}: the selected ItemVariationData has missing or invalid region references.`), null) : a.length;
 }
-function EC(e, t, n, r = !1, i = DS) {
-	let a = r ? [e] : e.fonts || [], o = e.globalSubrs || [], s = DC(o.length), c = /* @__PURE__ */ new Set(), l = { table: r ? "CFF2" : "CFF " };
+function WC(e, t, n, r = !1, i = GS) {
+	let a = r ? [e] : e.fonts || [], o = e.globalSubrs || [], s = GC(o.length), c = /* @__PURE__ */ new Set(), l = { table: r ? "CFF2" : "CFF " };
 	function u(e, t, r) {
 		c.has(e) || (c.add(e), X(n, t, e, r, l));
 	}
 	for (let c = 0; c < a.length; c++) {
-		let d = a[c], f = d.charStrings || [], p = /* @__PURE__ */ new Map(), m = Xy(n, "CFF2", {}, i), h = (t, r) => {
+		let d = a[c], f = d.charStrings || [], p = /* @__PURE__ */ new Map(), m = mb(n, "CFF2", {}, i), h = (t, r) => {
 			if (p.has(t)) return p.get(t);
 			let i = `binary.CFF2.private-dict.${r}`, a = null;
 			return W(n, i, () => {
 				try {
-					a = lb(t, e.variationStore, m, `fontDicts.${r}.privateDict`);
+					a = Db(t, e.variationStore, m, `fontDicts.${r}.privateDict`);
 				} catch (e) {
 					e instanceof nn ? X(n, "error", "DIAGNOSTIC_LIMIT_EXCEEDED", e.message, m.location(`fontDicts.${r}.privateDict`)) : X(n, "error", "DIAGNOSTIC_CHECK_FAILED", `Private DICT validation stopped: ${e.message}`, m.location(`fontDicts.${r}.privateDict`));
 				}
@@ -47161,13 +47294,13 @@ function EC(e, t, n, r = !1, i = DS) {
 				fontIndex: c,
 				glyphIndex: n
 			};
-			let a = f[n], p = `${t} font ${c}, glyph ${n}`, m = wC(e, d, n, r, u, p, h);
+			let a = f[n], p = `${t} font ${c}, glyph ${n}`, m = HC(e, d, n, r, u, p, h);
 			if (!m) continue;
 			if (!a || !r && a.length === 0) {
 				u("CFF_EMPTY_CHARSTRING", "error", `${p}: charstring is missing or empty (CFF1 requires endchar).`);
 				continue;
 			}
-			let g = m.localSubrs, _ = DC(g.length), v = {
+			let g = m.localSubrs, _ = GC(g.length), v = {
 				stack: [],
 				maxStackSeen: 0,
 				stemCount: 0,
@@ -47186,16 +47319,16 @@ function EC(e, t, n, r = !1, i = DS) {
 			}, y = (e, t, n) => {
 				v.aborted = !0, u(e, t, n);
 			};
-			r && m.hasPrivateVsindex && (v.blendRegionCount = TC(v.variationStore, v.vsindex, y, p), v.blendRegionCount === null) || (OC(a, v, g, _, o, s, t, c, n, y, r), !r && !v.aborted && !v.ended && u("CFF_CHARSTRING_NO_ENDCHAR", "warning", `${p}: execution reaches the end of the glyph without endchar.`), v.maxStackSeen > (r ? SC : xC) && u("CFF_STACK_OVERFLOW", "error", `${t}: charstring for glyph ${n} pushed ${v.maxStackSeen} operands, exceeding the ${r ? "CFF2" : "Type 2"} limit of ${r ? SC : xC}.`));
+			r && m.hasPrivateVsindex && (v.blendRegionCount = UC(v.variationStore, v.vsindex, y, p), v.blendRegionCount === null) || (KC(a, v, g, _, o, s, t, c, n, y, r), !r && !v.aborted && !v.ended && u("CFF_CHARSTRING_NO_ENDCHAR", "warning", `${p}: execution reaches the end of the glyph without endchar.`), v.maxStackSeen > (r ? BC : zC) && u("CFF_STACK_OVERFLOW", "error", `${t}: charstring for glyph ${n} pushed ${v.maxStackSeen} operands, exceeding the ${r ? "CFF2" : "Type 2"} limit of ${r ? BC : zC}.`));
 		}
 	}
 }
-function DC(e) {
+function GC(e) {
 	return e < 1240 ? 107 : e < 33900 ? 1131 : 32768;
 }
-function OC(e, t, n, r, i, a, o, s, c, l, u) {
-	if (t.depth > bC) {
-		l("CFF_SUBR_DEPTH_EXCEEDED", "error", `${o}: charstring for glyph ${c} exceeded subroutine recursion depth ${bC}.`);
+function KC(e, t, n, r, i, a, o, s, c, l, u) {
+	if (t.depth > RC) {
+		l("CFF_SUBR_DEPTH_EXCEEDED", "error", `${o}: charstring for glyph ${c} exceeded subroutine recursion depth ${RC}.`);
 		return;
 	}
 	let d = 0;
@@ -47206,7 +47339,7 @@ function OC(e, t, n, r, i, a, o, s, c, l, u) {
 		}
 		let f = e[d];
 		if (f === 28 || f >= 32) {
-			let n = kC(e, d);
+			let n = qC(e, d);
 			if (n === null) {
 				l("CFF_INVALID_NUMBER", "error", `${o}: charstring for glyph ${c} contains a malformed numeric operand at byte ${d}.`);
 				return;
@@ -47215,7 +47348,7 @@ function OC(e, t, n, r, i, a, o, s, c, l, u) {
 				l("CFF_TRUNCATED_OPERAND", "error", `${o}: charstring for glyph ${c} truncated mid-operand at byte ${d}.`);
 				return;
 			}
-			if (t.stack.push(n.value), t.stack.length > t.maxStackSeen && (t.maxStackSeen = t.stack.length), t.stack.length > (u ? SC : xC)) {
+			if (t.stack.push(n.value), t.stack.length > t.maxStackSeen && (t.maxStackSeen = t.stack.length), t.stack.length > (u ? BC : zC)) {
 				t.aborted = !0;
 				return;
 			}
@@ -47233,12 +47366,12 @@ function OC(e, t, n, r, i, a, o, s, c, l, u) {
 				36: 9,
 				37: 11
 			}[n];
-			if (!yC.has(n) || u && r === void 0) {
+			if (!LC.has(n) || u && r === void 0) {
 				l("CFF_INVALID_OPERATOR", "error", `${o}: charstring for glyph ${c} uses unrecognised two-byte operator 12 ${n} at byte ${d}.`);
 				return;
 			}
 			if (r === void 0) {
-				let e = bb(n, t, l, `${o}: glyph ${c}`);
+				let e = Rb(n, t, l, `${o}: glyph ${c}`);
 				if (e === !0) {
 					d += 2;
 					continue;
@@ -47258,7 +47391,7 @@ function OC(e, t, n, r, i, a, o, s, c, l, u) {
 			t.stack.length = 0, d += 2;
 			continue;
 		}
-		if (!(u ? vC : _C).has(f)) {
+		if (!(u ? IC : FC).has(f)) {
 			l("CFF_INVALID_OPERATOR", "error", `${o}: charstring for glyph ${c} uses unknown operator 0x${f.toString(16).padStart(2, "0")} at byte ${d}.`);
 			return;
 		}
@@ -47275,7 +47408,7 @@ function OC(e, t, n, r, i, a, o, s, c, l, u) {
 				l("CFF_VSINDEX_ORDER_INVALID", "error", `${o}: glyph ${c} vsindex must occur only once and before blend, including subroutine calls.`);
 				return;
 			}
-			if (t.vsindex = t.stack.pop(), t.blendRegionCount = TC(t.variationStore, t.vsindex, l, `${o} font ${s}, glyph ${c}`), t.blendRegionCount === null) return;
+			if (t.vsindex = t.stack.pop(), t.blendRegionCount = UC(t.variationStore, t.vsindex, l, `${o} font ${s}, glyph ${c}`), t.blendRegionCount === null) return;
 			t.sawVsindex = !0, d++;
 			continue;
 		}
@@ -47285,7 +47418,7 @@ function OC(e, t, n, r, i, a, o, s, c, l, u) {
 				return;
 			}
 			let e = t.stack.pop();
-			if (e === CC) {
+			if (e === VC) {
 				l("CFF_CONTEXT_UNSUPPORTED", "warning", `${o}: glyph ${c} uses a blended value as a blend count; remaining bytecode checks were skipped.`);
 				return;
 			}
@@ -47293,7 +47426,7 @@ function OC(e, t, n, r, i, a, o, s, c, l, u) {
 				l("CFF_BLEND_INVALID_COUNT", "error", `${o}: glyph ${c} blend count ${e} must be a positive integer.`);
 				return;
 			}
-			let n = t.blendRegionCount ??= TC(t.variationStore, t.vsindex, l, `${o} font ${s}, glyph ${c}`);
+			let n = t.blendRegionCount ??= UC(t.variationStore, t.vsindex, l, `${o} font ${s}, glyph ${c}`);
 			if (n === null) return;
 			let r = e * (n + 1);
 			if (r > t.stack.length) {
@@ -47301,12 +47434,12 @@ function OC(e, t, n, r, i, a, o, s, c, l, u) {
 				return;
 			}
 			let i = t.stack.length - r;
-			if (t.stack.slice(i).includes(CC)) {
+			if (t.stack.slice(i).includes(VC)) {
 				l("CFF_CONTEXT_UNSUPPORTED", "warning", `${o}: glyph ${c} blends an already blended value; remaining bytecode checks were skipped.`);
 				return;
 			}
 			t.stack.length = i;
-			for (let n = 0; n < e; n++) t.stack.push(CC);
+			for (let n = 0; n < e; n++) t.stack.push(VC);
 			t.sawBlend = !0, d++;
 			continue;
 		}
@@ -47331,7 +47464,7 @@ function OC(e, t, n, r, i, a, o, s, c, l, u) {
 				return;
 			}
 			let e = t.stack.pop();
-			if (e === CC) {
+			if (e === VC) {
 				l("CFF_CONTEXT_UNSUPPORTED", "warning", `${o}: glyph ${c} uses a blended value as a subroutine index; remaining bytecode checks were skipped.`);
 				return;
 			}
@@ -47340,7 +47473,7 @@ function OC(e, t, n, r, i, a, o, s, c, l, u) {
 				l("CFF_SUBR_INDEX_OUT_OF_RANGE", "error", `${o}: charstring for glyph ${c} ${f === 10 ? "callsubr" : "callgsubr"} index ${e} (biased ${p}) out of range [0, ${m.length}).`);
 				return;
 			}
-			if (t.depth++, OC(m[p], t, n, r, i, a, o, s, c, l, u), t.depth--, t.exhausted || t.aborted || t.ended) return;
+			if (t.depth++, KC(m[p], t, n, r, i, a, o, s, c, l, u), t.depth--, t.exhausted || t.aborted || t.ended) return;
 			d++;
 			continue;
 		}
@@ -47366,7 +47499,7 @@ function OC(e, t, n, r, i, a, o, s, c, l, u) {
 	}
 	!u && t.depth > 0 && l("CFF_SUBR_NO_RETURN", "error", `${o}: glyph ${c} reaches the end of a CFF1 subroutine without return or endchar.`);
 }
-function kC(e, t) {
+function qC(e, t) {
 	let n = e[t];
 	if (n >= 32 && n <= 246) return {
 		value: n - 139,
@@ -47398,8 +47531,8 @@ function kC(e, t) {
 	}
 	return null;
 }
-var AC = 16;
-function jC(e, t, n, r = DS) {
+var JC = 16;
+function YC(e, t, n, r = GS) {
 	let i = e?.glyphs;
 	if (!Array.isArray(i)) return;
 	let a = new Uint8Array(i.length), o = new Uint32Array(i.length), s = 0, c = !1, l = !1, u = !1, d = (e, t) => ++s <= (r.maxStructureNodes ?? tn.maxStructureNodes) && t <= (r.maxStructureDepth ?? tn.maxStructureDepth) ? !1 : (X(n, "error", "DIAGNOSTIC_LIMIT_EXCEEDED", "Composite traversal exceeds maxStructureNodes or maxStructureDepth; remaining graph checks were skipped.", {
@@ -47421,7 +47554,7 @@ function jC(e, t, n, r = DS) {
 					d(e.gid, e.depth + 1);
 					return;
 				}
-				a[e.gid] = 2, o[e.gid] = e.depth, e.depth > AC && !l && (l = !0, X(n, "error", "GLYF_COMPOSITE_DEPTH_EXCEEDED", `glyf composite glyph ${e.gid} has nesting depth ${e.depth}, exceeding the sanitizer interoperability limit ${AC}.`, {
+				a[e.gid] = 2, o[e.gid] = e.depth, e.depth > JC && !l && (l = !0, X(n, "error", "GLYF_COMPOSITE_DEPTH_EXCEEDED", `glyf composite glyph ${e.gid} has nesting depth ${e.depth}, exceeding the sanitizer interoperability limit ${JC}.`, {
 					table: "glyf",
 					glyphIndex: e.gid
 				})), s.pop(), s.length && (s[s.length - 1].depth = Math.max(s[s.length - 1].depth, e.depth + 1));
@@ -47455,7 +47588,7 @@ function jC(e, t, n, r = DS) {
 		}
 	}
 }
-function MC(e, t, n) {
+function XC(e, t, n) {
 	let r = e?.glyphs;
 	if (!Array.isArray(r)) return;
 	let i = t?.xMin, a = t?.xMax, o = t?.yMin, s = t?.yMax, c = !1, l = !1, u = !1;
@@ -47464,7 +47597,7 @@ function MC(e, t, n) {
 		t && (!c && typeof t.xMin == "number" && typeof t.xMax == "number" && t.xMin > t.xMax && (c = !0, X(n, "warning", "GLYF_BBOX_INVERTED", `glyf glyph ${e} has xMin (${t.xMin}) > xMax (${t.xMax}).`)), !c && typeof t.yMin == "number" && typeof t.yMax == "number" && t.yMin > t.yMax && (c = !0, X(n, "warning", "GLYF_BBOX_INVERTED", `glyf glyph ${e} has yMin (${t.yMin}) > yMax (${t.yMax}).`)), !l && typeof i == "number" && typeof a == "number" && typeof t.xMin == "number" && typeof t.xMax == "number" && (t.xMin < i || t.xMax > a) && (l = !0, X(n, "warning", "GLYF_BBOX_OUTSIDE_HEAD", `glyf glyph ${e} bounding box [${t.xMin},${t.xMax}] x [${t.yMin},${t.yMax}] extends outside the head.bbox [${i},${a}] x [${o},${s}].`)), !u && typeof t.numberOfContours == "number" && t.numberOfContours < -1 && (u = !0, X(n, "error", "GLYF_NUM_CONTOURS_INVALID", `glyf glyph ${e} numberOfContours = ${t.numberOfContours}; only ≥ -1 is valid (-1 indicates a composite).`)));
 	}
 }
-function NC(e, t, n = DS) {
+function ZC(e, t, n = GS) {
 	let r = e?.subTables ?? e?.subtables ?? [], i = !1, a = !1, o = 0;
 	for (let e of r) {
 		if (e?.format !== 14) continue;
@@ -47472,7 +47605,7 @@ function NC(e, t, n = DS) {
 		for (let e = 0; e < r.length; e++) {
 			let c = r[e], l = c.varSelector ?? c.variationSelector;
 			if (typeof l != "number") continue;
-			!LS(l) && !i && (i = !0, X(t, "error", "CMAP_FORMAT14_VS_OUT_OF_RANGE", `cmap format 14 record ${e} variation selector U+${l.toString(16).toUpperCase().padStart(4, "0")} is not in any defined VS range (Mongolian FVS, FE00–FE0F, or E0100–E01EF).`)), l <= s && !a && (a = !0, X(t, "error", "CMAP_FORMAT14_VS_OUT_OF_ORDER", `cmap format 14 variation selectors must be strictly ascending; record ${e} U+${l.toString(16).toUpperCase()} follows U+${s.toString(16).toUpperCase()}.`)), s = l;
+			!tC(l) && !i && (i = !0, X(t, "error", "CMAP_FORMAT14_VS_OUT_OF_RANGE", `cmap format 14 record ${e} variation selector U+${l.toString(16).toUpperCase().padStart(4, "0")} is not in any defined VS range (Mongolian FVS, FE00–FE0F, or E0100–E01EF).`)), l <= s && !a && (a = !0, X(t, "error", "CMAP_FORMAT14_VS_OUT_OF_ORDER", `cmap format 14 variation selectors must be strictly ascending; record ${e} U+${l.toString(16).toUpperCase()} follows U+${s.toString(16).toUpperCase()}.`)), s = l;
 			let u = c.defaultUVS ?? [], d = c.nonDefaultUVS ?? [], f = -1, p = !0;
 			for (let e of u) {
 				if (++o > (n.maxStructureNodes ?? tn.maxStructureNodes)) {
@@ -47480,7 +47613,7 @@ function NC(e, t, n = DS) {
 					return;
 				}
 				let r = e.startUnicodeValue, i = r + e.additionalCount;
-				zS(r, i) || X(t, "error", "CMAP_UNICODE_SCALAR_INVALID", `Default UVS range for selector U+${l.toString(16)} includes a non-scalar value.`, { table: "cmap" }), r <= f && (p = !1, X(t, "error", "CMAP_FORMAT14_UVS_ORDER_INVALID", "Default UVS ranges must be sorted and non-overlapping.", { table: "cmap" })), f = i;
+				rC(r, i) || X(t, "error", "CMAP_UNICODE_SCALAR_INVALID", `Default UVS range for selector U+${l.toString(16)} includes a non-scalar value.`, { table: "cmap" }), r <= f && (p = !1, X(t, "error", "CMAP_FORMAT14_UVS_ORDER_INVALID", "Default UVS ranges must be sorted and non-overlapping.", { table: "cmap" })), f = i;
 			}
 			let m = -1, h = 0;
 			for (let e of d) {
@@ -47489,7 +47622,7 @@ function NC(e, t, n = DS) {
 					return;
 				}
 				let r = e.unicodeValue;
-				if (zS(r, r) || X(t, "error", "CMAP_UNICODE_SCALAR_INVALID", "Non-default UVS mapping contains a non-scalar value.", { table: "cmap" }), r <= m && (p = !1, X(t, "error", "CMAP_FORMAT14_UVS_ORDER_INVALID", "Non-default UVS mappings must be sorted with unique Unicode values.", { table: "cmap" })), m = r, p) {
+				if (rC(r, r) || X(t, "error", "CMAP_UNICODE_SCALAR_INVALID", "Non-default UVS mapping contains a non-scalar value.", { table: "cmap" }), r <= m && (p = !1, X(t, "error", "CMAP_FORMAT14_UVS_ORDER_INVALID", "Non-default UVS mappings must be sorted with unique Unicode values.", { table: "cmap" })), m = r, p) {
 					for (; h < u.length && u[h].startUnicodeValue + u[h].additionalCount < r;) h++;
 					h < u.length && u[h].startUnicodeValue <= r && X(t, "error", "CMAP_FORMAT14_UVS_CONFLICT", "A Unicode value occurs in both default and non-default UVS mappings for the same selector.", { table: "cmap" });
 				}
@@ -47497,7 +47630,7 @@ function NC(e, t, n = DS) {
 		}
 	}
 }
-function PC(e, t) {
+function QC(e, t) {
 	let n = e?.subTables ?? e?.subtables ?? [], r = !1, i = !1, a = !1;
 	for (let e of n) {
 		if (e?.format !== 12 && e?.format !== 13) continue;
@@ -47511,7 +47644,7 @@ function PC(e, t) {
 		}
 	}
 }
-function FC(e, t, n) {
+function $C(e, t, n) {
 	if (!e || e.length === 0) return;
 	let r = 0, i = 0, a = !1, o = !1, s = !1, c = !1, l = !1;
 	for (; r < e.length;) {
@@ -47580,18 +47713,18 @@ function FC(e, t, n) {
 	}
 	i !== 0 && X(n, "error", "TT_INSTR_UNBALANCED_IF", `${t}: ${i} unclosed IF block(s) at end of stream.`), a && X(n, "error", "TT_INSTR_UNCLOSED_FDEF", `${t}: FDEF was never closed by ENDF before end of stream.`);
 }
-function IC(e, t) {
-	e.fpgm?.instructions && FC(e.fpgm.instructions, "fpgm", t), e.prep?.instructions && FC(e.prep.instructions, "prep", t);
+function ew(e, t) {
+	e.fpgm?.instructions && $C(e.fpgm.instructions, "fpgm", t), e.prep?.instructions && $C(e.prep.instructions, "prep", t);
 	let n = e.glyf?.glyphs;
 	if (Array.isArray(n)) {
 		let e = t.length;
 		for (let r = 0; r < n.length; r++) {
 			let i = n[r]?.instructions;
-			if (!(!i || i.length === 0) && (FC(i, `glyf glyph ${r}`, t), t.length > e)) break;
+			if (!(!i || i.length === 0) && ($C(i, `glyf glyph ${r}`, t), t.length > e)) break;
 		}
 	}
 }
-function LC(e, t, n, r, i) {
+function tw(e, t, n, r, i) {
 	let a = new Set(t.map((e) => e.tag)), o = (t, r, i, o) => {
 		let s = r[0];
 		if (!e[s]) {
@@ -47628,7 +47761,7 @@ function LC(e, t, n, r, i) {
 		(t < 0 || t > 5) && X(n, "error", "OS2_VERSION_INVALID", `OS/2.version is ${t}; must be in range 0..5.`);
 	}
 	if (o("binary.os2", ["OS/2", "head"], () => {
-		US(e["OS/2"], e.head, n);
+		sC(e["OS/2"], e.head, n);
 	}), e.maxp && e.hmtx) {
 		let t = e.maxp.numGlyphs, r = e.hmtx.hMetrics?.length ?? 0, i = e.hmtx.leftSideBearings?.length ?? 0, a = r + i;
 		a !== t && X(n, "warning", "HMTX_GLYPH_MISMATCH", `hmtx has ${a} entries (${r} metrics + ${i} LSBs) but maxp.numGlyphs is ${t}.`);
@@ -47653,7 +47786,7 @@ function LC(e, t, n, r, i) {
 		t !== null && t !== e.maxp.numGlyphs && X(n, "warning", "CFF_GLYPH_MISMATCH", `CFF charStrings count (${t}) doesn't match maxp.numGlyphs (${e.maxp.numGlyphs}).`);
 	}
 	if (e.name) {
-		o("binary.name", ["name"], () => qS(e.name, t, r, n));
+		o("binary.name", ["name"], () => dC(e.name, t, r, n));
 		let i = e.name.nameRecords ?? e.name.names ?? e.name.records ?? [], a = i.some((e) => e.nameID === 1), s = i.some((e) => e.nameID === 2);
 		a || X(n, "warning", "NO_FAMILY_NAME", "name table has no family name (nameID 1)."), s || X(n, "warning", "NO_STYLE_NAME", "name table has no style name (nameID 2).");
 		for (let e = 1; e < i.length; e++) {
@@ -47675,7 +47808,7 @@ function LC(e, t, n, r, i) {
 		}
 	}
 	if (o("binary.cmap", ["cmap", "maxp"], () => {
-		BS(e.cmap, e.maxp, n, i);
+		iC(e.cmap, e.maxp, n, i);
 	}), a.has("CFF ")) {
 		let i;
 		if (e.post && typeof e.post.version == "number") i = e.post.version;
@@ -47696,42 +47829,42 @@ function LC(e, t, n, r, i) {
 		"MVAR",
 		"avar"
 	]) a.has(e) && !a.has("fvar") && X(n, "error", `${e.toUpperCase()}_WITHOUT_FVAR`, `${e} table present without fvar — variation tables require a variation axis table.`);
-	let c = e.maxp?.numGlyphs ?? 0, l = e.fvar, u = fC();
+	let c = e.maxp?.numGlyphs ?? 0, l = e.fvar, u = AC();
 	o("binary.fvar", ["fvar", "name"], () => {
-		tC(l, n), aC(l, e.name, n);
+		yC(l, n), CC(l, e.name, n);
 	}), o("binary.STAT", ["STAT"], () => {
-		oC(e.STAT, l, n);
+		wC(e.STAT, l, n);
 	}), o("binary.avar", ["avar", "fvar"], () => {
-		sC(e.avar, l, n);
+		TC(e.avar, l, n);
 	}), o("binary.HVAR", ["HVAR", "fvar"], () => {
-		uC(e.HVAR, "HVAR", l, n);
+		OC(e.HVAR, "HVAR", l, n);
 	}), o("binary.VVAR", ["VVAR", "fvar"], () => {
-		uC(e.VVAR, "VVAR", l, n);
+		OC(e.VVAR, "VVAR", l, n);
 	}), o("binary.MVAR", ["MVAR", "fvar"], () => {
-		lC(e.MVAR, l, n);
+		DC(e.MVAR, l, n);
 	}), o("binary.GDEF", ["GDEF", "maxp"], () => {
-		dC(e.GDEF, c, l, n, u);
+		kC(e.GDEF, c, l, n, u);
 	}), o("binary.GSUB", ["GSUB", "maxp"], () => {
-		nC(e.GSUB, "GSUB", n), eC(e.GSUB, e.GDEF, "GSUB", n), hC(e.GSUB, "GSUB", c, n, u);
+		bC(e.GSUB, "GSUB", n), vC(e.GSUB, e.GDEF, "GSUB", n), NC(e.GSUB, "GSUB", c, n, u);
 	}, "Implemented coverage/class/selected lookup checks; not a complete shaping evaluator."), o("binary.GPOS", ["GPOS", "maxp"], () => {
-		nC(e.GPOS, "GPOS", n), eC(e.GPOS, e.GDEF, "GPOS", n), hC(e.GPOS, "GPOS", c, n, u);
+		bC(e.GPOS, "GPOS", n), vC(e.GPOS, e.GDEF, "GPOS", n), NC(e.GPOS, "GPOS", c, n, u);
 	}, "Implemented coverage/class/selected lookup checks; not a complete positioning evaluator."), o("binary.MATH", ["MATH"], () => {
-		gC(e.MATH, n);
+		PC(e.MATH, n);
 	}, "Version and retained-data checks only; mathematical layout is not evaluated."), o("binary.CFF", ["CFF "], () => {
-		EC(e["CFF "], "CFF", n, !1, i);
+		WC(e["CFF "], "CFF", n, !1, i);
 	}, "Context-aware opcode checks; full outlines and unsupported arithmetic are not executed."), o("binary.CFF2", ["CFF2"], () => {
-		EC(e.CFF2, "CFF2", n, !0, i);
+		WC(e.CFF2, "CFF2", n, !0, i);
 	}, "Context-aware opcode/blend checks; full variation outlines are not evaluated."), o("binary.glyf", [
 		"glyf",
 		"maxp",
 		"head"
 	], () => {
-		jC(e.glyf, c, n, i), MC(e.glyf, e.head, n);
+		YC(e.glyf, c, n, i), XC(e.glyf, e.head, n);
 	}), o("binary.cmap-unicode", ["cmap"], () => {
-		NC(e.cmap, n, i), PC(e.cmap, n);
-	}), W(n, "binary.truetype-programs", () => IC(e, n), { partial: "Instruction encoding and selected control-flow checks only; bytecode is not executed." });
+		ZC(e.cmap, n, i), QC(e.cmap, n);
+	}), W(n, "binary.truetype-programs", () => ew(e, n), { partial: "Instruction encoding and selected control-flow checks only; bytecode is not executed." });
 }
-function RC(e, t, n, r) {
+function nw(e, t, n, r) {
 	let i = new DataView(e), a = i.getUint32(4), o = i.getUint32(8);
 	if (a !== 65536 && a !== 131072 && X(t, "error", "TTC_VERSION_INVALID", `TTC version is 0x${a.toString(16).padStart(8, "0")}; must be 0x00010000 or 0x00020000.`), o === 0) {
 		X(t, "error", "EMPTY_COLLECTION", "Collection contains no fonts.");
@@ -47752,7 +47885,7 @@ function RC(e, t, n, r) {
 	let u = n.faceIndex ?? 0, d = n.faceIndex === void 0 ? o : u + 1;
 	for (let a = u; a < d; a++) {
 		let o = [];
-		if (Ky(o, Jy(t)?.source), a >= c) {
+		if (ub(o, fb(t)?.source), a >= c) {
 			X(o, "error", "TTC_FACE_OFFSET_UNREADABLE", `Collection offset for face ${a} is missing.`), r(a, o);
 			continue;
 		}
@@ -47761,17 +47894,17 @@ function RC(e, t, n, r) {
 			X(o, "error", "TTC_FACE_OFFSET_INVALID", `Face ${a} SFNT header offset ${s} overlaps the collection header or is outside the file.`), r(a, o);
 			continue;
 		}
-		zC(e, s, o, n, !1), r(a, o);
+		rw(e, s, o, n, !1), r(a, o);
 	}
 }
-function zC(e, t, n, r, i) {
-	Jy(n) || Ky(n);
+function rw(e, t, n, r, i) {
+	fb(n) || ub(n);
 	try {
-		BC(e, t, n, r, i);
+		iw(e, t, n, r, i);
 	} catch (e) {
 		X(n, "error", "DIAGNOSTIC_CHECK_FAILED", `Face diagnosis could not complete: ${e.message}. Remaining checks for this face were skipped.`);
 	} finally {
-		let e = Jy(n);
+		let e = fb(n);
 		for (let t of [
 			"binary.header",
 			"binary.directory",
@@ -47782,23 +47915,23 @@ function zC(e, t, n, r, i) {
 		]) e.checks.some((e) => e.id === t) || U(n, t, "blocked", "prerequisite-failed", "An earlier phase prevented this check from running.");
 	}
 }
-function BC(e, t, n, r, i) {
-	let a = Jy(n), o = W(n, "binary.header", () => MS(e, n, t, r), { location: { byteOffset: t } });
+function iw(e, t, n, r, i) {
+	let a = fb(n), o = W(n, "binary.header", () => XS(e, n, t, r), { location: { byteOffset: t } });
 	if (!o) return;
 	a.metadata.sfVersion = o.sfVersion;
-	let s = W(n, "binary.directory", () => NS(e, o, n, t));
+	let s = W(n, "binary.directory", () => ZS(e, o, n, t));
 	if (a.metadata.tableTags = s.map((e) => e.tag), a.metadata.directoryComplete = s.length === o.numTables, s.length === 0 && o.numTables > 0) {
 		X(n, "error", "NO_READABLE_ENTRIES", "Could not read any table directory entries.");
 		return;
 	}
-	W(n, "binary.required-tables", () => PS(s, n));
+	W(n, "binary.required-tables", () => QS(s, n));
 	let c = s.reduce((e, t) => e + t.length, 0);
 	if (c > r.maxTableBytes) {
 		X(n, "error", "DIAGNOSTIC_LIMIT_EXCEEDED", `Face table data ${c} exceeds maxTableBytes (${r.maxTableBytes}); checksum, parsing, and cross-table checks were skipped.`);
 		return;
 	}
-	W(n, "binary.checksums", () => FS(e, s, n, i));
-	let l = W(n, "binary.parsing", () => IS(e, s, n, r));
+	W(n, "binary.checksums", () => $S(e, s, n, i));
+	let l = W(n, "binary.parsing", () => eC(e, s, n, r));
 	l.name && (a.metadata.names = (l.name.names ?? []).filter((e) => [
 		1,
 		2,
@@ -47810,7 +47943,7 @@ function BC(e, t, n, r, i) {
 		encodingID: n,
 		languageID: r,
 		value: i
-	}))), W(n, "binary.cross-tables", () => LC(l, s, n, e, r), { partial: "Implemented field and cross-table invariants only; not exhaustive font semantics." }), wb(l, s, e, n, r);
+	}))), W(n, "binary.cross-tables", () => tw(l, s, n, e, r), { partial: "Implemented field and cross-table invariants only; not exhaustive font semantics." }), Hb(l, s, e, n, r);
 	let u = /* @__PURE__ */ new Map(), d = !0;
 	for (let t of s) {
 		if (t.offset < 0 || t.length < 0 || t.offset > e.byteLength - t.length || u.has(t.tag)) {
@@ -47841,18 +47974,18 @@ function BC(e, t, n, r, i) {
 			return;
 		}
 		for (let e of ["os2.average-width", "os2.character-range"]) {
-			let t = fx(e, u, r);
+			let t = Ax(e, u, r);
 			t && U(n, `binary.metadata.${e}`, "blocked", "derivation-unavailable", t, { table: "OS/2" });
 		}
 		try {
-			let e = yx(u, r), t = 0;
+			let e = Lx(u, r), t = 0;
 			for (let r of [
 				"QUALITY_NAME_WHITESPACE",
 				"QUALITY_POSTSCRIPT_NAME_INVALID",
 				"QUALITY_NAME_ENCODING_INVALID",
 				"QUALITY_AVERAGE_WIDTH_MISMATCH",
 				"QUALITY_CHARACTER_RANGE_MISMATCH"
-			]) for (let i of e) i.code === r && (t++, qy(n, i.severity === "error" ? "error" : i.severity === "warning" ? "warning" : "info", r, i.message, i.location));
+			]) for (let i of e) i.code === r && (t++, db(n, i.severity === "error" ? "error" : i.severity === "warning" ? "warning" : "info", r, i.message, i.location));
 			t !== e.length && U(n, "binary.metadata.execution", "blocked", "unregistered-metadata-finding", "A metadata inspector returned an unregistered finding code.");
 		} catch (e) {
 			U(n, "binary.metadata.execution", "blocked", "metadata-inspection-failed", `Metadata inspection did not finish: ${e.message}`);
@@ -47879,7 +48012,7 @@ function BC(e, t, n, r, i) {
 		}
 		let a, o;
 		try {
-			a = wS(u, r), o = a.some((e) => e.outcome === "checked") ? CS(u, r) : [];
+			a = HS(u, r), o = a.some((e) => e.outcome === "checked") ? VS(u, r) : [];
 		} catch (e) {
 			i("derived-inspection-failed", `Derived inspection did not finish: ${e.message}`);
 			return;
@@ -47903,19 +48036,19 @@ function BC(e, t, n, r, i) {
 					"HHEA_DERIVED_EXTREMA_MISMATCH",
 					"VHEA_DERIVED_EXTREMA_MISMATCH",
 					"CFF_DERIVED_MAXP_MISMATCH"
-				]) if (e[t] === r) for (let e of o) e.code === t && (s++, qy(n, e.severity === "error" ? "error" : e.severity === "warning" ? "warning" : "info", t, e.message, e.location));
+				]) if (e[t] === r) for (let e of o) e.code === t && (s++, db(n, e.severity === "error" ? "error" : e.severity === "warning" ? "warning" : "info", t, e.message, e.location));
 			}, { partial: "Supported representation-derived fields only; no TrueType VM, variable geometry or rasterization certification." });
 		}
 		s !== o.length && U(n, "binary.derived.execution", "blocked", "unrouted-derived-finding", "A derived finding has no checked registered scope; inspection is incomplete.");
 	});
 	for (let e of ["ltag"]) s.some((t) => t.tag === e) && U(n, `binary.semantics.${e}`, "unsupported", "semantic-check-unavailable", "Parsing and resource guards are not a semantic/rendering validation of this table.", { table: e });
 }
-function VC(e, t = {}) {
-	let n = [], r = [], i = Ky(n), a = () => (r.length || U(n, "binary.faces", "blocked", "no-inspectable-face", "No face could reach binary table inspection."), {
-		...Yy(OS(n), i),
+function aw(e, t = {}) {
+	let n = [], r = [], i = ub(n), a = () => (r.length || U(n, "binary.faces", "blocked", "no-inspectable-face", "No face could reach binary table inspection."), {
+		...pb(KS(n), i),
 		faces: r
 	}), o = (e, t) => {
-		let a = Jy(t) ?? Ky(t);
+		let a = fb(t) ?? ub(t);
 		a.checks.length || U(t, "binary.header", "blocked", "face-header-unreadable", "The face header cannot be located or read.");
 		for (let r of t) r.faceIndex = e, r.location = {
 			...r.location,
@@ -47927,57 +48060,57 @@ function VC(e, t = {}) {
 		};
 		i.checks.push(...a.checks), r.push({
 			faceIndex: e,
-			...Yy(OS(t), a)
+			...pb(KS(t), a)
 		});
 	};
 	if (typeof t != "object" || !t || Array.isArray(t)) return X(n, "error", "INVALID_DIAGNOSTIC_OPTIONS", "Diagnostic options must be an object."), a();
 	t = {
-		...DS,
+		...GS,
 		...t
 	};
-	for (let e of Object.keys(DS)) if (!Number.isSafeInteger(t[e]) || t[e] < 1) return X(n, "error", "INVALID_DIAGNOSTIC_OPTIONS", `Invalid diagnostic limit: ${e}; expected a positive safe integer.`), a();
+	for (let e of Object.keys(GS)) if (!Number.isSafeInteger(t[e]) || t[e] < 1) return X(n, "error", "INVALID_DIAGNOSTIC_OPTIONS", `Invalid diagnostic limit: ${e}; expected a positive safe integer.`), a();
 	if (t.faceIndex !== void 0 && (!Number.isSafeInteger(t.faceIndex) || t.faceIndex < 0)) return X(n, "error", "INVALID_DIAGNOSTIC_OPTIONS", "faceIndex must be a non-negative safe integer."), a();
 	if (e && typeof e.byteLength == "number" && e.byteLength > 1073741824 && X(n, "error", "FILE_EXCEEDS_1GB", `Font file is ${e.byteLength} bytes (> 1 GiB); Firefox/OTS will reject it.`), e instanceof ArrayBuffer && e.byteLength > t.maxInputBytes) return X(n, "error", "DIAGNOSTIC_LIMIT_EXCEEDED", `Font input exceeds maxInputBytes (${t.maxInputBytes}); diagnosis was skipped.`), a();
-	let s = W(n, "binary.signature", () => jS(e, n, t));
+	let s = W(n, "binary.signature", () => YS(e, n, t));
 	if (!s) return a();
 	i.metadata.format = s.format;
 	let c = s.sfnt;
-	if (c.byteLength >= 12 && new DataView(c).getUint32(0) === 1953784678) s.format !== "collection" && X(n, "info", "FORMAT_COLLECTION", "Decoded font is a collection (TTC/OTC)."), W(n, "binary.collection", () => RC(c, n, t, o));
+	if (c.byteLength >= 12 && new DataView(c).getUint32(0) === 1953784678) s.format !== "collection" && X(n, "info", "FORMAT_COLLECTION", "Decoded font is a collection (TTC/OTC)."), W(n, "binary.collection", () => nw(c, n, t, o));
 	else if (t.faceIndex !== void 0 && t.faceIndex !== 0) X(n, "error", "FACE_INDEX_OUT_OF_RANGE", `faceIndex ${t.faceIndex} is outside this single-face font.`);
 	else {
 		let e = [];
-		Ky(e, s.format === "sfnt" ? "original-bytes" : "decoded-sfnt"), zC(c, 0, e, t, s.format === "sfnt"), o(0, e);
+		ub(e, s.format === "sfnt" ? "original-bytes" : "decoded-sfnt"), rw(c, 0, e, t, s.format === "sfnt"), o(0, e);
 	}
 	return a();
 }
-var HC = {
-	validateCmapDeep: BS,
-	validateOS2Sanitization: US,
-	validateNameDeep: qS,
-	validateWoff1Wrapper: ZS,
-	validateWoff2Wrapper: QS,
-	validateFvarDeep: tC,
-	validateFvarNamesAndFlags: aC,
-	validateLayoutLookups: nC,
-	validateLayoutReferences: eC,
-	validateSTAT: oC,
-	validateAvar: sC,
-	validateItemVariationStore: cC,
-	validateMVAR: lC,
-	validateHVVAR: uC,
-	validateGDEFTable: dC,
-	validateCoverage: pC,
-	validateClassDef: mC,
-	validateLayoutSubtables: hC,
-	validateMATH: gC,
-	validateCffCharStrings: EC,
-	validateGlyfComposites: jC,
-	validateGlyfHeaders: MC,
-	validateCmapFormat14: NC,
-	validateCmapFormat12And13: PC,
-	validateTrueTypeInstructions: FC,
-	validateTrueTypeProgramTables: IC
-}, UC = Object.freeze([
+var ow = {
+	validateCmapDeep: iC,
+	validateOS2Sanitization: sC,
+	validateNameDeep: dC,
+	validateWoff1Wrapper: hC,
+	validateWoff2Wrapper: gC,
+	validateFvarDeep: yC,
+	validateFvarNamesAndFlags: CC,
+	validateLayoutLookups: bC,
+	validateLayoutReferences: vC,
+	validateSTAT: wC,
+	validateAvar: TC,
+	validateItemVariationStore: EC,
+	validateMVAR: DC,
+	validateHVVAR: OC,
+	validateGDEFTable: kC,
+	validateCoverage: jC,
+	validateClassDef: MC,
+	validateLayoutSubtables: NC,
+	validateMATH: PC,
+	validateCffCharStrings: WC,
+	validateGlyfComposites: YC,
+	validateGlyfHeaders: XC,
+	validateCmapFormat14: ZC,
+	validateCmapFormat12And13: QC,
+	validateTrueTypeInstructions: $C,
+	validateTrueTypeProgramTables: ew
+}, sw = Object.freeze([
 	Object.freeze({
 		id: "structural",
 		version: 1,
@@ -47994,10 +48127,10 @@ var HC = {
 		description: "Structural and interoperability checks plus explicitly supplied filename and family expectations. No Google Fonts policy is implied."
 	})
 ]);
-function WC() {
-	return UC;
+function cw() {
+	return sw;
 }
-function GC(e, t) {
+function lw(e, t) {
 	if (!e) return null;
 	let n = /* @__PURE__ */ new Set(["CMAP_NO_SUPPORTED_SUBTABLE", "GLYF_COMPOSITE_DEPTH_EXCEEDED"]), r = e.issues.map((e) => n.has(e.code) ? {
 		...e,
@@ -48010,16 +48143,16 @@ function GC(e, t) {
 	} : e);
 	return {
 		...e,
-		...qr(r),
+		...Ci(r),
 		faces: e.faces.map((e) => ({
 			...e,
-			...qr(r.filter((t) => t.faceIndex === e.faceIndex))
+			...Ci(r.filter((t) => t.faceIndex === e.faceIndex))
 		}))
 	};
 }
-function KC(e = {}) {
+function uw(e = {}) {
 	if (!e || typeof e != "object" || Array.isArray(e)) throw TypeError("Inspection options must be an object.");
-	let t = UC.find((t) => t.id === (e.profile ?? "structural"));
+	let t = sw.find((t) => t.id === (e.profile ?? "structural"));
 	if (!t) throw Error(`Unknown quality profile: ${e.profile}. Use structural, interoperability, or publishing.`);
 	if (e.profileVersion !== void 0 && e.profileVersion !== t.version) throw Error(`Unsupported ${t.id} profile version: ${e.profileVersion}.`);
 	if (e.context !== void 0) {
@@ -48032,8 +48165,8 @@ function KC(e = {}) {
 	}
 	return t;
 }
-function qC(e, t = {}) {
-	let n = KC(t), r = [], i = [], a = (e, t, i, a, o, s = {}) => {
+function dw(e, t = {}) {
+	let n = uw(t), r = [], i = [], a = (e, t, i, a, o, s = {}) => {
 		let c = t === void 0 ? {} : { faceIndex: t }, l = {
 			id: e,
 			revision: n.version,
@@ -48101,7 +48234,7 @@ function qC(e, t = {}) {
 	}
 	let c = r.every((e) => e.coverage === "complete");
 	return {
-		...qr(i),
+		...Ci(i),
 		id: n.id,
 		version: n.version,
 		complete: c,
@@ -48109,21 +48242,21 @@ function qC(e, t = {}) {
 		checks: r
 	};
 }
-function JC(e, t) {
+function fw(e, t) {
 	return e ? {
 		...e,
-		...qr([...e.issues, ...t.issues]),
+		...Ci([...e.issues, ...t.issues]),
 		complete: e.complete && t.complete,
 		checks: [...e.checks, ...t.checks],
 		faces: e.faces.map((e) => ({
 			...e,
-			...qr([...e.issues, ...t.issues.filter((t) => t.faceIndex === e.faceIndex)])
+			...Ci([...e.issues, ...t.issues.filter((t) => t.faceIndex === e.faceIndex)])
 		}))
 	} : null;
 }
 //#endregion
 //#region src/validate/repair-contract.js
-function YC(e, t = /* @__PURE__ */ new Set(), n = 0) {
+function pw(e, t = /* @__PURE__ */ new Set(), n = 0) {
 	if (n > 128) throw RangeError("Repair data exceeds nesting limit 128.");
 	if (e === void 0) return;
 	if (e === null || ["string", "boolean"].includes(typeof e) || typeof e == "number" && Number.isFinite(e)) return JSON.stringify(e);
@@ -48131,10 +48264,10 @@ function YC(e, t = /* @__PURE__ */ new Set(), n = 0) {
 	if (t.has(e)) throw TypeError("Repair data must not be cyclic.");
 	if (!Array.isArray(e) && ![Object.prototype, null].includes(Object.getPrototypeOf(e))) throw TypeError("Repair data must contain plain objects and arrays.");
 	t.add(e);
-	let r = Array.isArray(e) ? `[${Array.from(e, (e) => YC(e, t, n + 1) ?? "null").join(",")}]` : `{${Object.keys(e).filter((t) => e[t] !== void 0).sort().map((r) => `${JSON.stringify(r)}:${YC(e[r], t, n + 1)}`).join(",")}}`;
+	let r = Array.isArray(e) ? `[${Array.from(e, (e) => pw(e, t, n + 1) ?? "null").join(",")}]` : `{${Object.keys(e).filter((t) => e[t] !== void 0).sort().map((r) => `${JSON.stringify(r)}:${pw(e[r], t, n + 1)}`).join(",")}}`;
 	return t.delete(e), r;
 }
-function XC(e) {
+function mw(e) {
 	if (!Array.isArray(e)) throw TypeError("Repair metadata must be an array.");
 	let t = (e) => typeof e == "string" && e.trim().length > 0, n = (e) => Array.isArray(e) && e.every(t) && new Set(e).size === e.length, r = /* @__PURE__ */ new Set();
 	for (let i of e) {
@@ -48185,12 +48318,12 @@ function XC(e) {
 		...t.after ?? [],
 		...t.conflicts ?? []
 	]) if (!r.has(e)) throw Error(`${t.id} refers to unknown repair ${e}.`);
-	return QC(e.map((e) => ({
+	return gw(e.map((e) => ({
 		...e,
 		values: {}
 	})), !1), e;
 }
-function ZC(e, t) {
+function hw(e, t) {
 	if (!t || typeof t != "object" || Array.isArray(t)) throw TypeError(`Inputs for ${e.id} must be an object.`);
 	for (let n of Object.keys(t)) if (!e.inputs.some((e) => e.key === n)) throw Error(`Unknown input ${n} for ${e.id}.`);
 	for (let n of e.inputs) {
@@ -48204,7 +48337,7 @@ function ZC(e, t) {
 		} else if (typeof e != "string" || !e.trim() || e.length > n.maxLength || /[\u0000-\u001f\u007f]/.test(e) || [...e].some((e) => e.codePointAt(0) >= 55296 && e.codePointAt(0) <= 57343)) throw Error(`${n.label} must be nonempty well-formed text without control characters (maximum ${n.maxLength} UTF-16 units).`);
 	}
 }
-function QC(e, t = !0) {
+function gw(e, t = !0) {
 	let n = new Map(e.map((e) => [e.id, e]));
 	if (n.size !== e.length) throw Error("Repair requests must have unique registered IDs.");
 	if (t) {
@@ -48222,18 +48355,18 @@ function QC(e, t = !0) {
 	for (let e of [...n.keys()].sort()) o(e);
 	return a;
 }
-function $C(e) {
+function _w(e) {
 	if (e?.aborted) {
 		let e = /* @__PURE__ */ Error("Font quality operation cancelled; no candidate was committed.");
 		throw e.name = "AbortError", e;
 	}
 }
-async function ew(e, t) {
-	$C(e?.signal), e?.onProgress?.({ phase: t }), await new Promise((e) => setTimeout(e, 0)), $C(e?.signal);
+async function vw(e, t) {
+	_w(e?.signal), e?.onProgress?.({ phase: t }), await new Promise((e) => setTimeout(e, 0)), _w(e?.signal);
 }
 //#endregion
 //#region src/validate/repair-containers.js
-var tw = [
+var yw = [
 	{
 		id: "container.length",
 		title: "Correct the declared wrapper length",
@@ -48269,7 +48402,7 @@ var tw = [
 	invariants: ["All bytes outside the selected wrapper fields remain identical."],
 	...e
 }));
-function nw(e, t) {
+function bw(e, t) {
 	let n = K(e);
 	if (e.length < 12 || ![65536, 131072].includes(n.getUint32(4))) throw Error("Unsupported or truncated collection header.");
 	let r = n.getUint32(8), i = t.faceIndex, a = 12 + r * 4 + (n.getUint32(4) === 131072 ? 12 : 0);
@@ -48295,7 +48428,7 @@ function nw(e, t) {
 		});
 	}
 	if (d.sort((e, t) => e.start - t.start), d.some((e, t) => t && e.start < d[t - 1].end)) throw Error("Overlapping selected-face tables require source recovery.");
-	let p = new Uint8Array(Qv({
+	let p = new Uint8Array(gy({
 		header: { sfVersion: n.getUint32(o) },
 		tables: l
 	}, { format: "sfnt" })), m = /* @__PURE__ */ new Map();
@@ -48308,7 +48441,7 @@ function nw(e, t) {
 		faceIndex: i
 	};
 }
-function rw(e) {
+function xw(e) {
 	let t = K(e), n = t.getUint16(12), r = 44 + n * 20;
 	if (r > e.length) throw Error("The WOFF1 directory is truncated.");
 	let i = [], a = /* @__PURE__ */ new Set();
@@ -48334,7 +48467,7 @@ function rw(e) {
 		dataStart: r
 	};
 }
-function iw(e, t) {
+function Sw(e, t) {
 	let n = K(e), r = n.getUint16(12);
 	if (!r || r > (t.maxTables ?? 4096)) throw Error("WOFF2 table count exceeds its supported limit.");
 	let i = 48;
@@ -48373,14 +48506,14 @@ function iw(e, t) {
 		dataStart: i
 	};
 }
-function aw(e, t, n = {}) {
+function Cw(e, t, n = {}) {
 	if (t === "sfnt") return {
 		sfnt: e,
 		format: t,
 		rewrite: !1
 	};
 	if (t === "collection") return {
-		...nw(e, n),
+		...bw(e, n),
 		format: t,
 		rewrite: !0
 	};
@@ -48388,7 +48521,7 @@ function aw(e, t, n = {}) {
 	let r = t === "woff" ? 44 : 48;
 	if (e.length < r) throw Error("The wrapper header is incomplete.");
 	if (K(e).getUint32(4) === 1953784678) throw Error("WOFF collections are not supported by this repair adapter.");
-	let i = t === "woff" ? rw(e) : iw(e, n), a = (t === "woff" ? cv : Nv)(e.slice().buffer, n), o = new Uint8Array(a.sfnt);
+	let i = t === "woff" ? xw(e) : Sw(e, n), a = (t === "woff" ? Ev : Zv)(e.slice().buffer, n), o = new Uint8Array(a.sfnt);
 	return {
 		...a,
 		sfnt: o,
@@ -48397,7 +48530,7 @@ function aw(e, t, n = {}) {
 		...i
 	};
 }
-function ow(e, t, n, r, i = {}) {
+function ww(e, t, n, r, i = {}) {
 	if (t.format === "sfnt") return n;
 	if (r.every((e) => e.id.startsWith("container."))) {
 		let n = e.slice(), i = K(n);
@@ -48426,11 +48559,11 @@ function ow(e, t, n, r, i = {}) {
 		}
 		if (e.subarray(n).some(Boolean)) throw Error("Nonzero trailing wrapper bytes cannot be discarded.");
 	}
-	let a = new Uint8Array((t.format === "woff" ? lv : Iv)(n.buffer, t.metadata, t.privateData)), o = K(e), s = K(a), c = t.format === "woff" ? 20 : 24;
+	let a = new Uint8Array((t.format === "woff" ? Dv : ey)(n.buffer, t.metadata, t.privateData)), o = K(e), s = K(a), c = t.format === "woff" ? 20 : 24;
 	if (s.setUint32(c, o.getUint32(c)), a.length > (i.maxInputBytes ?? 268435456)) throw Error("Repaired wrapper exceeds maxInputBytes.");
 	return a;
 }
-function sw(e, t, n, r, i = {}) {
+function Tw(e, t, n, r, i = {}) {
 	let a = [];
 	if (r.every((e) => e.id.startsWith("container."))) {
 		let n = e.slice(), i = t.slice();
@@ -48438,13 +48571,13 @@ function sw(e, t, n, r, i = {}) {
 			let [t, r] = e.id === "container.length" ? [8, 12] : e.id === "container.reserved" ? [14, 16] : [16, 20];
 			n.fill(0, t, r), i.fill(0, t, r);
 		}
-		Tb(n, i) || a.push("Unapproved compressed-wrapper or auxiliary-data changes.");
+		Ub(n, i) || a.push("Unapproved compressed-wrapper or auxiliary-data changes.");
 	} else if (n.format === "collection") {
 		let r = e.slice(), i = t.slice(0, e.length), o = 12 + n.faceIndex * 4;
-		r.fill(0, o, o + 4), i.fill(0, o, o + 4), Tb(r, i) || a.push("An unselected collection face or original shared payload changed.");
+		r.fill(0, o, o + 4), i.fill(0, o, o + 4), Ub(r, i) || a.push("An unselected collection face or original shared payload changed.");
 	} else if (n.format === "woff" || n.format === "woff2") {
-		let r = aw(t, n.format, i);
-		for (let e of ["metadata", "privateData"]) Tb(n[e] ?? /* @__PURE__ */ new Uint8Array(), r[e] ?? /* @__PURE__ */ new Uint8Array()) || a.push(`Wrapper ${e} was not preserved.`);
+		let r = Cw(t, n.format, i);
+		for (let e of ["metadata", "privateData"]) Ub(n[e] ?? /* @__PURE__ */ new Uint8Array(), r[e] ?? /* @__PURE__ */ new Uint8Array()) || a.push(`Wrapper ${e} was not preserved.`);
 		let o = n.format === "woff" ? 20 : 24;
 		K(e).getUint32(o) !== K(t).getUint32(o) && a.push("Wrapper font version metadata changed.");
 	}
@@ -48457,20 +48590,20 @@ function Z(e, t, n) {
 	if (!Number.isSafeInteger(r) || r < 1) throw RangeError(`${t} must be a positive safe integer.`);
 	return r;
 }
-function cw(e, t = {}) {
+function Ew(e, t = {}) {
 	let n = e instanceof ArrayBuffer ? new Uint8Array(e) : ArrayBuffer.isView(e) ? new Uint8Array(e.buffer, e.byteOffset, e.byteLength) : null;
 	if (!n) throw TypeError("Expected an ArrayBuffer or typed-array view.");
 	if (n.byteLength > Z(t, "maxInputBytes", 134217728)) throw RangeError("Input exceeds maxInputBytes.");
 	return n.slice();
 }
-function lw(e, t = {}) {
+function Dw(e, t = {}) {
 	let n;
-	if (n = e instanceof ArrayBuffer || ArrayBuffer.isView(e) ? sy(cw(e, t).buffer, t) : e?.data ?? e, n?.collection) throw TypeError("Select a collection face explicitly; collections are not assumed to be families.");
+	if (n = e instanceof ArrayBuffer || ArrayBuffer.isView(e) ? Ty(Ew(e, t).buffer, t) : e?.data ?? e, n?.collection) throw TypeError("Select a collection face explicitly; collections are not assumed to be families.");
 	if (!n?.font || !Array.isArray(n.glyphs)) throw TypeError("Expected font bytes, a FontFlux instance, or simplified font data.");
 	if (n.glyphs.length > Z(t, "maxGlyphs", 65535)) throw RangeError("Project exceeds maxGlyphs.");
 	return n;
 }
-function uw(e) {
+function Ow(e) {
 	return {
 		schemaVersion: 1,
 		scope: e,
@@ -48490,11 +48623,11 @@ function Q(e, t, n, r = {}, i = "warning", a) {
 		...a === void 0 ? {} : { evidence: a }
 	});
 }
-function dw(e) {
+function kw(e) {
 	let t = e.scope === "legacy" ? "original-bytes" : "declared-context", n = `workflow.${e.scope}`, r = /* @__PURE__ */ new Map();
 	e.source = t;
 	for (let i of e.issues) {
-		let e = Hy(i.code);
+		let e = ob(i.code);
 		i.checkId ??= e?.checkId ?? n, i.executionId ??= n, i.source ??= t, i.location = {
 			...e?.table ? { table: e.table } : {},
 			...i.location
@@ -48502,7 +48635,7 @@ function dw(e) {
 			message: i.message,
 			...i.evidence
 		};
-		let a = `${i.code}:${YC(i.location)}`, o = r.get(a) ?? 0;
+		let a = `${i.code}:${pw(i.location)}`, o = r.get(a) ?? 0;
 		r.set(a, o + 1), i.id ??= `${a}:${o}`;
 	}
 	let i = e.checks ?? [], a = /* @__PURE__ */ new Map();
@@ -48536,7 +48669,7 @@ function dw(e) {
 		issueCount: e.issues.length
 	}, e;
 }
-function fw(e = {}) {
+function Aw(e = {}) {
 	let t = Z(e, "maxWork", 1e6), n = 0;
 	return {
 		tick(e = 1) {
@@ -48547,7 +48680,7 @@ function fw(e = {}) {
 		}
 	};
 }
-function pw() {
+function jw() {
 	let e = /* @__PURE__ */ Error("Font quality operation aborted.");
 	return e.name = "AbortError", e;
 }
@@ -48556,7 +48689,7 @@ function pw() {
 function $(e, t, n, r) {
 	if (!Number.isSafeInteger(t) || !Number.isSafeInteger(n) || t < 0 || n < 0 || t > e.length - n) throw Error(`${r} is truncated or outside original input.`);
 }
-function mw(e, t, n) {
+function Mw(e, t, n) {
 	$(e, t, 2, "CFF INDEX count");
 	let r = e[t] * 256 + e[t + 1];
 	if (!r) return {
@@ -48580,7 +48713,7 @@ function mw(e, t, n) {
 		end: o + s[r] - 1
 	};
 }
-function hw(e, t) {
+function Nw(e, t) {
 	for (let n = 0; n < e.length;) {
 		t.tick();
 		let r = e[n++], i = r === 28 ? 2 : r === 29 ? 4 : +(r === 12 || r >= 247 && r <= 254);
@@ -48598,11 +48731,11 @@ function hw(e, t) {
 	}
 	return new Map(se(e).map((e) => [e.operator, e.operands]));
 }
-function gw(e, t, n) {
+function Pw(e, t, n) {
 	if ($(e, 0, 4, "CFF header"), e[2] < 4 || e[3] < 1 || e[3] > 4) throw Error("Invalid CFF header size/offSize.");
 	$(e, 0, e[2], "CFF header");
-	let r = mw(e, e[2], t), i = mw(e, r.end, t);
-	if (mw(e, mw(e, i.end, t).end, t), !i.items.length || i.items.length !== r.items.length) throw Error("CFF Name and Top DICT counts must match and be nonzero.");
+	let r = Mw(e, e[2], t), i = Mw(e, r.end, t);
+	if (Mw(e, Mw(e, i.end, t).end, t), !i.items.length || i.items.length !== r.items.length) throw Error("CFF Name and Top DICT counts must match and be nonzero.");
 	if (i.items.length > Z(n, "maxFaces", 64)) throw Error("CFF font set exceeds maxFaces.");
 	let a = (n) => {
 		let r = n.get(18);
@@ -48610,13 +48743,13 @@ function gw(e, t, n) {
 		if (r.length !== 2) throw Error("CFF Private requires size and offset.");
 		let [i, a] = r;
 		$(e, a, i, "CFF Private DICT");
-		let o = hw(e.subarray(a, a + i), t).get(19);
-		o && mw(e, a + o[0], t);
+		let o = Nw(e.subarray(a, a + i), t).get(19);
+		o && Mw(e, a + o[0], t);
 	};
 	for (let r of i.items) {
-		let i = hw(r, t), o = i.get(17)?.[0];
+		let i = Nw(r, t), o = i.get(17)?.[0];
 		if (o === void 0) throw Error("CFF Top DICT lacks CharStrings.");
-		let s = mw(e, o, t).items.length;
+		let s = Mw(e, o, t).items.length;
 		if (!s) throw Error("CFF font lacks .notdef and glyph programs.");
 		if (s > Z(n, "maxGlyphs", 65535)) throw Error("CFF glyph count exceeds maxGlyphs.");
 		a(i);
@@ -48649,9 +48782,9 @@ function gw(e, t, n) {
 		} else if (l < 0) throw Error("Invalid CFF encoding offset.");
 		let u = i.get(3108)?.[0], d = i.get(3109)?.[0], f = 0;
 		if (u !== void 0) {
-			let n = mw(e, u, t);
+			let n = Mw(e, u, t);
 			f = n.items.length;
-			for (let e of n.items) a(hw(e, t));
+			for (let e of n.items) a(Nw(e, t));
 		}
 		if (d !== void 0) {
 			$(e, d, 1, "CFF FDSelect");
@@ -48666,7 +48799,7 @@ function gw(e, t, n) {
 		}
 	}
 }
-function _w(e, t, n) {
+function Fw(e, t, n) {
 	if (n < 0) return e.slice();
 	if (e.length < n) throw Error("Type 1 encrypted record is shorter than lenIV.");
 	let r = new Uint8Array(e.length - n), i = t;
@@ -48676,12 +48809,12 @@ function _w(e, t, n) {
 	}
 	return r;
 }
-function vw(e) {
+function Iw(e) {
 	let t = new Uint8Array(e.reduce((e, t) => e + t.length, 0)), n = 0;
 	for (let r of e) t.set(r, n), n += r.length;
 	return t;
 }
-function yw(e, t) {
+function Lw(e, t) {
 	let n = new TextDecoder("latin1");
 	if (t === "pfb") {
 		let t = [], r = [], i = [], a = 0, o = !1;
@@ -48703,11 +48836,11 @@ function yw(e, t) {
 		}
 		if (!o || a !== e.length) throw Error("PFB EOF segment is missing or has trailing data.");
 		if (!t.length || !r.length) throw Error("PFB requires ASCII and encrypted binary segments.");
-		let s = n.decode(vw(t));
+		let s = n.decode(Iw(t));
 		if (!s.includes("currentfile eexec")) throw Error("PFB has no eexec marker.");
 		return {
 			header: s,
-			encrypted: vw(r),
+			encrypted: Iw(r),
 			segments: i
 		};
 	}
@@ -48723,7 +48856,7 @@ function yw(e, t) {
 		segments: []
 	};
 }
-function bw(e, t, n) {
+function Rw(e, t, n) {
 	let r = new TextDecoder("latin1").decode(e), i = Number(/\/lenIV\s+(-?\d+)/.exec(r)?.[1] ?? 4);
 	if (!Number.isInteger(i) || i < -1 || i > 255) throw Error("Unsupported Type 1 lenIV.");
 	let a = /* @__PURE__ */ new Map(), o = [], s = [], c = /\/CharStrings\s+(\d+)\s+dict/.exec(r);
@@ -48737,7 +48870,7 @@ function bw(e, t, n) {
 			n.tick();
 			let r = Number(l[2]), a = t.lastIndex;
 			if ($(e, a, r, "Type 1 binary CharString/Subr"), a + r > o) throw Error("Type 1 binary record crosses its dictionary extent.");
-			c(l[1], _w(e.subarray(a, a + r), 4330, i)), s.push({
+			c(l[1], Fw(e.subarray(a, a + r), 4330, i)), s.push({
 				offset: a,
 				length: r
 			}), t.lastIndex = a + r;
@@ -48762,7 +48895,7 @@ function bw(e, t, n) {
 		regions: s
 	};
 }
-function xw(e, t, n, r) {
+function zw(e, t, n, r) {
 	let i = [], a = /* @__PURE__ */ new Set(), o = /* @__PURE__ */ new Set(), s = Z(n, "maxCharStringOperations", 1e6), c = 0, l = null, u = null, d = null, f = !1, p = (e) => {
 		if (i.length !== e) throw Error(`Type 1 operator requires ${e} operands; received ${i.length}.`);
 		return i.splice(0);
@@ -48841,14 +48974,14 @@ function xw(e, t, n, r) {
 		operations: c
 	};
 }
-function Sw(e, t = {}) {
-	let n = cw(e, t), r = uw("legacy"), i = fw(t), a = KC(t), o = new TextDecoder("latin1").decode(n.subarray(0, 32)), s = n[0] === 128 ? "pfb" : o.startsWith("%!") ? "pfa" : n[0] === 1 || n[0] === 2 ? "cff" : o.startsWith("StartFontMetrics") ? "afm" : "unknown";
+function Bw(e, t = {}) {
+	let n = Ew(e, t), r = Ow("legacy"), i = Aw(t), a = uw(t), o = new TextDecoder("latin1").decode(n.subarray(0, 32)), s = n[0] === 128 ? "pfb" : o.startsWith("%!") ? "pfa" : n[0] === 1 || n[0] === 2 ? "cff" : o.startsWith("StartFontMetrics") ? "afm" : "unknown";
 	r.format = s, r.original = {
 		format: s,
 		byteLength: n.length,
 		synthesizedTables: !1,
 		mutated: !1
-	}, r.repairs = [], r.glyphs = [], r.checks = Ky(r.issues, "original-bytes").checks, r.profile = a.id, r.profileVersion = a.version;
+	}, r.repairs = [], r.glyphs = [], r.checks = ub(r.issues, "original-bytes").checks, r.profile = a.id, r.profileVersion = a.version;
 	let c = {
 		id: `profile.${a.id}.legacy`,
 		revision: a.version,
@@ -48861,7 +48994,7 @@ function Sw(e, t = {}) {
 		findingIds: []
 	};
 	r.profileReport = {
-		...qr([]),
+		...Ci([]),
 		valid: null,
 		id: a.id,
 		version: a.version,
@@ -48882,8 +49015,8 @@ function Sw(e, t = {}) {
 		if (s === "cff") {
 			if ($(n, 0, 4, "CFF header"), n[0] !== 1 || n[1] !== 0) Q(r, "LEGACY_CFF_VERSION_UNSUPPORTED", "Only standalone CFF 1.0 is inspected; CFF2 requires its OpenType context.", {}, "info");
 			else {
-				gw(n, i, t);
-				let e = ka(n);
+				Pw(n, i, t);
+				let e = ao(n);
 				r.original.fontNames = e.names;
 				let a = e.fonts.reduce((e, t) => e + t.charStrings.length, 0), o = Z(t, "maxTotalCharStringOperations", 1e7);
 				if (a > o) throw Error("CFF glyph execution exceeds maxTotalCharStringOperations.");
@@ -48891,7 +49024,7 @@ function Sw(e, t = {}) {
 				r.original.charStringBudget = {
 					totalOperations: o,
 					perGlyph: s
-				}, W(r.issues, "binary.CFF", () => HC.validateCffCharStrings(e, "standalone CFF", r.issues, !1, { maxCharStringOperations: s }), {
+				}, W(r.issues, "binary.CFF", () => ow.validateCffCharStrings(e, "standalone CFF", r.issues, !1, { maxCharStringOperations: s }), {
 					location: { table: "CFF " },
 					partial: "Original charstring validation subset; complete outline/hint execution is not certified."
 				}), r.original.fontCount = e.fonts.length;
@@ -48908,10 +49041,10 @@ function Sw(e, t = {}) {
 				reason: "Bounded raw INDEX/DICT/extents and original charstring validator; not complete drawing/hint semantics."
 			});
 		} else if (s === "pfa" || s === "pfb") {
-			let e = yw(n, s), { programs: a, subrs: o, lenIV: c } = bw(_w(e.encrypted, 55665, 4), t, i);
+			let e = Lw(n, s), { programs: a, subrs: o, lenIV: c } = Rw(Fw(e.encrypted, 55665, 4), t, i);
 			r.original.segments = e.segments, r.original.lenIV = c, /\/FontType\s+1\b/.test(e.header) || Q(r, "LEGACY_TYPE1_FONT_TYPE_UNCONFIRMED", "Header does not explicitly declare FontType 1.", {}, "warning"), a.has(".notdef") || Q(r, "LEGACY_TYPE1_NOTDEF_MISSING", "Original lacks .notdef; inspection does not synthesize it.", {}, "error");
 			for (let [e, n] of a) try {
-				let a = xw(n, o, t, i);
+				let a = zw(n, o, t, i);
 				r.glyphs.push({
 					glyphName: e,
 					byteLength: n.length,
@@ -48944,8 +49077,8 @@ function Sw(e, t = {}) {
 		domain: "profile-expectations",
 		status: "unsupported",
 		reason: c.reason
-	}), r.limitations.push("Type 1 import/conversion is not Type 1 repair or hint-preserving re-export.", "Standalone formats lack SFNT vertical/Unicode metadata; no missing metrics, artwork or charstrings are fabricated.", "AFM/UFO editing and complete PostScript, flex/seac, rendering and hint semantics require original source tools."), dw(r), r.checks.push(c), r.diagnostics = {
-		...qr(r.issues),
+	}), r.limitations.push("Type 1 import/conversion is not Type 1 repair or hint-preserving re-export.", "Standalone formats lack SFNT vertical/Unicode metadata; no missing metrics, artwork or charstrings are fabricated.", "AFM/UFO editing and complete PostScript, flex/seac, rendering and hint semantics require original source tools."), kw(r), r.checks.push(c), r.diagnostics = {
+		...Ci(r.issues),
 		schemaVersion: 1,
 		source: "original-bytes",
 		valid: r.summary.errors ? !1 : u && !r.issues.some((e) => ["LEGACY_RESOURCE_LIMIT", "CFF_OPERATION_LIMIT_EXCEEDED"].includes(e.code)) ? !0 : null,
@@ -48955,10 +49088,10 @@ function Sw(e, t = {}) {
 		metadata: { format: s }
 	}, r;
 }
-function Cw(e, t, n = {}, r) {
+function Vw(e, t, n = {}, r) {
 	if (n.authorizeReplacement !== !0) throw TypeError("Source replacement requires authorizeReplacement: true.");
 	if (!r?.inspect) throw TypeError("Recovery requires a core inspect adapter for actual replacement bytes.");
-	let i = Sw(e, n), a = cw(t, n), o = r.inspect(a.buffer, n);
+	let i = Bw(e, n), a = Ew(t, n), o = r.inspect(a.buffer, n);
 	return ![
 		"sfnt",
 		"woff",
@@ -48985,13 +49118,13 @@ function Cw(e, t, n = {}, r) {
 }
 //#endregion
 //#region src/validate/quality.js
-var ww = /* @__PURE__ */ new WeakMap(), Tw = ["BAD_CHECKSUM", "BAD_CHECKSUM_ADJUSTMENT"], Ew = "An unambiguous SFNT face and a complete head table, with a preserving adapter for wrapped or collection inputs. Existing signatures require explicitly authorized removal. Original input is never overwritten.", Dw = [
+var Hw = /* @__PURE__ */ new WeakMap(), Uw = ["BAD_CHECKSUM", "BAD_CHECKSUM_ADJUSTMENT"], Ww = "An unambiguous SFNT face and a complete head table, with a preserving adapter for wrapped or collection inputs. Existing signatures require explicitly authorized removal. Original input is never overwritten.", Gw = [
 	...[
 		{
 			id: "sfnt.checksums",
 			title: "Recalculate checksums",
 			risk: "safe",
-			codes: Tw,
+			codes: Uw,
 			description: "Recalculate table checksums and the standalone font checksum adjustment.",
 			ifApplied: "Only directory checksum fields and head.checksumAdjustment change.",
 			ifUnfixed: "Integrity checks may fail in font consumers.",
@@ -49202,13 +49335,13 @@ var ww = /* @__PURE__ */ new WeakMap(), Tw = ["BAD_CHECKSUM", "BAD_CHECKSUM_ADJU
 			"woff2",
 			"collection"
 		],
-		prerequisites: Ew,
+		prerequisites: Ww,
 		riskReason: e.risk === "safe" ? "Only established structural fields change under the stated preservation prerequisites." : e.risk === "assisted" ? "An authoritative value is required; font identity or consumer behavior can change." : "Authentication evidence is removed and cannot be restored without external re-signing.",
 		invariants: ["All unselected table payloads remain byte-preserved.", "Glyph order, outlines, instructions and all unselected names/mappings are unchanged."]
 	})),
-	...ox,
-	...tw,
-	...pS.map((e) => ({
+	...wx,
+	...yw,
+	...jS.map((e) => ({
 		...e,
 		formats: [
 			"sfnt",
@@ -49217,27 +49350,27 @@ var ww = /* @__PURE__ */ new WeakMap(), Tw = ["BAD_CHECKSUM", "BAD_CHECKSUM_ADJU
 			"collection"
 		]
 	}))
-], Ow = new Set(ox.map((e) => e.id)), kw = new Set(pS.map((e) => e.id));
-XC(Dw);
-function Aw(e) {
+], Kw = new Set(wx.map((e) => e.id)), qw = new Set(jS.map((e) => e.id));
+mw(Gw);
+function Jw(e) {
 	if (e && typeof e == "object") {
-		for (let t of Object.values(e)) Aw(t);
+		for (let t of Object.values(e)) Jw(t);
 		Object.freeze(e);
 	}
 	return e;
 }
-Aw(Dw);
-function jw() {
-	return Dw;
+Jw(Gw);
+function Yw() {
+	return Gw;
 }
-function Mw(e, t = {}) {
+function Xw(e, t = {}) {
 	let n = t.maxInputBytes ?? 268435456;
 	if (!Number.isSafeInteger(n) || n < 1) throw RangeError("maxInputBytes must be a positive safe integer.");
 	if (!(e instanceof ArrayBuffer) && !(e instanceof Uint8Array)) throw TypeError("Font quality inspection expects an ArrayBuffer or Uint8Array.");
 	if (e.byteLength > n) throw RangeError("Font input exceeds maxInputBytes.");
 	return e instanceof ArrayBuffer ? new Uint8Array(e) : e;
 }
-function Nw(e) {
+function Zw(e) {
 	if (e.length >= 4) {
 		let t = new DataView(e.buffer, e.byteOffset, e.byteLength).getUint32(0);
 		if ([
@@ -49252,8 +49385,8 @@ function Nw(e) {
 	}
 	return e[0] === 37 && e[1] === 33 || e[0] === 128 && [1, 2].includes(e[1]) ? "type1" : "unknown";
 }
-function Pw(e, t = {}) {
-	if (Nw(e) !== "sfnt") return { reason: "Repair currently supports standalone SFNT only." };
+function Qw(e, t = {}) {
+	if (Zw(e) !== "sfnt") return { reason: "Repair currently supports standalone SFNT only." };
 	let n = new DataView(e.buffer, e.byteOffset, e.byteLength);
 	if (e.length < 12) return { reason: "The SFNT header is incomplete." };
 	let r = n.getUint16(4);
@@ -49277,18 +49410,18 @@ function Pw(e, t = {}) {
 		reason: null
 	};
 }
-function Fw(e, t) {
+function $w(e, t) {
 	return e.subarray(t.offset, t.offset + t.length);
 }
-function Iw(e) {
-	return Dw.find((t) => t.id === e)?.requiresRebuild || [
+function eT(e) {
+	return Gw.find((t) => t.id === e)?.requiresRebuild || [
 		"name.family",
 		"name.style",
 		"dsig.remove",
 		"sfnt.alignment"
 	].includes(e);
 }
-function Lw(e, t) {
+function tT(e, t) {
 	let n = 12 + t.length * 16;
 	for (let r of [...t].sort((e, t) => e.offset - t.offset)) {
 		if (e.subarray(n, r.offset).some((e) => e !== 0)) return !0;
@@ -49296,7 +49429,7 @@ function Lw(e, t) {
 	}
 	return e.subarray(n).some((e) => e !== 0);
 }
-function Rw(e) {
+function nT(e) {
 	if (e.length < 4) throw Error("The cmap header is incomplete.");
 	let t = new DataView(e.buffer, e.byteOffset, e.byteLength), n = t.getUint16(2);
 	if (!n || 4 + n * 8 > e.length) throw Error("The cmap encoding records are incomplete.");
@@ -49311,35 +49444,35 @@ function Rw(e) {
 	}
 	return r;
 }
-function zw(e, t, n, r, i = {}) {
+function rT(e, t, n, r, i = {}) {
 	if (n.reason) return n.reason;
-	if (Gy(r)) return "Inspection was blocked by a limit, failed check, or unreadable table. Resolve that problem before verifying repairs.";
+	if (lb(r)) return "Inspection was blocked by a limit, failed check, or unreadable table. Resolve that problem before verifying repairs.";
 	let a = n.entries, o = (e) => a.find((t) => t.tag === e);
 	if (e.id !== "dsig.remove" && o("DSIG")) return "Select explicit DSIG removal with consent before changing this signed font.";
-	if (Iw(e.id) && a.some((e) => !Vr.has(e.tag))) return "Relocating unrecognized tables may invalidate opaque dependencies; this rewrite is blocked.";
-	if (Iw(e.id) && Lw(t, n.originalEntries ?? a)) return "Nonzero bytes outside known table extents cannot be silently discarded during a rebuild.";
+	if (eT(e.id) && a.some((e) => !_i.has(e.tag))) return "Relocating unrecognized tables may invalidate opaque dependencies; this rewrite is blocked.";
+	if (eT(e.id) && tT(t, n.originalEntries ?? a)) return "Nonzero bytes outside known table extents cannot be silently discarded during a rebuild.";
 	let s = e.id.startsWith("name.") ? ["name", 6] : e.id.startsWith("os2.") ? ["OS/2", e.id === "os2.typo-linegap" ? 74 : 10] : e.id.startsWith("cmap.") ? ["cmap", 4] : null;
 	if (s && (!o(s[0]) || o(s[0]).length < s[1])) return `The ${s[0]} table is missing or incomplete; recover authoritative source data.`;
 	if (e.id.startsWith("name.")) try {
-		let n = Eb(Fw(t, o("name")));
+		let n = Wb($w(t, o("name")));
 		if (e.id !== "name.order" && (o("name").length > 65523 || n.count === 65535)) return "The name table exceeds the supported append limits.";
 	} catch (e) {
 		return `Name repair blocked: ${e.message}`;
 	}
 	if (e.id === "cmap.order") try {
-		Rw(Fw(t, o("cmap")));
+		nT($w(t, o("cmap")));
 	} catch (e) {
 		return `Cmap ordering repair blocked: ${e.message}`;
 	}
-	return e.id === "cmap.version" && r.issues.some((e) => e.code === "TABLE_PARSE_FAILED" || e.code.startsWith("CMAP_") && e.code !== "CMAP_VERSION_INVALID") ? "Other cmap or parsing failures must be resolved before declaring the existing cmap structure supported." : Ow.has(e.id) ? fx(e.id, Bw(t, n), i) : kw.has(e.id) ? yS(e.id, Bw(t, n), i) : null;
+	return e.id === "cmap.version" && r.issues.some((e) => e.code === "TABLE_PARSE_FAILED" || e.code.startsWith("CMAP_") && e.code !== "CMAP_VERSION_INVALID") ? "Other cmap or parsing failures must be resolved before declaring the existing cmap structure supported." : Kw.has(e.id) ? Ax(e.id, iT(t, n), i) : qw.has(e.id) ? LS(e.id, iT(t, n), i) : null;
 }
-function Bw(e, t) {
-	return new Map(t.entries.map((t) => [t.tag, Fw(e, t).slice()]));
+function iT(e, t) {
+	return new Map(t.entries.map((t) => [t.tag, $w(e, t).slice()]));
 }
-function Vw(e, t, n) {
+function aT(e, t, n) {
 	try {
-		let r = aw(e, t, n), i = Pw(r.sfnt, n);
-		return !i.reason && r.rewrite && i.entries.some((e) => !Vr.has(e.tag)) && (i.reason = "Rewrapping or moving an opaque table is not an approved preservation operation."), {
+		let r = Cw(e, t, n), i = Qw(r.sfnt, n);
+		return !i.reason && r.rewrite && i.entries.some((e) => !_i.has(e.tag)) && (i.reason = "Rewrapping or moving an opaque table is not an approved preservation operation."), {
 			...r,
 			layout: i
 		};
@@ -49351,10 +49484,10 @@ function Vw(e, t, n) {
 		};
 	}
 }
-function Hw(e, t = {}) {
-	let n = KC(t), r = Mw(e, t), i = Nw(r), a = i === "cff" || i === "type1";
+function oT(e, t = {}) {
+	let n = uw(t), r = Xw(e, t), i = Zw(r), a = i === "cff" || i === "type1";
 	if (a || i === "unknown" && new TextDecoder().decode(r.subarray(0, 16)).startsWith("StartFontMetrics")) {
-		let e = Sw(r, t);
+		let e = Bw(r, t);
 		return {
 			...e,
 			scope: "binary",
@@ -49363,12 +49496,12 @@ function Hw(e, t = {}) {
 			diagnostics: e.diagnostics.valid === null ? null : e.diagnostics
 		};
 	}
-	let o = a ? null : GC(VC(r.slice().buffer, t), n), s = qC(o, t), c = JC(o, s), l = Vw(r, i, t), u = l.layout, d = new Set(c?.issues.map((e) => e.code)), f = Dw.filter((e) => e.codes.some((e) => d.has(e)) || e.optional || e.id === "dsig.remove" && u.entries?.some((e) => e.tag === "DSIG")).map((e) => {
-		let n = e.formats.includes(i) || Ow.has(e.id) && [
+	let o = a ? null : lw(aw(r.slice().buffer, t), n), s = dw(o, t), c = fw(o, s), l = aT(r, i, t), u = l.layout, d = new Set(c?.issues.map((e) => e.code)), f = Gw.filter((e) => e.codes.some((e) => d.has(e)) || e.optional || e.id === "dsig.remove" && u.entries?.some((e) => e.tag === "DSIG")).map((e) => {
+		let n = e.formats.includes(i) || Kw.has(e.id) && [
 			"woff",
 			"woff2",
 			"collection"
-		].includes(i), r = n ? zw(e, l.sfnt, u, c, t) : `This operation is not supported in ${i}.`;
+		].includes(i), r = n ? rT(e, l.sfnt, u, c, t) : `This operation is not supported in ${i}.`;
 		return {
 			...e,
 			availability: r ? n ? "blocked" : "unsupported" : e.inputs.length ? "needs-input" : "available",
@@ -49411,24 +49544,24 @@ function Hw(e, t = {}) {
 		]
 	};
 }
-async function Uw(e) {
+async function sT(e) {
 	let t = globalThis.crypto?.subtle;
 	if (!t && typeof process < "u" && process.versions?.node && (t = (await import("node:crypto")).webcrypto.subtle), !t) throw Error("Font repair requires Web Crypto (a secure browser context or a supported Node runtime).");
 	let n = await t.digest("SHA-256", e);
 	return Array.from(new Uint8Array(n), (e) => e.toString(16).padStart(2, "0")).join("");
 }
-async function Ww(e, t, n = {}) {
+async function cT(e, t, n = {}) {
 	let r = {
 		signal: n.signal,
 		onProgress: n.onProgress
 	};
-	$C(r.signal);
+	_w(r.signal);
 	let { signal: i, onProgress: a, ...o } = n;
-	if (YC(o), n = structuredClone(o), n.projectRevision !== void 0 && !(typeof n.projectRevision == "string" || Number.isSafeInteger(n.projectRevision) && n.projectRevision >= 0)) throw TypeError("projectRevision must be a string or nonnegative safe integer.");
+	if (pw(o), n = structuredClone(o), n.projectRevision !== void 0 && !(typeof n.projectRevision == "string" || Number.isSafeInteger(n.projectRevision) && n.projectRevision >= 0)) throw TypeError("projectRevision must be a string or nonnegative safe integer.");
 	t = structuredClone(t);
-	let s = Mw(e, n).slice();
-	await ew(r, "inspection");
-	let c = Hw(s, n);
+	let s = Xw(e, n).slice();
+	await vw(r, "inspection");
+	let c = oT(s, n);
 	if (n.format !== void 0 && n.format !== c.format) throw Error("Repairs preserve the input format; use separate conversion preflight for a different target.");
 	if (!Array.isArray(t) || !t.length) throw Error("Select at least one applicable repair.");
 	t.sort((e, t) => String(e?.id).localeCompare(String(t?.id), "en"));
@@ -49437,24 +49570,24 @@ async function Ww(e, t, n = {}) {
 		if (!e || typeof e.id != "string" || l.has(e.id)) throw Error("Repair requests must have unique registered IDs.");
 		l.add(e.id);
 	}
-	let u = t.some((e) => e.id === "dsig.remove" && e.consent === !0), d = Vw(s, c.format, n), f = d.layout, p = t.every((e) => e.id.startsWith("container.")), m = u && f.entries ? {
+	let u = t.some((e) => e.id === "dsig.remove" && e.consent === !0), d = aT(s, c.format, n), f = d.layout, p = t.every((e) => e.id.startsWith("container.")), m = u && f.entries ? {
 		...f,
 		originalEntries: f.entries,
 		entries: f.entries.filter((e) => e.tag !== "DSIG")
 	} : f, h = t.map((e) => {
 		let t = c.repairs.find((t) => t.id === e.id);
 		if (!t) throw Error(`Repair ${e.id} is not applicable to this input.`);
-		let r = zw(t, d.sfnt, m, c.diagnostics, n);
+		let r = rT(t, d.sfnt, m, c.diagnostics, n);
 		if (r) throw Error(`${t.title}: ${r}`);
 		if (t.risk === "potentially-lossy" && e.consent !== !0) throw Error(`${t.title} requires explicit consent.`);
 		let i = structuredClone(e.inputs ?? {});
-		return ZC(t, i), Ow.has(t.id) && _x({
+		return hw(t, i), Kw.has(t.id) && Fx({
 			id: t.id,
 			values: i
-		}, Bw(d.sfnt, m), n), kw.has(t.id) && bS({
+		}, iT(d.sfnt, m), n), qw.has(t.id) && RS({
 			id: t.id,
 			values: i
-		}, Bw(d.sfnt, m), n), {
+		}, iT(d.sfnt, m), n), {
 			...t,
 			availability: "available",
 			reason: "",
@@ -49465,9 +49598,9 @@ async function Ww(e, t, n = {}) {
 	for (let e = 0; e < h.length; e++) {
 		let t = h[e];
 		for (let e of t.companions ?? []) if (!l.has(e)) {
-			let t = Dw.find((t) => t.id === e);
+			let t = Gw.find((t) => t.id === e);
 			if (t.risk !== "safe" || t.inputs.length) throw Error(`Companion ${e} requires a separate explicit decision.`);
-			let r = zw(t, d.sfnt, m, c.diagnostics, n);
+			let r = rT(t, d.sfnt, m, c.diagnostics, n);
 			if (r) throw Error(`Companion ${e}: ${r}`);
 			h.push({
 				...t,
@@ -49479,17 +49612,17 @@ async function Ww(e, t, n = {}) {
 		}
 	}
 	!p && !l.has("sfnt.checksums") && h.push({
-		...Dw[0],
+		...Gw[0],
 		availability: "available",
 		reason: "",
 		implicit: !0,
 		values: {}
 	});
 	let g = h.find((e) => e.id === "sfnt.checksums");
-	g && (g.after = h.filter((e) => e !== g).map((e) => e.id)), await ew(r, "planning");
-	let _ = Aw({
+	g && (g.after = h.filter((e) => e !== g).map((e) => e.id)), await vw(r, "planning");
+	let _ = Jw({
 		schemaVersion: 1,
-		inputFingerprint: await Uw(s),
+		inputFingerprint: await sT(s),
 		profile: c.profile,
 		profileVersion: c.profileVersion,
 		format: c.format,
@@ -49499,34 +49632,34 @@ async function Ww(e, t, n = {}) {
 		requests: t,
 		options: n,
 		effects: d.rewrite && !p ? [c.format === "collection" ? "Copy-on-write face append: original shared payloads and unselected faces stay byte-identical; the collection grows." : "Re-encode the original wrapper; preserve decompressed table payloads, metadata, private data and version fields. Compression and storage offsets may change."] : [],
-		steps: QC(h)
+		steps: gw(h)
 	});
-	return ww.set(_, {
+	return Hw.set(_, {
 		bytes: s,
 		options: structuredClone(n),
-		report: Aw(c),
+		report: Jw(c),
 		source: d,
 		wrapperOnly: p
-	}), $C(r.signal), Xw(e, s, n), _;
+	}), _w(r.signal), mT(e, s, n), _;
 }
-async function Gw(e, t, n = {}) {
+async function lT(e, t, n = {}) {
 	if (!t || t.schemaVersion !== 1 || t.registryRevision !== 2 || !Array.isArray(t.requests) || !t.options) throw Error("Unsupported serialized repair plan; inspect and plan again.");
-	let r = await Ww(e, t.requests, {
+	let r = await cT(e, t.requests, {
 		...t.options,
 		...n
 	});
-	if (YC(r) !== YC(t)) throw Error("The saved plan is stale or changed: source, profile, face, target, decisions or registry differ.");
+	if (pw(r) !== pw(t)) throw Error("The saved plan is stale or changed: source, profile, face, target, decisions or registry differ.");
 	return r;
 }
-function Kw(e, t, n) {
-	let r = Eb(e), i = t === "name.family" ? 1 : 2, a = [
+function uT(e, t, n) {
+	let r = Wb(e), i = t === "name.family" ? 1 : 2, a = [
 		3,
 		1,
 		n.languageID,
 		i
 	];
 	if (r.records.some((e) => e.key.every((e, t) => e === a[t]))) throw Error("The selected language already has this Windows name record; replacing it requires a different repair.");
-	let o = new Uint8Array(Vu(n.value));
+	let o = new Uint8Array(Ur(n.value));
 	if (e.length + 12 + o.length > 65535) throw Error("Appending this name exceeds the supported 16-bit name storage limit.");
 	let s = new Uint8Array(e.length + 12 + o.length);
 	s.set(e.subarray(0, 6), 0);
@@ -49546,27 +49679,27 @@ function Kw(e, t, n) {
 		return 0;
 	}), d.forEach((e, t) => s.set(e.data, 6 + t * 12)), s.set(e.subarray(6 + r.count * 12), 6 + (r.count + 1) * 12), s.set(o, e.length + 12), s;
 }
-function qw(e) {
-	let { entries: t, reason: n } = Pw(e);
+function dT(e) {
+	let { entries: t, reason: n } = Qw(e);
 	if (n) throw Error(n);
 	let r = new DataView(e.buffer), i = t.find((e) => e.tag === "head");
 	r.setUint32(i.offset + 8, 0);
-	for (let n of t) r.setUint32(n.record + 4, Jv(Fw(e, n)));
-	r.setUint32(i.offset + 8, 2981146554 - Jv(e) >>> 0);
+	for (let n of t) r.setUint32(n.record + 4, fy($w(e, n)));
+	r.setUint32(i.offset + 8, 2981146554 - fy(e) >>> 0);
 }
-function Jw(e, t, n) {
-	let r = e.slice(), { entries: i } = Pw(r, n), a = new Map(i.map((e) => [e.tag, Fw(r, e).slice()])), o = new Set(t.map((e) => e.id)), s = t.some((e) => Iw(e.id));
+function fT(e, t, n) {
+	let r = e.slice(), { entries: i } = Qw(r, n), a = new Map(i.map((e) => [e.tag, $w(r, e).slice()])), o = new Set(t.map((e) => e.id)), s = t.some((e) => eT(e.id));
 	for (let e of t) {
-		if (Ow.has(e.id) && _x(e, a, n), kw.has(e.id) && bS(e, a, n), ["name.family", "name.style"].includes(e.id) && a.set("name", Kw(a.get("name"), e.id, e.values)), e.id === "name.order") {
+		if (Kw.has(e.id) && Fx(e, a, n), qw.has(e.id) && RS(e, a, n), ["name.family", "name.style"].includes(e.id) && a.set("name", uT(a.get("name"), e.id, e.values)), e.id === "name.order") {
 			let e = a.get("name");
-			[...Eb(e).records].sort((e, t) => {
+			[...Wb(e).records].sort((e, t) => {
 				for (let n = 0; n < 4; n++) if (e.key[n] !== t.key[n]) return e.key[n] - t.key[n];
 				return 0;
 			}).map((t) => e.slice(t.offset, t.offset + 12)).forEach((t, n) => e.set(t, 6 + n * 12));
 		}
 		if (e.id === "cmap.order") {
 			let e = a.get("cmap");
-			Rw(e).sort((e, t) => e.key - t.key).map((t) => e.slice(t.offset, t.offset + 8)).forEach((t, n) => e.set(t, 4 + n * 8));
+			nT(e).sort((e, t) => e.key - t.key).map((t) => e.slice(t.offset, t.offset + 8)).forEach((t, n) => e.set(t, 4 + n * 8));
 		}
 		e.id === "dsig.remove" && a.delete("DSIG");
 		let t = {
@@ -49612,8 +49745,8 @@ function Jw(e, t, n) {
 			t[2] === 4 ? e.setUint32(t[1], t[3]) : e.setUint16(t[1], t[3]);
 		}
 	}
-	if (s) r = new Uint8Array(Qv({
-		header: { sfVersion: SS(t.filter((e) => kw.has(e.id))) ?? new DataView(e.buffer, e.byteOffset, e.byteLength).getUint32(0) },
+	if (s) r = new Uint8Array(gy({
+		header: { sfVersion: BS(t.filter((e) => qw.has(e.id))) ?? new DataView(e.buffer, e.byteOffset, e.byteLength).getUint32(0) },
 		tables: Object.fromEntries([...a].map(([e, t]) => [e, { _raw: t }]))
 	}, { format: "sfnt" }));
 	else {
@@ -49625,15 +49758,15 @@ function Jw(e, t, n) {
 		}
 		o.has("sfnt.directory-order") && [...i].sort((e, t) => e.tag < t.tag ? -1 : +(e.tag > t.tag)).map((e) => r.slice(e.record, e.record + 16)).forEach((e, t) => r.set(e, 12 + t * 16));
 	}
-	return qw(r), r;
+	return dT(r), r;
 }
-function Yw(e, t) {
+function pT(e, t) {
 	return e.length === t.length && e.every((e, n) => e === t[n]);
 }
-function Xw(e, t, n) {
-	if (!Yw(Mw(e, n), t)) throw Error("The repair input is stale: the source changed during this operation. Inspect and plan again.");
+function mT(e, t, n) {
+	if (!pT(Xw(e, n), t)) throw Error("The repair input is stale: the source changed during this operation. Inspect and plan again.");
 }
-function Zw(e) {
+function hT(e) {
 	let t = [];
 	for (let n of e) {
 		let e = {
@@ -49678,24 +49811,24 @@ function Zw(e) {
 	}
 	return t;
 }
-function Qw(e, t, n, r) {
-	let i = Pw(e, r), a = Pw(t, r);
+function gT(e, t, n, r) {
+	let i = Qw(e, r), a = Qw(t, r);
 	if (i.reason || a.reason) return {
 		failures: [i.reason || a.reason],
 		removedTables: []
 	};
-	let o = new Set(n.map((e) => e.id)), s = [], c = n.filter((e) => kw.has(e.id)), l = SS(c) ?? new DataView(e.buffer, e.byteOffset).getUint32(0);
+	let o = new Set(n.map((e) => e.id)), s = [], c = n.filter((e) => qw.has(e.id)), l = BS(c) ?? new DataView(e.buffer, e.byteOffset).getUint32(0);
 	new DataView(t.buffer, t.byteOffset).getUint32(0) !== l && s.push("The SFNT outline flavor differs from the approved plan.");
-	let u = Zw(n);
+	let u = hT(n);
 	for (let [e, n, r, i] of u) {
 		let o = a.entries.find((t) => t.tag === e), c = o && new DataView(t.buffer, t.byteOffset + o.offset, o.length);
 		(!c || (r === 4 ? c.getUint32(n) : c.getUint16(n)) !== i) && s.push(`The selected ${e} value at ${n} was not applied.`);
 	}
-	let d = vx(Bw(e, i), Bw(t, a), n, r, u);
+	let d = Ix(iT(e, i), iT(t, a), n, r, u);
 	s.push(...d.failures);
-	let f = TS(Bw(e, i), Bw(t, a), n.filter((e) => kw.has(e.id)), r);
+	let f = US(iT(e, i), iT(t, a), n.filter((e) => qw.has(e.id)), r);
 	s.push(...f.failures);
-	let p = /* @__PURE__ */ new Set([...d.handledTags, ...f.handledTags]), m = xS(c, Bw(e, i)), h = new Set(m.removed);
+	let p = /* @__PURE__ */ new Set([...d.handledTags, ...f.handledTags]), m = zS(c, iT(e, i)), h = new Set(m.removed);
 	o.has("dsig.remove") && h.add("DSIG");
 	let g = i.entries.map((e) => e.tag).filter((e) => !h.has(e)).concat(m.added).sort();
 	JSON.stringify(g) !== JSON.stringify(a.entries.map((e) => e.tag).sort()) && s.push("The retained table set differs from the approved plan.");
@@ -49703,38 +49836,38 @@ function Qw(e, t, n, r) {
 		if (p.has(r.tag) || h.has(r.tag)) continue;
 		let i = a.entries.find((e) => e.tag === r.tag);
 		if (!i) continue;
-		let c = Fw(e, r).slice(), l = Fw(t, i).slice();
+		let c = $w(e, r).slice(), l = $w(t, i).slice();
 		if (r.tag === "name" && n.some((e) => e.id.startsWith("name."))) {
-			let e = Eb(c), t = Eb(l), r = e.records.map(({ key: e, bytes: t }) => JSON.stringify([e, t])), i = n.filter((e) => ["name.family", "name.style"].includes(e.id));
+			let e = Wb(c), t = Wb(l), r = e.records.map(({ key: e, bytes: t }) => JSON.stringify([e, t])), i = n.filter((e) => ["name.family", "name.style"].includes(e.id));
 			for (let e of i) r.push(JSON.stringify([[
 				3,
 				1,
 				e.values.languageID,
 				e.id === "name.family" ? 1 : 2
-			], Vu(e.values.value)]));
+			], Ur(e.values.value)]));
 			let a = t.records.map(({ key: e, bytes: t }) => JSON.stringify([e, t])), o = c.subarray(6 + e.count * 12), u = l.subarray(6 + t.count * 12, 6 + t.count * 12 + o.length);
-			(JSON.stringify(r.sort()) !== JSON.stringify(a.sort()) || e.version !== t.version || JSON.stringify(e.languages) !== JSON.stringify(t.languages) || t.storage !== e.storage + 12 * i.length || !Yw(o, u)) && s.push("Unapproved name or language-tag changes.");
+			(JSON.stringify(r.sort()) !== JSON.stringify(a.sort()) || e.version !== t.version || JSON.stringify(e.languages) !== JSON.stringify(t.languages) || t.storage !== e.storage + 12 * i.length || !pT(o, u)) && s.push("Unapproved name or language-tag changes.");
 			continue;
 		}
 		if (r.tag === "cmap" && o.has("cmap.order")) {
-			let e = Rw(c), t = Rw(l), n = (e, t) => t.map((t) => Array.from(e.subarray(t.offset, t.offset + 8)).join(",")).sort();
+			let e = nT(c), t = nT(l), n = (e, t) => t.map((t) => Array.from(e.subarray(t.offset, t.offset + 8)).join(",")).sort();
 			JSON.stringify(n(c, e)) !== JSON.stringify(n(l, t)) && s.push("Unapproved cmap encoding-record changes."), c.fill(0, 4, 4 + e.length * 8), l.fill(0, 4, 4 + t.length * 8);
 		}
 		let u = r.tag === "head" ? [[8, 12]] : [];
 		r.tag === "head" && o.has("head.magic") && u.push([12, 16]), r.tag === "head" && o.has("head.glyph-data-format") && u.push([52, 54]), r.tag === "cmap" && o.has("cmap.version") && u.push([0, 2]), r.tag === "OS/2" && (o.has("os2.weight") && u.push([4, 6]), o.has("os2.width") && u.push([6, 8]), o.has("os2.typo-linegap") && u.push([72, 74]));
 		for (let [e, t] of u) c.fill(0, e, t), l.fill(0, e, t);
-		Yw(c, l) || s.push(`Unapproved payload changes in ${r.tag}.`);
+		pT(c, l) || s.push(`Unapproved payload changes in ${r.tag}.`);
 	}
 	return {
 		failures: s,
 		removedTables: [...h]
 	};
 }
-function $w(e = {}) {
+function _T(e = {}) {
 	let { byteOffset: t, offset: n, ...r } = e;
 	return r;
 }
-function eT(e) {
+function vT(e) {
 	let t = /* @__PURE__ */ new Map();
 	for (let n of e.diagnostics?.issues ?? []) {
 		if (n.severity === "info") continue;
@@ -49743,14 +49876,14 @@ function eT(e) {
 			n.code,
 			n.faceIndex,
 			n.message,
-			YC($w(n.location))
+			pw(_T(n.location))
 		]);
 		t.set(e, (t.get(e) ?? 0) + 1);
 	}
 	return t;
 }
-function tT(e, t, n) {
-	let r = (e) => YC([e.id, $w(e.location)]), i = new Map((t.checks ?? []).map((e) => [r(e), e])), a = new Map((e.checks ?? []).map((e) => [r(e), e])), o = (e.checks ?? []).filter((e) => ["passed", "failed"].includes(e.outcome) && e.coverage !== "not-checked" && !n.includes(e.location?.table)).flatMap((e) => {
+function yT(e, t, n) {
+	let r = (e) => pw([e.id, _T(e.location)]), i = new Map((t.checks ?? []).map((e) => [r(e), e])), a = new Map((e.checks ?? []).map((e) => [r(e), e])), o = (e.checks ?? []).filter((e) => ["passed", "failed"].includes(e.outcome) && e.coverage !== "not-checked" && !n.includes(e.location?.table)).flatMap((e) => {
 		let t = i.get(r(e));
 		return t?.coverage === "complete" && ["passed", "failed"].includes(t.outcome) || t?.outcome === "skipped" && t.reasonCode === "not-applicable" || e.coverage === "partial" && t?.coverage === "partial" && ["passed", "failed"].includes(t.outcome) ? [] : [`Required check ${e.id} lost its executed coverage after repair.`];
 	});
@@ -49765,11 +49898,11 @@ function tT(e, t, n) {
 	}
 	return o;
 }
-async function nT(e, t, n = {}) {
-	let r = ww.get(t);
+async function bT(e, t, n = {}) {
+	let r = Hw.get(t);
 	if (!r) throw Error("Use an unmodified plan returned by FontFlux.planRepairs; deserialized or forged plans cannot execute.");
-	let i = Mw(e, r.options).slice();
-	if ($C(n.signal), !Yw(i, r.bytes)) throw Error("The repair plan is stale: the input changed. Inspect and plan again.");
+	let i = Xw(e, r.options).slice();
+	if (_w(n.signal), !pT(i, r.bytes)) throw Error("The repair plan is stale: the input changed. Inspect and plan again.");
 	for (let e of [
 		"format",
 		"faceIndex",
@@ -49777,29 +49910,29 @@ async function nT(e, t, n = {}) {
 		"profile",
 		"profileVersion"
 	]) if (n[e] !== void 0 && n[e] !== t[e]) throw Error(`The repair plan is stale: ${e} changed.`);
-	await ew(n, "application");
-	let a = r.wrapperOnly ? r.source.sfnt : Jw(r.source.sfnt, t.steps, r.options), o = ow(i, r.source, a, t.steps, r.options);
-	await ew(n, "verification");
-	let s = Hw(o, r.options), c = aw(o, t.format, r.options), l = r.wrapperOnly ? {
+	await vw(n, "application");
+	let a = r.wrapperOnly ? r.source.sfnt : fT(r.source.sfnt, t.steps, r.options), o = ww(i, r.source, a, t.steps, r.options);
+	await vw(n, "verification");
+	let s = oT(o, r.options), c = Cw(o, t.format, r.options), l = r.wrapperOnly ? {
 		failures: [],
 		removedTables: []
-	} : Qw(r.source.sfnt, c.sfnt, t.steps, r.options), u = l.failures;
-	u.push(...sw(i, o, r.source, t.steps, r.options)), Gy(s.diagnostics) && u.push("Candidate inspection was interrupted or incomplete; selected repair verification cannot pass."), u.push(...tT(r.report, s, l.removedTables));
+	} : gT(r.source.sfnt, c.sfnt, t.steps, r.options), u = l.failures;
+	u.push(...Tw(i, o, r.source, t.steps, r.options)), lb(s.diagnostics) && u.push("Candidate inspection was interrupted or incomplete; selected repair verification cannot pass."), u.push(...yT(r.report, s, l.removedTables));
 	let d = new Set(t.steps.filter((e) => !e.optional).flatMap((e) => e.codes));
 	for (let e of s.diagnostics?.issues ?? []) d.has(e.code) && u.push(`The targeted finding ${e.code} remains after repair.`);
-	let f = eT(r.report), p = eT(s), m = {
+	let f = vT(r.report), p = vT(s), m = {
 		resolved: 0,
 		introduced: 0,
 		remaining: 0
 	};
 	for (let [e, t] of f) m.resolved += Math.max(0, t - (p.get(e) ?? 0)), m.remaining += Math.min(t, p.get(e) ?? 0);
 	for (let [e, t] of p) m.introduced += Math.max(0, t - (f.get(e) ?? 0)), t > (f.get(e) ?? 0) && u.push(`New unapproved finding: ${JSON.parse(e)[3]}`);
-	t.steps.some((e) => e.id === "dsig.remove") && Pw(c.sfnt, r.options).entries?.some((e) => e.tag === "DSIG") && u.push("The selected digital signature removal did not occur.");
-	let h = u.length === 0, g = h ? await Uw(o) : null;
-	return $C(n.signal), Xw(e, r.bytes, r.options), {
+	t.steps.some((e) => e.id === "dsig.remove") && Qw(c.sfnt, r.options).entries?.some((e) => e.tag === "DSIG") && u.push("The selected digital signature removal did not occur.");
+	let h = u.length === 0, g = h ? await sT(o) : null;
+	return _w(n.signal), mT(e, r.bytes, r.options), {
 		state: h ? "verified" : "failed",
 		buffer: h ? o.buffer : null,
-		changed: h && !Yw(i, o),
+		changed: h && !pT(i, o),
 		findingChanges: m,
 		format: t.format,
 		faceIndex: t.faceIndex,
@@ -49813,7 +49946,7 @@ async function nT(e, t, n = {}) {
 		})).concat(t.effects.map((e) => ({
 			id: "container.preservation",
 			description: e
-		}))).concat(t.steps.some((e) => Iw(e.id)) ? [{
+		}))).concat(t.steps.some((e) => eT(e.id)) ? [{
 			id: "sfnt.rebuild-directory",
 			description: "Rebuilt table offsets, lengths, alignment, directory order, and search fields; retained payloads were independently compared."
 		}] : []),
@@ -49831,11 +49964,11 @@ async function nT(e, t, n = {}) {
 		outputFingerprint: g
 	};
 }
-function rT(e, t) {
+function xT(e, t) {
 	let n = e.issues.map((e, n) => ({
 		...e,
 		id: `${t}:${e.code}:${e.path ?? "$"}:${n}`,
-		checkId: Hy(e.code)?.checkId ?? "validation.unclassified",
+		checkId: ob(e.code)?.checkId ?? "validation.unclassified",
 		executionId: `validation.${t}`,
 		source: t,
 		location: { path: e.path ?? "$" },
@@ -49844,7 +49977,7 @@ function rT(e, t) {
 		evidence: { message: e.message }
 	}));
 	return {
-		...qr(n),
+		...Ci(n),
 		schemaVersion: 1,
 		source: t,
 		checks: [{
@@ -49861,7 +49994,7 @@ function rT(e, t) {
 		complete: !1
 	};
 }
-function iT(e, t) {
+function ST(e, t) {
 	if (!e?.diagnostics || !t?.diagnostics) return [];
 	let n = (e) => JSON.stringify([e.code, e.location?.table ?? null]), r = new Set(t.diagnostics.issues.filter((e) => e.severity !== "info").map(n)), i = new Set(t.checks.filter((e) => e.coverage === "complete").map((e) => e.id));
 	return e.diagnostics.issues.filter((e) => e.severity !== "info" && !r.has(n(e)) && i.has(e.executionId)).map((e) => ({
@@ -49872,8 +50005,8 @@ function iT(e, t) {
 		description: "The comparable output check ran and no longer reports this original finding. Import/resolution/serialization or project edits may account for it; no explicit repair was applied by preflight."
 	}));
 }
-async function aT(e, t = {}, n = null) {
-	KC(t);
+async function CT(e, t = {}, n = null) {
+	uw(t);
 	let r = ["Export may normalize directories, counts, bounds, and other derived data; this is not a semantic-preservation certificate.", "Output diagnostics do not execute an independent shaper or rasterizer."];
 	(t.format === "ttf" || t.format === "otf") && r.push("If outline technology changes, conversion can refit curves or remove technology-specific hints. This is not a lossless-repair guarantee.");
 	let i = {
@@ -49914,7 +50047,7 @@ async function aT(e, t = {}, n = null) {
 		error: null
 	};
 	if (n) {
-		let e = Hw(n.bytes, {
+		let e = oT(n.bytes, {
 			...n.options,
 			...t,
 			faceIndex: n.options?.faceIndex,
@@ -49930,7 +50063,7 @@ async function aT(e, t = {}, n = null) {
 			reason: "Retained original bytes are inspected independently of the current project."
 		};
 	}
-	let a = rT(Jr(e), "editable-project");
+	let a = xT(wi(e), "editable-project");
 	if (i.validation = a, i.stages[1] = {
 		id: "project",
 		status: a.valid ? "checked" : "failed",
@@ -49945,8 +50078,8 @@ async function aT(e, t = {}, n = null) {
 		error: "Export would invalidate an existing DSIG. Explicit signature removal or external re-signing is required."
 	};
 	try {
-		let n = structuredClone(e), r = typeof t.format == "string" ? t.format.toLowerCase() : t.format, o = ty(r === "ttf" ? Bt(n, "truetype") : r === "otf" ? Bt(n, "cff") : n), s = rT(ni(structuredClone(o)), "resolved-candidate");
-		if (i.validation = qr([...a.issues, ...s.issues]), i.stages[2] = {
+		let n = ni(e, structuredClone(e)), r = typeof t.format == "string" ? t.format.toLowerCase() : t.format, o = yy(r === "ttf" ? Bt(n, "truetype") : r === "otf" ? Bt(n, "cff") : n), s = xT(Mi(structuredClone(o)), "resolved-candidate");
+		if (i.validation = Ci([...a.issues, ...s.issues]), i.stages[2] = {
 			id: "resolved",
 			status: s.valid ? "checked" : "failed",
 			reasonCode: "detached-target-resolution",
@@ -49961,7 +50094,7 @@ async function aT(e, t = {}, n = null) {
 			...i,
 			error: "Resolved target validation failed."
 		};
-		let c = Qv(n, t), l = Hw(c, {
+		let c = gy(n, t), l = oT(c, {
 			...t,
 			faceIndex: void 0
 		});
@@ -49970,7 +50103,7 @@ async function aT(e, t = {}, n = null) {
 			status: l.diagnostics ? l.diagnostics.valid ? "checked" : "failed" : "unsupported",
 			reasonCode: "actual-emitted-bytes",
 			report: l
-		}, i.normalizations.push(...iT(i.stages[0].report, l)), l.diagnostics ? l.diagnostics.valid ? Gy(l.diagnostics) ? {
+		}, i.normalizations.push(...ST(i.stages[0].report, l)), l.diagnostics ? l.diagnostics.valid ? lb(l.diagnostics) ? {
 			...i,
 			state: "unsupported",
 			error: "Implemented output checks could not finish; the output cannot be verified."
@@ -50003,7 +50136,7 @@ async function aT(e, t = {}, n = null) {
 }
 //#endregion
 //#region src/validate/workflow-worker-runtime.js
-async function oT(e, t, n) {
+async function wT(e, t, n) {
 	let { operation: r, input: i, requests: a, serializedPlan: o, originalSource: s, options: c, entryURL: l } = e, u = 0, d = (e, n, r = "worker") => t({
 		type: "progress",
 		stage: e,
@@ -50036,7 +50169,10 @@ async function oT(e, t, n) {
 		let m;
 		if (r === "inspect") m = await f("decode-and-traversal", () => e.inspect(i, c));
 		else if (r === "preflight") {
-			let t = await f("project-snapshot", () => new e(i));
+			let t = await f("project-snapshot", () => {
+				let t = c.reopenImportedFace ? e.open(s.bytes, s.options).data : void 0;
+				return new e(i, t);
+			});
 			m = await f("preflight", () => t.preflight({
 				...c,
 				originalSource: s
@@ -50068,8 +50204,8 @@ async function oT(e, t, n) {
 }
 //#endregion
 //#region src/validate/workflow-cache.js
-var sT = /* @__PURE__ */ new WeakMap(), cT = new TextEncoder();
-function lT(e, t = /* @__PURE__ */ new Set(), n = 0) {
+var TT = /* @__PURE__ */ new WeakMap(), ET = new TextEncoder();
+function DT(e, t = /* @__PURE__ */ new Set(), n = 0) {
 	if (n > 128) throw RangeError("Fingerprint data exceeds nesting limit 128.");
 	if (e === void 0) return;
 	if (e === null || typeof e == "string" || typeof e == "boolean" || typeof e == "number" && Number.isFinite(e)) return JSON.stringify(e);
@@ -50077,9 +50213,9 @@ function lT(e, t = /* @__PURE__ */ new Set(), n = 0) {
 	if (t.has(e)) throw TypeError("Fingerprint data must not be cyclic.");
 	t.add(e);
 	let r;
-	return r = Array.isArray(e) ? `[${Array.from(e, (e) => lT(e, t, n + 1) ?? "null").join(",")}]` : `{${Object.keys(e).sort().filter((t) => e[t] !== void 0).map((r) => `${JSON.stringify(r)}:${lT(e[r], t, n + 1)}`).join(",")}}`, t.delete(e), r;
+	return r = Array.isArray(e) ? `[${Array.from(e, (e) => DT(e, t, n + 1) ?? "null").join(",")}]` : `{${Object.keys(e).sort().filter((t) => e[t] !== void 0).map((r) => `${JSON.stringify(r)}:${DT(e[r], t, n + 1)}`).join(",")}}`, t.delete(e), r;
 }
-async function uT(e) {
+async function OT(e) {
 	let t = globalThis.crypto?.subtle;
 	if (!t && typeof process < "u" && process.versions?.node && (t = (await import(
 		/* @vite-ignore */
@@ -50088,19 +50224,19 @@ async function uT(e) {
 	let n = await t.digest("SHA-256", e);
 	return Array.from(new Uint8Array(n), (e) => e.toString(16).padStart(2, "0")).join("");
 }
-function dT(e, t = {}) {
+function kT(e, t = {}) {
 	if (!e || e.schemaVersion !== 1 || typeof e.inputFingerprint != "string" || !/^[a-f0-9]{64}$/.test(e.inputFingerprint)) throw TypeError("Expected a serialized, source-fingerprinted core repair plan.");
-	let n = lT(e);
-	if (cT.encode(n).length > Z(t, "maxPlanBytes", 1048576)) throw RangeError("Reviewed repair plan exceeds maxPlanBytes.");
+	let n = DT(e);
+	if (ET.encode(n).length > Z(t, "maxPlanBytes", 1048576)) throw RangeError("Reviewed repair plan exceeds maxPlanBytes.");
 	return {
 		plan: JSON.parse(n),
 		text: n
 	};
 }
-async function fT(e, t = {}) {
-	return uT(cT.encode(dT(e, t).text));
+async function AT(e, t = {}) {
+	return OT(ET.encode(kT(e, t).text));
 }
-function pT(e, t = /* @__PURE__ */ new Set(), n = 0) {
+function jT(e, t = /* @__PURE__ */ new Set(), n = 0) {
 	if (n > 128) throw RangeError("Project exceeds nesting limit 128.");
 	if (e === void 0) return ["undefined"];
 	if (e === null) return ["null"];
@@ -50117,36 +50253,36 @@ function pT(e, t = /* @__PURE__ */ new Set(), n = 0) {
 	if (t.has(e)) throw TypeError("Project snapshots must not be cyclic.");
 	if (!Array.isArray(e) && ![Object.prototype, null].includes(Object.getPrototypeOf(e))) throw TypeError("Project snapshots require plain objects, arrays, dates or binary views.");
 	t.add(e);
-	let r = Array.isArray(e) ? ["array", Array.from(e, (e) => pT(e, t, n + 1))] : ["object", Object.keys(e).sort().map((r) => [r, pT(e[r], t, n + 1)])];
+	let r = Array.isArray(e) ? ["array", Array.from(e, (e) => jT(e, t, n + 1))] : ["object", Object.keys(e).sort().map((r) => [r, jT(e[r], t, n + 1)])];
 	return t.delete(e), r;
 }
-function mT(e, t = {}) {
-	let n = JSON.stringify(pT(e));
-	if (cT.encode(n).length > Z(t, "maxProjectBytes", 67108864)) throw RangeError("Detached project representation exceeds maxProjectBytes.");
+function MT(e, t = {}) {
+	let n = JSON.stringify(jT(e));
+	if (ET.encode(n).length > Z(t, "maxProjectBytes", 67108864)) throw RangeError("Detached project representation exceeds maxProjectBytes.");
 	return n;
 }
-function hT(e, t = {}) {
+function NT(e, t = {}) {
 	if (!e?.font || !Array.isArray(e.glyphs)) throw TypeError("preflightInWorker requires simplified project data.");
-	let n = mT(e, t);
+	let n = MT(e, t);
 	return {
 		data: structuredClone(e),
 		text: n
 	};
 }
-function gT(e) {
-	let t = sT.get(e);
+function PT(e) {
+	let t = TT.get(e);
 	if (!t) throw TypeError("Use a cache returned by createInspectionCache().");
 	return t;
 }
-function _T(e, t, n = !1) {
+function FT(e, t, n = !1) {
 	let r = e.entries.get(t);
 	r && (e.entries.delete(t), e.bytes -= r.bytes, n && e.evictions++);
 }
-function vT(e) {
+function IT(e) {
 	let t = performance.now();
-	for (let [n, r] of e.entries) t - r.created >= e.ttlMs && _T(e, n, !0);
+	for (let [n, r] of e.entries) t - r.created >= e.ttlMs && FT(e, n, !0);
 }
-function yT(e = {}) {
+function LT(e = {}) {
 	let t = {
 		maxEntries: Z(e, "maxEntries", 4),
 		maxBytes: Z(e, "maxBytes", 16777216),
@@ -50163,7 +50299,7 @@ function yT(e = {}) {
 			t.entries.clear(), t.bytes = 0, t.generation++;
 		},
 		get stats() {
-			return vT(t), Object.freeze({
+			return IT(t), Object.freeze({
 				entries: t.entries.size,
 				payloadBytes: t.bytes,
 				maxEntries: t.maxEntries,
@@ -50176,15 +50312,15 @@ function yT(e = {}) {
 			});
 		}
 	});
-	return sT.set(n, t), n;
+	return TT.set(n, t), n;
 }
-async function bT(e, t, n, r) {
-	gT(e);
-	let i = lT(r);
-	if (cT.encode(i).length > 1048576) throw RangeError("Cached inspection options exceed one MiB.");
-	let [a, o] = await Promise.all([uT(t), uT(cT.encode(i))]);
+async function RT(e, t, n, r) {
+	PT(e);
+	let i = DT(r);
+	if (ET.encode(i).length > 1048576) throw RangeError("Cached inspection options exceed one MiB.");
+	let [a, o] = await Promise.all([OT(t), OT(ET.encode(i))]);
 	return {
-		key: await uT(cT.encode(JSON.stringify([
+		key: await OT(ET.encode(JSON.stringify([
 			1,
 			a,
 			o,
@@ -50195,9 +50331,9 @@ async function bT(e, t, n, r) {
 		entryURL: n
 	};
 }
-function xT(e, t) {
-	let n = gT(e);
-	vT(n);
+function zT(e, t) {
+	let n = PT(e);
+	IT(n);
 	let r = n.entries.get(t.key);
 	return r ? (n.hits++, n.entries.delete(t.key), n.entries.set(t.key, r), {
 		generation: n.generation,
@@ -50211,19 +50347,19 @@ function xT(e, t) {
 		report: null
 	});
 }
-function ST(e, t, n, r) {
-	let i = gT(e);
+function BT(e, t, n, r) {
+	let i = PT(e);
 	if (r !== i.generation) return {
 		stored: !1,
 		reason: "cache-cleared-during-inspection"
 	};
-	let a = structuredClone(n), o = JSON.stringify(a), s = cT.encode(o).length + cT.encode(t.key).length;
+	let a = structuredClone(n), o = JSON.stringify(a), s = ET.encode(o).length + ET.encode(t.key).length;
 	if (s > i.maxBytes) return {
 		stored: !1,
 		reason: "report-exceeds-cache-maxBytes",
 		payloadBytes: s
 	};
-	for (vT(i), _T(i, t.key); i.entries.size >= i.maxEntries || i.bytes + s > i.maxBytes;) _T(i, i.entries.keys().next().value, !0);
+	for (IT(i), FT(i, t.key); i.entries.size >= i.maxEntries || i.bytes + s > i.maxBytes;) FT(i, i.entries.keys().next().value, !0);
 	let c = (/* @__PURE__ */ new Date()).toISOString();
 	return i.entries.set(t.key, {
 		report: a,
@@ -50239,7 +50375,7 @@ function ST(e, t, n, r) {
 }
 //#endregion
 //#region src/validate/workflow-worker.js
-var CT = `
+var VT = `
 let send, listen;
 if (typeof process !== 'undefined' && process.versions?.node) {
 	const { parentPort } = await import('node:worker_threads');
@@ -50249,43 +50385,43 @@ if (typeof process !== 'undefined' && process.versions?.node) {
 	send = (message) => self.postMessage(message);
 	listen = (handler) => { self.onmessage = (event) => handler(event.data); };
 }
-const handle = (${oT.toString()});
+const handle = (${wT.toString()});
 listen((message) => handle(message, send, async (entryURL) => {
 	const module = await import(entryURL);
 	return module.FontFlux ?? module.default;
 }));
 `;
-function wT(e, t) {
+function HT(e, t) {
 	let n = Error(e, t ? { cause: t } : void 0);
 	return n.name = "QualityWorkerError", n;
 }
-function TT(e) {
-	let t = wT(`Font quality operation exceeded maxDurationMs (${e}); no result committed.`);
+function UT(e) {
+	let t = HT(`Font quality operation exceeded maxDurationMs (${e}); no result committed.`);
 	return t.code = "QUALITY_WORKER_DEADLINE", t;
 }
-function ET(e, t, n, r) {
+function WT(e, t, n, r) {
 	return new Promise((i, a) => {
 		let o = !1, s = (e, s) => {
-			o || (o = !0, clearTimeout(l), t?.removeEventListener("abort", c), !e && performance.now() >= n && (e = TT(r)), e ? a(e) : i(s));
-		}, c = () => s(pw()), l = setTimeout(() => s(TT(r)), Math.max(0, n - performance.now()));
+			o || (o = !0, clearTimeout(l), t?.removeEventListener("abort", c), !e && performance.now() >= n && (e = UT(r)), e ? a(e) : i(s));
+		}, c = () => s(jw()), l = setTimeout(() => s(UT(r)), Math.max(0, n - performance.now()));
 		t?.addEventListener("abort", c, { once: !0 }), t?.aborted && c(), Promise.resolve(e).then((e) => s(null, e), (e) => s(e));
 	});
 }
-function DT(e, t) {
+function GT(e, t) {
 	try {
 		let n = e instanceof ArrayBuffer ? new Uint8Array(e) : new Uint8Array(e.buffer, e.byteOffset, e.byteLength), r = new Uint8Array(t);
 		if (n.length !== r.length) throw Error("Source byte length changed.");
 		for (let e = 0; e < n.length; e++) if (n[e] !== r[e]) throw Error("Source bytes changed.");
 	} catch (e) {
-		let t = wT("Caller input changed during quality execution; stale result discarded.", e);
+		let t = HT("Caller input changed during quality execution; stale result discarded.", e);
 		throw t.code = "QUALITY_WORKER_STALE_INPUT", t;
 	}
 }
-function OT(e) {
-	let t = wT(e);
+function KT(e) {
+	let t = HT(e);
 	return t.code = "QUALITY_WORKER_STALE_PLAN", t;
 }
-async function kT(e, t, n = {}) {
+async function qT(e, t, n = {}) {
 	let r = performance.now();
 	if (![
 		"inspect",
@@ -50295,7 +50431,7 @@ async function kT(e, t, n = {}) {
 		"preflight"
 	].includes(e)) throw TypeError("Unknown worker operation.");
 	let { entryURL: i, browserWorkerFactory: a, signal: o, onProgress: s, requests: c, maxDurationMs: l = 3e4, workerResourceLimits: u, cache: d, serializedPlan: f, reviewedPlanFingerprint: p, reviewedEntryURL: m, maxPlanBytes: h, originalSource: g, maxProjectBytes: _, ...v } = n, y = r + l;
-	if (o?.aborted) throw pw();
+	if (o?.aborted) throw jw();
 	if (d !== void 0 && e !== "inspect") throw TypeError("Inspection cache cannot be used for planning or repair.");
 	if (e === "apply" && c !== void 0) throw TypeError("Apply uses the reviewed serialized plan, never replacement requests.");
 	if (s !== void 0 && typeof s != "function") throw TypeError("onProgress must be a function.");
@@ -50311,47 +50447,47 @@ async function kT(e, t, n = {}) {
 		"http:",
 		"https:"
 	].includes(b.protocol)) throw TypeError("entryURL must use file, http or https.");
-	let x = e === "preflight" ? hT(t, { maxProjectBytes: _ }) : null, S = x ? x.data : cw(t, n).buffer, C, w, T, E;
+	let x = e === "preflight" ? NT(t, { maxProjectBytes: _ }) : null, S = x ? x.data : Ew(t, n).buffer, C, w, T, E;
 	if (x) {
 		if (g !== void 0) {
 			if (!g || !g.bytes) throw TypeError("originalSource requires bytes and optional import options.");
-			w = mT(g.options ?? {}, { maxProjectBytes: _ }), C = {
-				bytes: cw(g.bytes, n).buffer,
+			w = MT(g.options ?? {}, { maxProjectBytes: _ }), C = {
+				bytes: Ew(g.bytes, n).buffer,
 				options: structuredClone(g.options ?? {})
 			};
 		}
-		[T, E] = await ET(Promise.all([uT(new TextEncoder().encode(x.text)), C ? uT(C.bytes) : Promise.resolve(null)]), o, y, l);
+		[T, E] = await WT(Promise.all([OT(new TextEncoder().encode(x.text)), C ? OT(C.bytes) : Promise.resolve(null)]), o, y, l);
 	}
 	let D = () => {
 		if (!x) {
-			DT(t, S);
+			GT(t, S);
 			return;
 		}
 		try {
-			if (mT(t, { maxProjectBytes: _ }) !== x.text) throw Error("Project contents changed.");
+			if (MT(t, { maxProjectBytes: _ }) !== x.text) throw Error("Project contents changed.");
 		} catch (e) {
-			let t = wT("Caller project changed during preflight; stale candidate discarded.", e);
+			let t = HT("Caller project changed during preflight; stale candidate discarded.", e);
 			throw t.code = "QUALITY_WORKER_STALE_PROJECT", t;
 		}
 		if (C || n.originalSource !== g) try {
-			if (n.originalSource !== g || mT(g.options ?? {}, { maxProjectBytes: _ }) !== w) throw Error("Original source/options changed.");
-			DT(g.bytes, C.bytes);
+			if (n.originalSource !== g || MT(g.options ?? {}, { maxProjectBytes: _ }) !== w) throw Error("Original source/options changed.");
+			GT(g.bytes, C.bytes);
 		} catch (e) {
-			let t = wT("Retained original source changed during preflight; stale candidate discarded.", e);
+			let t = HT("Retained original source changed during preflight; stale candidate discarded.", e);
 			throw t.code = "QUALITY_WORKER_STALE_SOURCE", t;
 		}
-	}, O, ee;
+	}, O, k;
 	if (e === "apply") {
 		if (typeof p != "string" || !/^[a-f0-9]{64}$/.test(p)) throw TypeError("Applying a serialized plan requires its persisted reviewedPlanFingerprint.");
-		if (m !== void 0 && m !== b.href) throw OT("The reviewed public entry URL changed.");
-		O = dT(f, { maxPlanBytes: h });
-		let [e, t] = await ET(Promise.all([fT(O.plan, { maxPlanBytes: h }), uT(S)]), o, y, l);
-		if (ee = e, e !== p) throw OT("Reviewed repair plan content changed; review the new plan explicitly.");
-		if (t !== O.plan.inputFingerprint) throw OT("Reviewed plan input fingerprint does not match the current source.");
+		if (m !== void 0 && m !== b.href) throw KT("The reviewed public entry URL changed.");
+		O = kT(f, { maxPlanBytes: h });
+		let [e, t] = await WT(Promise.all([AT(O.plan, { maxPlanBytes: h }), OT(S)]), o, y, l);
+		if (k = e, e !== p) throw KT("Reviewed repair plan content changed; review the new plan explicitly.");
+		if (t !== O.plan.inputFingerprint) throw KT("Reviewed plan input fingerprint does not match the current source.");
 	}
-	let te;
+	let ee;
 	try {
-		te = structuredClone({
+		ee = structuredClone({
 			operation: e,
 			input: S,
 			requests: c,
@@ -50361,26 +50497,26 @@ async function kT(e, t, n = {}) {
 			entryURL: b.href
 		});
 	} catch (e) {
-		throw wT("Worker options/requests must be structured-cloneable (callbacks belong in onProgress).", e);
+		throw HT("Worker options/requests must be structured-cloneable (callbacks belong in onProgress).", e);
 	}
-	let ne, k;
-	if (d !== void 0 && (ne = await ET(bT(d, S, b.href, {
-		options: te.options,
+	let te, ne;
+	if (d !== void 0 && (te = await WT(RT(d, S, b.href, {
+		options: ee.options,
 		maxDurationMs: l,
 		workerResourceLimits: u
-	}), o, y, l), k = xT(d, ne), k.report)) {
-		if (await ET(Promise.resolve().then(() => s?.({
+	}), o, y, l), ne = zT(d, te), ne.report)) {
+		if (await WT(Promise.resolve().then(() => s?.({
 			operation: e,
 			stage: "cache",
 			status: "hit",
 			origin: "cache",
 			sequence: 0
-		})), o, y, l), D(), performance.now() >= y) throw TT(l);
+		})), o, y, l), D(), performance.now() >= y) throw UT(l);
 		return {
-			...k.report,
+			...ne.report,
 			cache: {
-				...ne,
-				...k.provenance,
+				...te,
+				...ne.provenance,
 				status: "hit",
 				workerStarted: !1,
 				fingerprintFreshlyComputed: !0
@@ -50389,16 +50525,16 @@ async function kT(e, t, n = {}) {
 	}
 	let re = typeof process < "u" && !!process.versions?.node, A;
 	if (re) try {
-		({Worker: A} = await ET(import(
+		({Worker: A} = await WT(import(
 			/* @vite-ignore */
 			"node:worker_threads"
 ), o, y, l));
 	} catch (e) {
-		throw e.name === "AbortError" || e.code === "QUALITY_WORKER_DEADLINE" ? e : wT("Node worker_threads is unavailable; no main-thread fallback was run.", e);
+		throw e.name === "AbortError" || e.code === "QUALITY_WORKER_DEADLINE" ? e : HT("Node worker_threads is unavailable; no main-thread fallback was run.", e);
 	}
 	else {
 		if (A = globalThis.Worker, a !== void 0 && typeof a != "function") throw TypeError("browserWorkerFactory must synchronously return a new dedicated Worker.");
-		if (a === void 0 && (typeof A != "function" || typeof globalThis.Blob != "function" || !globalThis.URL?.createObjectURL)) throw wT("Module workers are unavailable; no main-thread fallback was run.");
+		if (a === void 0 && (typeof A != "function" || typeof globalThis.Blob != "function" || !globalThis.URL?.createObjectURL)) throw HT("Module workers are unavailable; no main-thread fallback was run.");
 		if (u !== void 0) throw TypeError("workerResourceLimits are Node VM limits, not browser resource caps.");
 	}
 	if (u !== void 0) {
@@ -50409,8 +50545,8 @@ async function kT(e, t, n = {}) {
 			"stackSizeMb"
 		].includes(e) || !Number.isFinite(t) || t <= 0) throw RangeError(`Invalid worker resource limit ${e}.`);
 	}
-	if (o?.aborted) throw pw();
-	if (performance.now() >= y) throw TT(l);
+	if (o?.aborted) throw jw();
+	if (performance.now() >= y) throw UT(l);
 	let ie = await new Promise((t, n) => {
 		let r, i, c, d = !1, f = !1, p = Promise.resolve(), m = async () => {
 			clearTimeout(c), o?.removeEventListener("abort", g);
@@ -50421,19 +50557,19 @@ async function kT(e, t, n = {}) {
 			}
 		}, h = (e, r) => {
 			d || (d = !0, m().then(() => e ? n(e) : t(r), (t) => n(e || t)));
-		}, g = () => h(pw());
-		c = setTimeout(() => h(TT(l)), Math.max(0, y - performance.now()));
+		}, g = () => h(jw());
+		c = setTimeout(() => h(UT(l)), Math.max(0, y - performance.now()));
 		try {
-			if (re) r = new A(new URL(`data:text/javascript,${encodeURIComponent(CT)}`), {
+			if (re) r = new A(new URL(`data:text/javascript,${encodeURIComponent(VT)}`), {
 				type: "module",
 				resourceLimits: u,
 				execArgv: process.execArgv.filter((e) => !e.startsWith("--input-type"))
 			});
 			else if (a !== void 0) {
 				if (r = a(), !r || typeof r.postMessage != "function" || typeof r.terminate != "function") throw TypeError("browserWorkerFactory must synchronously return a new dedicated Worker.");
-			} else i = URL.createObjectURL(new Blob([CT], { type: "text/javascript" })), r = new A(i, { type: "module" });
-			if (o?.aborted) throw pw();
-			if (performance.now() >= y) throw TT(l);
+			} else i = URL.createObjectURL(new Blob([VT], { type: "text/javascript" })), r = new A(i, { type: "module" });
+			if (o?.aborted) throw jw();
+			if (performance.now() >= y) throw UT(l);
 			let t = (t) => {
 				if (!d) {
 					if (t.type === "progress") {
@@ -50453,7 +50589,7 @@ async function kT(e, t, n = {}) {
 					} else t.type === "result" && (f = !0, p.then(() => {
 						if (!d) {
 							if (o?.aborted) {
-								h(pw());
+								h(jw());
 								return;
 							}
 							h(null, t.result);
@@ -50461,15 +50597,15 @@ async function kT(e, t, n = {}) {
 					}));
 				}
 			};
-			re ? (r.on("message", t), r.once("error", (e) => h(wT("Font quality worker failed; no main-thread fallback was run.", e))), r.once("exit", (e) => {
-				!d && !f && h(wT(`Font quality worker exited without a result (code ${e}).`));
-			})) : (r.onmessage = (e) => t(e.data), r.onerror = (e) => h(wT(`Module worker unavailable or failed (CSP/import): ${e.message || "unknown error"}.`)), r.onmessageerror = () => h(wT("Worker result could not be deserialized."))), o?.addEventListener("abort", g, { once: !0 }), o?.aborted ? h(pw()) : r.postMessage(te);
+			re ? (r.on("message", t), r.once("error", (e) => h(HT("Font quality worker failed; no main-thread fallback was run.", e))), r.once("exit", (e) => {
+				!d && !f && h(HT(`Font quality worker exited without a result (code ${e}).`));
+			})) : (r.onmessage = (e) => t(e.data), r.onerror = (e) => h(HT(`Module worker unavailable or failed (CSP/import): ${e.message || "unknown error"}.`)), r.onmessageerror = () => h(HT("Worker result could not be deserialized."))), o?.addEventListener("abort", g, { once: !0 }), o?.aborted ? h(jw()) : r.postMessage(ee);
 		} catch (e) {
-			h(e?.name === "AbortError" || e?.code === "QUALITY_WORKER_DEADLINE" ? e : wT("Could not start module worker (availability/CSP/clone failure); no fallback was run.", e));
+			h(e?.name === "AbortError" || e?.code === "QUALITY_WORKER_DEADLINE" ? e : HT("Could not start module worker (availability/CSP/clone failure); no fallback was run.", e));
 		}
 	});
-	if (o?.aborted) throw pw();
-	if (performance.now() >= y || (D(), performance.now() >= y)) throw TT(l);
+	if (o?.aborted) throw jw();
+	if (performance.now() >= y || (D(), performance.now() >= y)) throw UT(l);
 	if (x) return {
 		...ie,
 		worker: {
@@ -50481,8 +50617,8 @@ async function kT(e, t, n = {}) {
 		}
 	};
 	if (e === "plan") {
-		let e = dT(ie, { maxPlanBytes: h }).plan, n = await ET(fT(e, { maxPlanBytes: h }), o, y, l);
-		return DT(t, S), {
+		let e = kT(ie, { maxPlanBytes: h }).plan, n = await WT(AT(e, { maxPlanBytes: h }), o, y, l);
+		return GT(t, S), {
 			schemaVersion: 1,
 			kind: "repair-review",
 			inputFingerprint: e.inputFingerprint,
@@ -50492,23 +50628,23 @@ async function kT(e, t, n = {}) {
 		};
 	}
 	if (e === "apply") {
-		if (await ET(fT(f, { maxPlanBytes: h }), o, y, l) !== ee) throw OT("Caller changed the reviewed plan during execution; candidate discarded.");
-		return DT(t, S), {
+		if (await WT(AT(f, { maxPlanBytes: h }), o, y, l) !== k) throw KT("Caller changed the reviewed plan during execution; candidate discarded.");
+		return GT(t, S), {
 			...ie,
 			review: {
 				operation: "resume-and-apply",
 				inputFingerprint: O.plan.inputFingerprint,
-				planFingerprint: ee,
+				planFingerprint: k,
 				entryURL: b.href
 			}
 		};
 	}
 	if (d !== void 0) {
-		let e = ST(d, ne, ie, k.generation);
+		let e = BT(d, te, ie, ne.generation);
 		return {
 			...ie,
 			cache: {
-				...ne,
+				...te,
 				...e,
 				status: "miss",
 				workerStarted: !0,
@@ -50518,39 +50654,39 @@ async function kT(e, t, n = {}) {
 	}
 	return ie;
 }
-function AT(e, t = {}) {
-	return kT("inspect", e, t);
+function JT(e, t = {}) {
+	return qT("inspect", e, t);
 }
-function jT(e, t, n = {}) {
-	return kT("repair", e, {
+function YT(e, t, n = {}) {
+	return qT("repair", e, {
 		...n,
 		requests: t
 	});
 }
-function MT(e, t, n = {}) {
-	return kT("plan", e, {
+function XT(e, t, n = {}) {
+	return qT("plan", e, {
 		...n,
 		requests: t
 	});
 }
-async function NT(e, t, n = {}) {
+async function ZT(e, t, n = {}) {
 	let r = t?.kind === "repair-review" ? t : null, i = r?.plan ?? t, a = n.reviewedPlanFingerprint ?? r?.planFingerprint;
-	if (r && (r.schemaVersion !== 1 || r.inputFingerprint !== i?.inputFingerprint || n.reviewedPlanFingerprint !== void 0 && n.reviewedPlanFingerprint !== r.planFingerprint)) throw OT("Repair review envelope fingerprints are inconsistent.");
-	let o = r?.entryURL, s = await kT("apply", e, {
+	if (r && (r.schemaVersion !== 1 || r.inputFingerprint !== i?.inputFingerprint || n.reviewedPlanFingerprint !== void 0 && n.reviewedPlanFingerprint !== r.planFingerprint)) throw KT("Repair review envelope fingerprints are inconsistent.");
+	let o = r?.entryURL, s = await qT("apply", e, {
 		...n,
 		serializedPlan: i,
 		reviewedPlanFingerprint: a,
 		reviewedEntryURL: o
 	});
-	if (r && (r.plan !== i || r.planFingerprint !== a || r.entryURL !== o || r.inputFingerprint !== i.inputFingerprint)) throw OT("Caller replaced the review envelope during execution; candidate discarded.");
+	if (r && (r.plan !== i || r.planFingerprint !== a || r.entryURL !== o || r.inputFingerprint !== i.inputFingerprint)) throw KT("Caller replaced the review envelope during execution; candidate discarded.");
 	return s;
 }
-function PT(e, t = {}) {
-	return kT("preflight", e, t);
+function QT(e, t = {}) {
+	return qT("preflight", e, t);
 }
 //#endregion
 //#region src/validate/workflow-source.js
-var FT = [
+var $T = [
 	"x",
 	"y",
 	"x1",
@@ -50558,7 +50694,7 @@ var FT = [
 	"x2",
 	"y2"
 ];
-function IT(e, t) {
+function eE(e, t) {
 	return {
 		contours: (e.contours || []).map((e) => e.map((e) => e.type ?? (e.onCurve ? "on" : "off"))),
 		components: (e.components || []).map((e) => ({
@@ -50567,7 +50703,7 @@ function IT(e, t) {
 		}))
 	};
 }
-function LT(e) {
+function tE(e) {
 	let t = 0;
 	for (let n = 0; n < e.length; n++) {
 		let r = e[n], i = e[(n + 1) % e.length];
@@ -50575,7 +50711,7 @@ function LT(e) {
 	}
 	return t / 2;
 }
-function RT(e, t, n, r, i) {
+function nE(e, t, n, r, i) {
 	let a = t.contours || [], o = [];
 	for (let [t, s] of a.entries()) {
 		i.tick(s.length + 1);
@@ -50622,7 +50758,7 @@ function RT(e, t, n, r, i) {
 			pointIndex: t
 		}, "warning", { heuristic: !0 });
 		if (d) {
-			let t = LT(l);
+			let t = tE(l);
 			e.contours.push({
 				...a,
 				signedArea: t,
@@ -50652,17 +50788,17 @@ function RT(e, t, n, r, i) {
 	}
 	t.charString && !t.contours && Q(e, "OUTLINE_SOURCE_UNAVAILABLE", "Raw charstring has no supplied editable contours; source geometry was not reconstructed.", n, "info");
 }
-function zT(e, t = {}) {
+function rE(e, t = {}) {
 	if (!Array.isArray(e) || !e.length) throw TypeError("Supply a nonempty array of identified source projects.");
 	if (e.length > Z(t, "maxMasters", 32)) throw RangeError("Sources exceed maxMasters.");
 	let n = t.tinyArea ?? 1;
 	if (!Number.isFinite(n) || n < 0) throw RangeError("tinyArea must be finite and nonnegative.");
-	let r = uw("source-quality"), i = fw(t), a = /* @__PURE__ */ new Set();
+	let r = Ow("source-quality"), i = Aw(t), a = /* @__PURE__ */ new Set();
 	r.contours = [], r.masters = [];
 	let o = e.map((e, o) => {
 		if (!e?.id || typeof e.id != "string" || a.has(e.id)) throw TypeError("Source IDs must be unique nonempty strings.");
 		a.add(e.id);
-		let s = lw(e.input, t), c = /* @__PURE__ */ new Map();
+		let s = Dw(e.input, t), c = /* @__PURE__ */ new Map();
 		for (let [t, a] of s.glyphs.entries()) {
 			i.tick();
 			let s = {
@@ -50672,7 +50808,7 @@ function zT(e, t = {}) {
 				glyphName: a.name ?? null
 			};
 			if (!a.name || c.has(a.name)) throw TypeError("Source comparison requires unique explicit glyph names in every master.");
-			c.set(a.name, a), RT(r, a, s, { tinyArea: n }, i);
+			c.set(a.name, a), nE(r, a, s, { tinyArea: n }, i);
 		}
 		return r.masters.push({
 			id: e.id,
@@ -50692,8 +50828,8 @@ function zT(e, t = {}) {
 			Q(r, "SOURCE_MASTER_GLYPH_MISSING", "Glyph is absent from one or more supplied masters.", { glyphName: e }, "warning", { missingMasters: o.filter((t) => !t.glyphs.has(e)).map((e) => e.id) });
 			continue;
 		}
-		let t = JSON.stringify(IT(o[0].glyphs.get(e), o[0].data.glyphs));
-		o.some((n) => JSON.stringify(IT(n.glyphs.get(e), n.data.glyphs)) !== t) ? Q(r, "SOURCE_MASTER_TOPOLOGY_MISMATCH", "Point/command topology or component identity differs between masters.", { glyphName: e }, "warning", { affectedMasters: o.map((e) => e.id) }) : s.add(e);
+		let t = JSON.stringify(eE(o[0].glyphs.get(e), o[0].data.glyphs));
+		o.some((n) => JSON.stringify(eE(n.glyphs.get(e), n.data.glyphs)) !== t) ? Q(r, "SOURCE_MASTER_TOPOLOGY_MISMATCH", "Point/command topology or component identity differs between masters.", { glyphName: e }, "warning", { affectedMasters: o.map((e) => e.id) }) : s.add(e);
 	}
 	for (let e of o.slice(1)) e.data.font.unitsPerEm !== o[0].data.font.unitsPerEm && Q(r, "SOURCE_MASTER_UPEM_MISMATCH", "Master unitsPerEm differs; no automatic rescaling was performed.", { masterId: e.id });
 	o.length === 1 && Q(r, "SOURCE_MASTERS_UNAVAILABLE", "One input cannot establish master compatibility or interpolation behavior.", {}, "info"), r.samples = [];
@@ -50716,10 +50852,10 @@ function zT(e, t = {}) {
 				}, "info");
 				continue;
 			}
-			RT(r, { contours: (s.contours || []).map((e, n) => e.map((e, r) => {
+			nE(r, { contours: (s.contours || []).map((e, n) => e.map((e, r) => {
 				i.tick();
 				let s = { ...e };
-				for (let i of FT) i in e && (s[i] = o.reduce((e, o, s) => e + t[s] * o.glyphs.get(a).contours[n][r][i], 0));
+				for (let i of $T) i in e && (s[i] = o.reduce((e, o, s) => e + t[s] * o.glyphs.get(a).contours[n][r][i], 0));
 				return s;
 			})) }, {
 				sampleIndex: e,
@@ -50753,17 +50889,17 @@ function zT(e, t = {}) {
 		domain: "contour-union-repair",
 		status: "unsupported",
 		reason: "No topology-changing operation is offered; use source tools with explicit tolerance, hint and variation-loss analysis."
-	}), r.work = i.used, r.limitations.push("Winding, tiny-area and overlap evidence are heuristics, not specification failures. No geometry, hints or metrics are modified."), dw(r);
+	}), r.work = i.used, r.limitations.push("Winding, tiny-area and overlap evidence are heuristics, not specification failures. No geometry, hints or metrics are modified."), kw(r);
 }
 //#endregion
 //#region src/validate/quality-workflows.js
-function BT(e) {
+function iE(e) {
 	let t = e.family;
 	if (!t || typeof t.id != "string" || !t.id.trim() || typeof t.profile != "string" || !t.profile.trim()) throw TypeError("Declare family.id and family.profile explicitly.");
 	if (t.expectedMembers !== void 0 && (!Array.isArray(t.expectedMembers) || t.expectedMembers.some((e) => typeof e != "string"))) throw TypeError("family.expectedMembers must contain member IDs.");
 	return t;
 }
-function VT(e, t) {
+function aE(e, t) {
 	if (!Array.isArray(e) || !e.length) throw TypeError("Supply a nonempty array of explicitly identified family members.");
 	if (e.length > Z(t, "maxMembers", 128)) throw RangeError("Family exceeds maxMembers.");
 	let n = /* @__PURE__ */ new Set(), r = 0, i = Z(t, "maxTotalInputBytes", 268435456);
@@ -50778,18 +50914,18 @@ function VT(e, t) {
 			id: e.id,
 			inputIndex: a,
 			faceIndex: e.faceIndex,
-			data: lw(e.input, o)
+			data: Dw(e.input, o)
 		};
 	});
 }
-function HT(e) {
+function oE(e) {
 	return {
 		inputIndex: e.inputIndex,
 		memberId: e.id,
 		...e.faceIndex === void 0 ? {} : { faceIndex: e.faceIndex }
 	};
 }
-function UT(e) {
+function sE(e) {
 	return (e.axes || []).map(({ tag: e, min: t, default: n, max: r }) => ({
 		tag: e,
 		min: t,
@@ -50797,10 +50933,10 @@ function UT(e) {
 		max: r
 	})).sort((e, t) => e.tag.localeCompare(t.tag));
 }
-function WT(e, t = {}) {
-	let n = BT(t), r = VT(e, t), i = uw("family");
+function cE(e, t = {}) {
+	let n = iE(t), r = aE(e, t), i = Ow("family");
 	i.family = structuredClone(n), i.members = r.map((e) => ({
-		...HT(e),
+		...oE(e),
 		variable: !!e.data.axes?.length
 	}));
 	let a = n.policy ?? {}, o = new Set(r.map((e) => e.id));
@@ -50808,7 +50944,7 @@ function WT(e, t = {}) {
 	for (let e of n.expectedMembers || []) o.has(e) || Q(i, "FAMILY_MEMBER_MISSING", `Expected family member ${e} is absent.`, { memberId: e });
 	let s = /* @__PURE__ */ new Map(), c = /* @__PURE__ */ new Map();
 	for (let e of r) {
-		let { font: t } = e.data, n = HT(e);
+		let { font: t } = e.data, n = oE(e);
 		for (let [r, a, o] of [[
 			"postScriptName",
 			s,
@@ -50912,8 +51048,8 @@ function WT(e, t = {}) {
 	}, "FAMILY_METRIC_DIFFERENCE", !(a.allowDifferences || []).includes("verticalMetrics"));
 	let u = r.filter((e) => e.data.axes?.length);
 	if (u.length > 1) {
-		let e = JSON.stringify(UT(u[0].data));
-		for (let t of u.slice(1)) JSON.stringify(UT(t.data)) !== e && Q(i, "FAMILY_AXIS_CONVENTION_DIFFERENCE", "Variable members use different axis tags/ranges/defaults.", HT(t), (a.allowDifferences || []).includes("axes") ? "info" : "warning", { affectedMembers: [u[0].id, t.id] });
+		let e = JSON.stringify(sE(u[0].data));
+		for (let t of u.slice(1)) JSON.stringify(sE(t.data)) !== e && Q(i, "FAMILY_AXIS_CONVENTION_DIFFERENCE", "Variable members use different axis tags/ranges/defaults.", oE(t), (a.allowDifferences || []).includes("axes") ? "info" : "warning", { affectedMembers: [u[0].id, t.id] });
 	}
 	return i.coverage.push({
 		domain: "declared-family-metadata",
@@ -50927,17 +51063,17 @@ function WT(e, t = {}) {
 		domain: "localized-names-and-shaping",
 		status: "unsupported",
 		reason: "Comparison uses simplified preferred names; no language-specific shaping or localized naming certification."
-	}), dw(i);
+	}), kw(i);
 }
-async function GT(e, t, n = {}, r) {
-	if (BT(n), !r?.planRepairs || !r?.applyRepairs) throw TypeError("A core planRepairs/applyRepairs adapter is required.");
+async function lE(e, t, n = {}, r) {
+	if (iE(n), !r?.planRepairs || !r?.applyRepairs) throw TypeError("A core planRepairs/applyRepairs adapter is required.");
 	if (!Array.isArray(e) || !e.length || e.length > Z(n, "maxMembers", 128)) throw TypeError("Supply a bounded nonempty family member array.");
 	if (!t || typeof t != "object") throw TypeError("Supply repair requests keyed by member ID.");
 	let i = /* @__PURE__ */ new Set(), a = 0, o = Z(n, "maxTotalInputBytes", 268435456), { signal: s, family: c, onProgress: l, ...u } = n, d = e.map((e) => {
 		if (typeof e.id != "string" || !e.id || i.has(e.id)) throw TypeError("Family member IDs must be unique.");
 		if (e.faceIndex !== void 0) throw TypeError("Family repair requires standalone members; extract collection faces explicitly.");
 		if (i.add(e.id), a += e.input?.byteLength ?? 0, a > o) throw RangeError("Family exceeds maxTotalInputBytes.");
-		let t = cw(e.input, n);
+		let t = Ew(e.input, n);
 		return {
 			id: e.id,
 			source: e.input,
@@ -50947,7 +51083,7 @@ async function GT(e, t, n = {}, r) {
 	});
 	for (let e of Object.keys(t)) if (!i.has(e)) throw TypeError(`Repair requests reference unknown member ${e}.`);
 	let f = () => {
-		if (s?.aborted) throw pw();
+		if (s?.aborted) throw jw();
 	}, p = [], m = [], h, g = {
 		signal: s,
 		onProgress: l ? (e) => l({
@@ -50972,7 +51108,7 @@ async function GT(e, t, n = {}, r) {
 		f();
 		for (let e of d) {
 			h = e.id;
-			let t = cw(e.source, n);
+			let t = Ew(e.source, n);
 			if (t.length !== e.baseline.length || t.some((t, n) => t !== e.baseline[n])) throw Error("Family source changed while the transaction was running; all candidates discarded.");
 		}
 		return {
@@ -50997,14 +51133,14 @@ async function GT(e, t, n = {}, r) {
 		};
 	}
 }
-function KT(e) {
+function uE(e) {
 	return Number.isInteger(e) && e >= 0 && e <= 1114111 && !(e >= 55296 && e <= 57343);
 }
-function qT(e, t = {}) {
-	let n = lw(e, t), r = uw("expectations"), i = fw(t), a = t.repertoires ?? [];
+function dE(e, t = {}) {
+	let n = Dw(e, t), r = Ow("expectations"), i = Aw(t), a = t.repertoires ?? [];
 	if (!Array.isArray(a)) throw TypeError("repertoires must be an array.");
 	r.repertoires = a.map((e) => {
-		if (typeof e?.id != "string" || !e.id || typeof e.version != "string" || !e.version || !Array.isArray(e.codePoints) || e.codePoints.some((e) => !KT(e))) throw TypeError("Each repertoire requires id, explicit version, and Unicode scalar codePoints.");
+		if (typeof e?.id != "string" || !e.id || typeof e.version != "string" || !e.version || !Array.isArray(e.codePoints) || e.codePoints.some((e) => !uE(e))) throw TypeError("Each repertoire requires id, explicit version, and Unicode scalar codePoints.");
 		return {
 			id: e.id,
 			version: e.version,
@@ -51027,7 +51163,7 @@ function qT(e, t = {}) {
 			policyVersion: o.version
 		});
 		for (let n of t.unicodes ?? (t.unicode == null ? [] : [t.unicode])) {
-			if (i.tick(), !KT(n)) {
+			if (i.tick(), !uE(n)) {
 				Q(r, "EXPECTATION_INVALID_SCALAR", "Glyph has a non-scalar Unicode assignment.", { glyphIndex: e }, "error");
 				continue;
 			}
@@ -51090,7 +51226,7 @@ function qT(e, t = {}) {
 	}, "warning");
 	for (let e of t.requiredGlyphs || []) i.tick(), c.has(e) || Q(r, "EXPECTATION_GLYPH_MISSING", "An explicitly required glyph is absent.", { glyphName: e });
 	for (let e of t.behavior || []) {
-		if (i.tick(), !KT(e.codePoint)) throw TypeError("Behavior expectations require a Unicode scalar codePoint.");
+		if (i.tick(), !uE(e.codePoint)) throw TypeError("Behavior expectations require a Unicode scalar codePoint.");
 		if (e.advanceWidth !== void 0 && !Number.isFinite(e.advanceWidth)) throw TypeError("Behavior advanceWidth must be finite.");
 		if (e.empty !== void 0 && typeof e.empty != "boolean") throw TypeError("Behavior empty must be a boolean.");
 		let t = l.get(e.codePoint), a = s[t];
@@ -51143,28 +51279,28 @@ function qT(e, t = {}) {
 		domain: "glyph-naming-expectations",
 		status: o ? "executed" : "not-requested",
 		reason: "Only caller-selected versioned length and printable-ASCII constraints; no names are guessed or rewritten."
-	}), (n._rawGSUBLookups?.length || n.tables?.GSUB?._raw) && Q(r, "EXPECTATION_REACHABILITY_INCOMPLETE", "Opaque/contextual GSUB references may reach additional glyphs.", {}, "info"), r.limitations.push("Unencoded or currently unreachable glyphs are evidence, never automatic deletion candidates."), dw(r);
+	}), (n._rawGSUBLookups?.length || n.tables?.GSUB?._raw) && Q(r, "EXPECTATION_REACHABILITY_INCOMPLETE", "Opaque/contextual GSUB references may reach additional glyphs.", {}, "info"), r.limitations.push("Unencoded or currently unreachable glyphs are evidence, never automatic deletion candidates."), kw(r);
 }
 //#endregion
 //#region src/font_flux.js
-var JT = /* @__PURE__ */ new WeakMap(), YT;
-function XT(e) {
+var fE = /* @__PURE__ */ new WeakMap(), pE;
+function mE(e) {
 	if (typeof e != "function") throw TypeError("Expected a browser worker factory.");
-	YT = e;
+	pE = e;
 }
-function ZT(e = {}) {
+function hE(e = {}) {
 	if (e.onProgress !== void 0 && typeof e.onProgress != "function") throw TypeError("onProgress must be a function.");
 	return {
 		...e,
 		entryURL: import.meta.url,
-		browserWorkerFactory: YT,
+		browserWorkerFactory: pE,
 		onProgress: e.onProgress ? (t) => e.onProgress({
 			...t,
 			phase: t.stage
 		}) : void 0
 	};
 }
-function QT(e) {
+function gE(e) {
 	if (typeof e == "string") return {
 		kind: "json",
 		text: e
@@ -51183,7 +51319,7 @@ function QT(e) {
 		buffer: n
 	};
 }
-var $T = {
+var _E = {
 	name: ".notdef",
 	advanceWidth: 500,
 	contours: [[
@@ -51209,7 +51345,7 @@ var $T = {
 		}
 	]]
 };
-function eE(e, t) {
+function vE(e, t) {
 	let n = new Set(e.map((e) => e.name)), r;
 	if (t.unicode != null) {
 		let e = t.unicode.toString(16).toUpperCase();
@@ -51220,9 +51356,9 @@ function eE(e, t) {
 	for (; n.has(`${r}.${i}`);) i++;
 	return `${r}.${i}`;
 }
-var tE = class e {
-	constructor(e) {
-		this._data = e;
+var yE = class e {
+	constructor(e, t) {
+		this._data = ni(t, e);
 	}
 	static create(t = {}) {
 		let { family: n = "Untitled", style: r = "Regular", unitsPerEm: i = 1e3, ascender: a = 800, descender: o = -200 } = t, s = {
@@ -51234,7 +51370,7 @@ var tE = class e {
 				descender: o,
 				lineGap: 0
 			},
-			glyphs: [structuredClone($T), {
+			glyphs: [structuredClone(_E), {
 				name: "space",
 				unicode: 32,
 				advanceWidth: Math.round(i / 4)
@@ -51248,9 +51384,9 @@ var tE = class e {
 		return new e(s);
 	}
 	static open(t, n = {}) {
-		let r = QT(t);
+		let r = gE(t);
 		if (r.kind === "json") {
-			let t = ky(r.text);
+			let t = qy(r.text);
 			if (t && t.collection && Array.isArray(t.fonts)) {
 				if (n.faceIndex !== void 0) {
 					if (!Number.isInteger(n.faceIndex) || n.faceIndex < 0 || n.faceIndex >= t.fonts.length) throw Error("faceIndex is outside the collection.");
@@ -51261,27 +51397,27 @@ var tE = class e {
 			return new e(t);
 		}
 		if (n.faceIndex === void 0 && r.buffer.byteLength >= 4 && new DataView(r.buffer).getUint32(0) === 1953784678) throw Error("FontFlux.open() received a font collection (TTC/OTC). Use openAll() or specify faceIndex.");
-		let i = sy(r.buffer, n);
+		let i = Ty(r.buffer, n);
 		if (i.collection && i.fonts) throw Error("FontFlux.open() received a font collection (TTC/OTC). Use FontFlux.openAll() for collections.");
 		let a = new e(i);
-		return JT.set(a, {
+		return fE.set(a, {
 			bytes: r.buffer.slice(0),
 			options: structuredClone(n)
 		}), a;
 	}
 	static openAll(t, n = {}) {
-		let r = QT(t);
+		let r = gE(t);
 		if (r.kind === "json") {
-			let t = ky(r.text);
+			let t = qy(r.text);
 			return t && t.collection && Array.isArray(t.fonts) ? t.fonts.map((t) => new e(t)) : [new e(t)];
 		}
-		let i = sy(r.buffer, {
+		let i = Ty(r.buffer, {
 			...n,
 			faceIndex: void 0
 		}), a = r.buffer.slice(0);
 		return (i.collection && i.fonts ? i.fonts : [i]).map((t, r) => {
 			let i = new e(t);
-			return JT.set(i, {
+			return fE.set(i, {
 				bytes: a,
 				options: {
 					...structuredClone(n),
@@ -51291,15 +51427,15 @@ var tE = class e {
 		});
 	}
 	static fromJSON(t) {
-		let n = ky(t);
+		let n = qy(t);
 		return new e(n);
 	}
 	static async initWoff2() {
-		return pv();
+		return jv();
 	}
 	static exportCollection(e, t = {}) {
 		if (!Array.isArray(e) || e.length === 0) throw Error("exportCollection requires a non-empty array of FontFlux instances");
-		return Qv({
+		return gy({
 			collection: {
 				tag: "ttcf",
 				majorVersion: 2,
@@ -51310,64 +51446,64 @@ var tE = class e {
 		}, t);
 	}
 	static diagnose(e, t) {
-		return VC(e, t);
+		return aw(e, t);
 	}
 	static inspect(e, t) {
-		return Hw(e, t);
+		return oT(e, t);
 	}
 	static inspectAsync(e, t) {
-		return AT(e, ZT(t));
+		return JT(e, hE(t));
 	}
 	static createInspectionCache(e) {
-		return yT(e);
+		return LT(e);
 	}
 	static fingerprintRepairPlan(e, t) {
-		return fT(e, t);
+		return AT(e, t);
 	}
 	static repairAsync(e, t, n) {
-		return jT(e, t, ZT(n));
+		return YT(e, t, hE(n));
 	}
 	static planRepairsAsync(e, t, n) {
-		return MT(e, t, ZT(n));
+		return XT(e, t, hE(n));
 	}
 	static applyRepairsAsync(e, t, n) {
-		return NT(e, t, ZT(n));
+		return ZT(e, t, hE(n));
 	}
 	static inspectFamily(e, t) {
-		return WT(e, t);
+		return cE(e, t);
 	}
 	static repairFamily(t, n, r) {
-		return GT(t, n, r, e);
+		return lE(t, n, r, e);
 	}
 	static inspectExpectations(e, t) {
-		return qT(e, t);
+		return dE(e, t);
 	}
 	static inspectSourceQuality(e, t) {
-		return zT(e, t);
+		return rE(e, t);
 	}
 	static inspectLegacy(e, t) {
-		return Sw(e, t);
+		return Bw(e, t);
 	}
 	static recoverLegacy(t, n, r) {
-		return Cw(t, n, r, e);
+		return Vw(t, n, r, e);
 	}
 	static checkCatalog() {
-		return Vy;
+		return ab;
 	}
 	static qualityProfiles() {
-		return WC();
+		return cw();
 	}
 	static repairCatalog() {
-		return jw();
+		return Yw();
 	}
 	static planRepairs(e, t, n) {
-		return Ww(e, t, n);
+		return cT(e, t, n);
 	}
 	static resumeRepairPlan(e, t, n) {
-		return Gw(e, t, n);
+		return lT(e, t, n);
 	}
 	static applyRepairs(e, t, n) {
-		return nT(e, t, n);
+		return bT(e, t, n);
 	}
 	static svgToContours(e, t) {
 		return _(e, t);
@@ -51438,7 +51574,7 @@ var tE = class e {
 	}
 	getGlyphContours(e) {
 		let t = w(this._data, e);
-		return t ? ne(this._data.glyphs, t) : [];
+		return t ? te(this._data.glyphs, t) : [];
 	}
 	addGlyph(e) {
 		let t = e;
@@ -51466,7 +51602,7 @@ var tE = class e {
 			let e = n[a];
 			i < 0 && (!r.size || e.unicode == null && !e.unicodes?.length) ? i = a : t = {
 				...t,
-				name: eE(n, t)
+				name: vE(n, t)
 			};
 		}
 		i >= 0 ? n[i] = t : n.push(t);
@@ -51478,10 +51614,10 @@ var tE = class e {
 		return r < 0 ? !1 : (this._data.kerning && n.name && (this._data.kerning = this._data.kerning.filter((e) => T(t, e.left) !== n.name && T(t, e.right) !== n.name)), t.splice(r, 1), !0);
 	}
 	getKerning(e, t) {
-		return My(this._data, e, t);
+		return Xy(this._data, e, t);
 	}
 	addKerning(e) {
-		let t = Ay(e, this._data.glyphs);
+		let t = Jy(e, this._data.glyphs);
 		this._data.kerning || (this._data.kerning = []);
 		let n = this._data.glyphs, r = (e) => T(n, e) ?? e, i = (e, t) => JSON.stringify([e, t]), a = /* @__PURE__ */ new Map();
 		for (let [e, t] of this._data.kerning.entries()) a.set(i(r(t.left), r(t.right)), e);
@@ -51511,10 +51647,10 @@ var tE = class e {
 		return e ? t.filter((t) => !(e.type && t.type !== e.type || e.feature && t.feature !== e.feature)) : t;
 	}
 	getSubstitution(e, t) {
-		return Iy(this._data, e, t);
+		return eb(this._data, e, t);
 	}
 	addSubstitution(e) {
-		let t = Fy(e);
+		let t = $y(e);
 		this._data.substitutions || (this._data.substitutions = []);
 		for (let e of t) this._data.substitutions.push(e);
 	}
@@ -51623,22 +51759,22 @@ var tE = class e {
 		e.gasp !== void 0 && (this._data.gasp = e.gasp), e.cvt !== void 0 && (this._data.cvt = e.cvt), e.fpgm !== void 0 && (this._data.fpgm = e.fpgm), e.prep !== void 0 && (this._data.prep = e.prep);
 	}
 	export(e) {
-		return Qv(this._data, e);
+		return gy(this._data, e);
 	}
 	convertOutlines(e) {
 		return this._data = Bt(this._data, e), this;
 	}
 	toJSON(e) {
-		return Oy(this._data, e);
+		return Ky(this._data, e);
 	}
 	validate() {
-		let e = rT(Jr(this._data), "editable-project");
+		let e = xT(wi(this._data), "editable-project");
 		if (!e.valid) return e;
 		let t;
 		try {
-			t = rT(ni(ty(structuredClone(this._data))), "resolved-candidate");
+			t = xT(Mi(yy(structuredClone(this._data))), "resolved-candidate");
 		} catch (e) {
-			t = rT(qr([{
+			t = xT(Ci([{
 				severity: "error",
 				code: "EXPORT_RESOLUTION_FAILED",
 				message: e.message,
@@ -51646,7 +51782,7 @@ var tE = class e {
 			}]), "resolved-candidate");
 		}
 		return {
-			...qr([...e.issues, ...t.issues]),
+			...Ci([...e.issues, ...t.issues]),
 			schemaVersion: 1,
 			source: "validation-candidate",
 			complete: !1,
@@ -51654,27 +51790,29 @@ var tE = class e {
 		};
 	}
 	async preflight(e) {
-		return aT(this._data, e, JT.get(this) ?? e?.originalSource);
+		return CT(this._data, e, fE.get(this) ?? e?.originalSource);
 	}
 	async preflightAsync(e) {
-		return PT(this._data, {
-			...ZT(e),
-			originalSource: JT.get(this) ?? e?.originalSource
+		let t = fE.get(this);
+		return QT(this._data, {
+			...hE(e),
+			originalSource: t ?? e?.originalSource,
+			reopenImportedFace: !!t && ri(this._data)
 		});
 	}
 	detach() {
-		return delete this._data._header, delete this._data.tables, delete this._data._woff, this;
+		return delete this._data._header, delete this._data.tables, delete this._data._woff, ii(this._data), this;
 	}
 };
 //#endregion
 //#region src/main.js
-XT(() => new Worker(new URL(
+mE(() => new Worker(new URL(
 	/* @vite-ignore */
-	"" + new URL("assets/quality-worker-entry-BjoMKwAU.js", import.meta.url).href,
+	"" + new URL("assets/quality-worker-entry-DjjbmRki.js", import.meta.url).href,
 	"" + import.meta.url
 ), { type: "module" }));
-async function nE() {
-	return pv();
+async function bE() {
+	return jv();
 }
 //#endregion
-export { tE as FontFlux, VC as diagnoseFont, ky as fontFromJSON, Oy as fontToJSON, nE as initWoff2 };
+export { yE as FontFlux, aw as diagnoseFont, qy as fontFromJSON, Ky as fontToJSON, bE as initWoff2 };

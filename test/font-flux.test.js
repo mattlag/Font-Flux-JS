@@ -7,6 +7,7 @@
 
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import * as hb from 'harfbuzzjs';
 import { describe, expect, it } from 'vitest';
 import { FontFlux } from '../src/font_flux.js';
 
@@ -473,6 +474,100 @@ describe('Kerning operations', () => {
 // ============================================================================
 
 describe('Reconciliation: edits to imported fonts are honoured on export', () => {
+	function payload(bytes, tag) {
+		const face = new hb.Face(new hb.Blob(new Uint8Array(bytes)));
+		return face.referenceTable(tag)?.slice();
+	}
+
+	it('keeps untouched payloads on rename, including packed outlines and layout', async () => {
+		const bytes = await readFile(resolve(SAMPLES_DIR, 'oblegg.ttf'));
+		const font = FontFlux.open(bytes);
+		const baseline = Uint8Array.from(bytes);
+		bytes.fill(0);
+		font.info.familyName = 'Only the family changed';
+		const output = font.export();
+		expect(FontFlux.open(output).info.familyName).toBe(font.info.familyName);
+		for (const tag of ['glyf', 'loca', 'maxp', 'gasp', 'GPOS', 'GSUB', 'FFTM']) {
+			const original = payload(baseline, tag);
+			expect(original?.length, tag).toBeGreaterThan(0);
+			expect(payload(output, tag), tag).toEqual(original);
+		}
+	});
+
+	it('preserves parsed records after JSON and rebuilds only changed metrics', async () => {
+		const bytes = await readFile(resolve(SAMPLES_DIR, 'SegUIVar-test.ttf'));
+		const original = FontFlux.open(bytes);
+		const font = FontFlux.fromJSON(original.toJSON(0));
+		const reopened = FontFlux.open(font.export());
+		expect(reopened.tables.name.names).toEqual(original.tables.name.names);
+		expect(reopened.tables.hhea.numberOfHMetrics).toBe(original.tables.hhea.numberOfHMetrics);
+		expect(reopened.tables.maxp).toEqual(original.tables.maxp);
+		font.glyphs.at(-1).advanceWidth = 1789;
+		expect(FontFlux.open(font.export()).glyphs.at(-1).advanceWidth).toBe(1789);
+	}, 30000);
+
+	it.each([
+		['cour-test.ttf', ['post']],
+		['mtextra.ttf', ['head']],
+		['NotoColorEmoji-online-test.ttf', ['head', 'maxp', 'hhea', 'OS/2', 'vhea']],
+	])('keeps values not represented by editable fields in %s', async (file, tags) => {
+		const input = await readFile(resolve(SAMPLES_DIR, file));
+		const font = FontFlux.open(input);
+		font.info.familyName = 'Unchanged metrics';
+		const output = font.export();
+		for (const tag of tags) {
+			const before = payload(input, tag);
+			const after = payload(output, tag);
+			if (tag === 'head') {
+				before.fill(0, 8, 12);
+				after.fill(0, 8, 12);
+			}
+			expect(after, tag).toEqual(before);
+		}
+	}, 30000);
+
+	it('honors explicit byte overrides and never revives cleared hinting data', () => {
+		const source = FontFlux.create();
+		source.setHinting({ prep: [0xb0, 1, 0x21], fpgm: [0xb0, 2, 0x21] });
+		const font = FontFlux.open(source.export());
+		font.tables.prep = { _raw: [0xb0, 3, 0x21] };
+		font.data.fpgm = [];
+		const reopened = FontFlux.open(font.export());
+		expect(reopened.data.prep).toEqual([0xb0, 3, 0x21]);
+		expect(reopened.tables.fpgm).toBeUndefined();
+	});
+
+	it('rejects a partial opaque outline override instead of generating mismatched offsets', () => {
+		const font = FontFlux.open(FontFlux.create().export());
+		font.tables.loca = { _raw: [0, 0] };
+		expect(font.validate().valid).toBe(false);
+		expect(() => font.export()).toThrow(/glyf.*loca/);
+	});
+
+	it('derives long loca and compact metric counts for paired raw overrides', async () => {
+		const input = await readFile(resolve(SAMPLES_DIR, 'SegUIVar-test.ttf'));
+		const font = FontFlux.open(input);
+		for (const tag of ['glyf', 'loca', 'hmtx'])
+			font.tables[tag] = { _raw: Array.from(payload(input, tag)) };
+		const reopened = FontFlux.open(font.export());
+		expect(reopened.tables.head.indexToLocFormat).toBe(1);
+		expect(reopened.tables.hhea.numberOfHMetrics).toBe(font.tables.hhea.numberOfHMetrics);
+		expect(reopened.glyphs.at(-1).advanceWidth).toBe(font.glyphs.at(-1).advanceWidth);
+		font.tables.loca._raw.pop();
+		expect(() => font.export()).toThrow(/loca/);
+	}, 30000);
+
+	it('does not try to rebuild opaque layout or variation tables from their projections', async () => {
+		const input = await readFile(resolve(SAMPLES_DIR, 'AdobeVFPrototype-online-test.otf'));
+		const font = FontFlux.open(input);
+		for (const tag of ['GPOS', 'GSUB', 'fvar'])
+			font.tables[tag] = { _raw: Array.from(payload(input, tag)) };
+		font.info.familyName = 'Opaque layout';
+		const output = font.export();
+		for (const tag of ['GPOS', 'GSUB', 'fvar'])
+			expect(payload(output, tag)).toEqual(payload(input, tag));
+	});
+
 	it('familyName change survives export', async () => {
 		const buffer = (await readFile(resolve(SAMPLES_DIR, 'oblegg.ttf'))).buffer;
 		const font = FontFlux.open(buffer);

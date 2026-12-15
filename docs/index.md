@@ -47,7 +47,7 @@ Mutators and live-array edits do not perform a complete dependency check immedia
 
 `npm test` runs codec and public-workflow regressions, including double round trips and production-bundled worker tests. Install Chromium and Firefox with `npx playwright install chromium firefox` before running the tests or consumer checks. On Linux CI, use `npx playwright install --with-deps chromium firefox` for system dependencies too.
 
-`npm run test:consumers` builds the library, checks declarations and schema, and compares each **first export** against the original. The matrix covers eight fonts, four operations (no edits, family rename, validation, JSON restoration) and three outputs (SFNT, WOFF, WOFF2). It decodes wrappers without re-exporting the font. Checks include Unicode mappings, names, metrics, flags, shared color graphs and opaque payloads. Rebuilt offsets, checksums, compact metric runs and required WOFF2 flags are not mistaken for edits.
+`npm run test:consumers` builds the library, checks declarations and schema, and compares each **first export** against the original. The matrix covers eight fonts, four operations (no edits, family rename, validation, JSON restoration) and three outputs (SFNT, WOFF, WOFF2). It decodes wrappers without re-exporting the font. For binary imports it compares untouched table payloads byte for byte, accounting for `head.checksumAdjustment`, WOFF2 flags and signature removal. All cases check Unicode mappings, names, metrics, flags, shared color graphs and opaque payloads. JSON restoration can change binary packing.
 
 HarfBuzz compares glyph sequences, positions and paths at combined minimum/default/maximum coordinates and at endpoints and interior points of each axis independently. Chromium and Firefox load the actual outputs and check nonblank rendering and advance widths, not pixel identity. Separate cases cover authored glyph edits, additions, removals, clears, collection faces and standalone CFF.
 
@@ -60,7 +60,7 @@ npm run test:consumers -- --ots
 
 The `--ots` check requires successful sanitization and compares the tables retained by OTS against the sanitized original. OTS can drop tables, so this does not replace the checks on the actual emitted bytes. Without `--ots`, the local consumer check does not require Python.
 
-`npm run test:large` tests the five-face Noto Serif CJK collection serially, using a 3 GiB V8 heap limit and a 180-second timeout per child. Each 65,535-glyph face passed metadata-export shaping and sampled outline comparisons, including every CID font dictionary. The measured Windows run took about 18-20 seconds per face and peaked at 3.6-3.7 GiB RSS. Heap limits do not cap native process memory. Fixtures retain their existing provenance in the sample-font directory. This is sampled semantic coverage, not proof for every font or variation coordinate.
+`npm run test:large` tests the five-face Noto Serif CJK collection serially, using a 3 GiB V8 heap limit and a 180-second timeout per child. Each 65,535-glyph face passed metadata-export shaping and sampled outline comparisons, including every CID font dictionary. The 2.11.2 Windows run took about 21-36 seconds per face and peaked at 2.8-2.9 GiB RSS. Heap limits do not cap native process memory. Fixtures retain their existing provenance in the sample-font directory. This is sampled semantic coverage, not proof for every font or variation coordinate.
 
 Isolated package installation is **optional, not a release requirement**.
 `npm run test:consumers -- --installed` explicitly opts into packing and installing

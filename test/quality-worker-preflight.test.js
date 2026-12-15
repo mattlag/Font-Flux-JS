@@ -14,6 +14,18 @@ function font() {
 }
 
 describe('detached responsive project preflight', () => {
+	it('emits the same retained payloads as direct export on both preflight paths', async () => {
+		const input = await readFile(new URL('./sample fonts/oblegg.ttf', import.meta.url));
+		const project = FontFlux.open(input);
+		project.info.familyName = 'Preserved';
+		const expected = project.export();
+		for (const method of ['preflight', 'preflightAsync']) {
+			const result = await project[method]();
+			expect(result.state, result.error).toBe('verified');
+			expect(result.buffer).toEqual(expected);
+		}
+	});
+
 	it('accepts an original baseline without import options on both paths', async () => {
 		const project = font();
 		const options = { originalSource: { bytes: project.export() } };

@@ -46,6 +46,7 @@ import { writePost } from './sfnt/table_post.js';
 import { writeSbix } from './sfnt/table_sbix.js';
 import { writeSTAT } from './sfnt/table_STAT.js';
 import { writeSVG } from './sfnt/table_SVG.js';
+import { checkRawPairs, preservedPayloads, restoreWrapperVersion, withFaceSource } from './table_preservation.js';
 import { writeVDMX } from './sfnt/table_VDMX.js';
 import { writeVhea } from './sfnt/table_vhea.js';
 import { writeVmtx } from './sfnt/table_vmtx.js';
@@ -263,7 +264,7 @@ export function exportFont(fontData, options = {}) {
 				'CFF export requires CFF glyph data. This font uses TrueType outlines.',
 			);
 		}
-		const cffBytes = writeCFF(cffData);
+		const cffBytes = cffData._raw ?? preservedPayloads(resolved).get('CFF ') ?? writeCFF(cffData);
 		const buf = new ArrayBuffer(cffBytes.length);
 		new Uint8Array(buf).set(cffBytes);
 		return buf;
@@ -275,13 +276,13 @@ export function exportFont(fontData, options = {}) {
 	if (format === 'woff') {
 		const meta = fontData._woff?.metadata ?? null;
 		const priv = fontData._woff?.privateData ?? null;
-		return wrapWOFF1(sfnt, meta, priv);
+		return restoreWrapperVersion(resolved, wrapWOFF1(sfnt, meta, priv), 20);
 	}
 
 	if (format === 'woff2') {
 		const meta = fontData._woff?.metadata ?? null;
 		const priv = fontData._woff?.privateData ?? null;
-		return wrapWOFF2(sfnt, meta, priv);
+		return restoreWrapperVersion(resolved, wrapWOFF2(sfnt, meta, priv), 24);
 	}
 
 	return sfnt;
@@ -299,13 +300,7 @@ function exportCollectionSplit(collectionData, format) {
 		throw new Error('Collection split expects a non-empty fonts array');
 	}
 
-	return fonts.map((face) => {
-		const resolved = resolveExportSource(face);
-		const sfnt = exportSFNT(resolved, 0);
-		if (format === 'woff') return wrapWOFF1(sfnt);
-		if (format === 'woff2') return wrapWOFF2(sfnt);
-		return sfnt;
-	});
+	return fonts.map((face) => exportFont(face, { format }));
 }
 
 function isCollection(fontData) {
@@ -341,7 +336,7 @@ export function resolveExportSource(fontData) {
 	// Rebuild decomposed tables from simplified (honouring user edits),
 	// then merge in non-decomposed tables from the original import.
 	if (fontData._header && fontData.tables && fontData.font && fontData.glyphs) {
-		return buildRawFromSimplified(fontData);
+		return withFaceSource(fontData, buildRawFromSimplified(fontData));
 	}
 
 	// Pure lossless passthrough: _header + tables but no simplified fields
@@ -374,7 +369,7 @@ function exportSFNT(fontData, directoryOffsetBase) {
 	// Additionally, head.indexToLocFormat must match the loca format actually
 	// used.  We pre-compute these tables here so the main loop can use cached
 	// bytes instead of the (now-stale) parsed data.
-	const precomputed = coordinateTableWrites(tables);
+	const precomputed = coordinateTableWrites(tables, preservedPayloads(fontData));
 
 	// --- Build per-table byte arrays and compute padded sizes ----------------
 	const tableEntries = tableNames.map((tag) => {
@@ -549,8 +544,8 @@ function exportCollection(collectionData) {
  *
  * This function does NOT mutate anything on the input `tables` object.
  */
-function coordinateTableWrites(tables) {
-	const precomputed = new Map();
+function coordinateTableWrites(tables, precomputed) {
+	checkRawPairs(tables);
 
 	// Only CFF1 stores glyph names in its charset. CFF2 may use post 2.0.
 	if (tables['CFF '] && !tables['CFF ']._raw && tables.post && !tables.post._raw) {
@@ -574,7 +569,7 @@ function coordinateTableWrites(tables) {
 	const hasGlyf = tables.glyf && !tables.glyf._raw;
 	const hasLoca = tables.loca && !tables.loca._raw;
 
-	if (hasGlyf && hasLoca) {
+	if (hasGlyf && hasLoca && !(precomputed.has('glyf') && precomputed.has('loca'))) {
 		// Write glyf and capture the new per-glyph offsets
 		const { bytes: glyfBytes, offsets } = writeGlyfComputeOffsets(tables.glyf);
 		precomputed.set('glyf', glyfBytes);
@@ -599,7 +594,7 @@ function coordinateTableWrites(tables) {
 	// Coordinate CBLC/CBDT: write CBDT first to get offsets, then CBLC
 	const hasCBLC = tables.CBLC && !tables.CBLC._raw && tables.CBLC.sizes;
 	const hasCBDT = tables.CBDT && !tables.CBDT._raw && tables.CBDT.bitmapData;
-	if (hasCBLC && hasCBDT) {
+	if (hasCBLC && hasCBDT && !(precomputed.has('CBLC') && precomputed.has('CBDT'))) {
 		const { bytes: cbdtBytes, offsetInfo } = writeCBDTComputeOffsets(
 			tables.CBDT,
 			tables.CBLC,
@@ -611,7 +606,7 @@ function coordinateTableWrites(tables) {
 	// Same for EBLC/EBDT (identical structures, same code)
 	const hasEBLC = tables.EBLC && !tables.EBLC._raw && tables.EBLC.sizes;
 	const hasEBDT = tables.EBDT && !tables.EBDT._raw && tables.EBDT.bitmapData;
-	if (hasEBLC && hasEBDT) {
+	if (hasEBLC && hasEBDT && !(precomputed.has('EBLC') && precomputed.has('EBDT'))) {
 		const { bytes: ebdtBytes, offsetInfo: ebdtOffsetInfo } =
 			writeCBDTComputeOffsets(tables.EBDT, tables.EBLC);
 		precomputed.set('EBDT', ebdtBytes);
@@ -621,7 +616,7 @@ function coordinateTableWrites(tables) {
 	// Same for bloc/bdat (Apple bitmap tables, identical structures)
 	const hasBloc = tables.bloc && !tables.bloc._raw && tables.bloc.sizes;
 	const hasBdat = tables.bdat && !tables.bdat._raw && tables.bdat.bitmapData;
-	if (hasBloc && hasBdat) {
+	if (hasBloc && hasBdat && !(precomputed.has('bloc') && precomputed.has('bdat'))) {
 		const { bytes: bdatBytes, offsetInfo: bdatOffsetInfo } =
 			writeCBDTComputeOffsets(tables.bdat, tables.bloc);
 		precomputed.set('bdat', bdatBytes);

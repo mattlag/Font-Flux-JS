@@ -262,6 +262,11 @@ export function parseName(rawBytes) {
 //  WRITING  (JSON -> binary)
 // ===========================================================================
 
+export function compareNameRecords(a, b) {
+	return a.platformID - b.platformID || a.encodingID - b.encodingID ||
+		a.languageID - b.languageID || a.nameID - b.nameID;
+}
+
 /**
  * Write a name table JSON object back to raw bytes.
  *
@@ -274,12 +279,7 @@ export function writeName(table) {
 	// OpenType spec: name records must be sorted in ascending order by
 	// (platformID, encodingID, languageID, nameID).  Some font sanitizers
 	// (e.g. Firefox/OTS) reject fonts with out-of-order name records.
-	const sortedNames = [...names].sort((a, b) => {
-		if (a.platformID !== b.platformID) return a.platformID - b.platformID;
-		if (a.encodingID !== b.encodingID) return a.encodingID - b.encodingID;
-		if (a.languageID !== b.languageID) return a.languageID - b.languageID;
-		return a.nameID - b.nameID;
-	});
+	const sortedNames = [...names].sort(compareNameRecords);
 
 	// Encode all name strings
 	const encodedNames = sortedNames.map((rec) => ({

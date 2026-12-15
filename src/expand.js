@@ -60,17 +60,22 @@ import { compileCharString } from './otf/charstring_compiler.js';
 import { interpretCharString } from './otf/charstring_interpreter.js';
 import {
 	buildGlyphToUnicodeMap,
+	extractAxes,
 	extractAxisMapping,
 	extractAxisStyles,
 	extractColorGlyphs,
+	extractInstances,
 	extractKerning,
+	extractMetricVariations,
 	extractPalettes,
 	extractSubstitutionMetadata,
 	extractSubstitutions,
 	getGlyphNames,
 	isoToLongdatetime,
+	longdatetimeToISO,
 	MVAR_NAME_TAGS,
 } from './simplify.js';
+import { mergeRetainedTables, sameData, sameVerticalMetrics, unchangedNameFields } from './table_preservation.js';
 import { validateSimplifiedJSON } from './validate/validateJSON.js';
 
 // ===========================================================================
@@ -92,11 +97,15 @@ export function buildRawFromSimplified(simplified) {
 	let { glyphs } = simplified;
 	let originalTables = simplified.tables;
 	let unchangedGlyf = false;
+	let unchangedInstructions = true;
+	let unchangedOverlap = true;
 	let unchangedNames = false;
-	if (originalTables?.glyf && simplified._header) {
+	if (originalTables?.glyf?.glyphs && simplified._header) {
 		unchangedGlyf = originalTables.glyf.glyphs.length === glyphs.length;
 		for (const [index, glyph] of glyphs.entries()) {
 			const original = originalTables.glyf.glyphs[index];
+			if (!sameData(original?.instructions || [], glyph.instructions || [])) unchangedInstructions = false;
+			if (!!original?.overlapSimple !== !!glyph.overlapSimple) unchangedOverlap = false;
 			if (!original) {
 				if (glyph.contours?.length || glyph.components?.length) unchangedGlyf = false;
 				continue;
@@ -309,7 +318,13 @@ export function buildRawFromSimplified(simplified) {
 		charStringCount >= pointContourCount;
 
 	const maxp = buildMaxpTable(glyphs, isCFF || isCFF2);
-	const glyf = !isCFF && !isCFF2 ? buildGlyfTable(glyphs) : null;
+	// The empty outline pair synthesized for a bitmap-only import cannot
+	// supply the strike bounds or the original font's profile maxima.
+	const bitmapOnly = originalTables?.CBDT && originalTables.CBLC && !originalTables.glyf &&
+		!isCFF && !isCFF2 && unchangedNames && !hasComposites &&
+		glyphs.every((g) => !g.contours?.length && !g.instructions?.length);
+	const keepGlyf = unchangedGlyf && unchangedInstructions && unchangedOverlap && unchangedNames;
+	const glyf = !isCFF && !isCFF2 ? (keepGlyf ? originalTables.glyf : buildGlyfTable(glyphs)) : null;
 	const cff = isCFF && !isCFF2 ? buildCFFShell(font, glyphs, originalTables?.['CFF ']) : null;
 	const metrics = computeGlyphMetrics(glyphs, font, glyf);
 	const tables = {};
@@ -332,6 +347,9 @@ export function buildRawFromSimplified(simplified) {
 				simplified.tables.maxp[key] || 0,
 			);
 		}
+		if ((keepGlyf || bitmapOnly) && sameData(simplified.fpgm, originalTables.fpgm?.instructions) &&
+			sameData(simplified.prep, originalTables.prep?.instructions))
+			tables.maxp = originalTables.maxp;
 	}
 	tables['OS/2'] = buildOS2Table(font, metrics);
 	const preservedFields = {
@@ -383,12 +401,16 @@ export function buildRawFromSimplified(simplified) {
 		if (font[field] === originalTables?.hhea?.[field])
 			preservedFields['OS/2'].push(typo);
 	}
+	for (const field of ['created', 'modified']) {
+		if (font[field] === longdatetimeToISO(originalTables?.head?.[field]))
+			preservedFields.head.push(field);
+	}
 	const sourcePrograms = originalTables?.['CFF ']?.fonts?.[0]?.charStrings;
 	const unchangedCFF = cff && sourcePrograms?.length === glyphs.length &&
 		cff.fonts[0].charStrings.every((program, i) =>
 			program.length === sourcePrograms[i].length &&
 			program.every((byte, j) => byte === sourcePrograms[i][j]));
-	const unchangedOutlines = unchangedGlyf || unchangedCFF || isCFF2;
+	const unchangedOutlines = unchangedGlyf || unchangedCFF || isCFF2 || bitmapOnly;
 	// A variable font's source bounds can cover more than its default instance.
 	if (unchangedOutlines) {
 		preservedFields['OS/2'].push('sxHeight', 'sCapHeight', 'usWinAscent', 'usWinDescent');
@@ -403,7 +425,7 @@ export function buildRawFromSimplified(simplified) {
 		preservedFields['OS/2'].push('xAvgCharWidth');
 		preservedFields.hhea.push('advanceWidthMax');
 	}
-	const sameBearings = sameWidths && glyphs.every((g, i) =>
+	const sameBearings = sameWidths && hmtx.leftSideBearings && glyphs.every((g, i) =>
 		g.leftSideBearing === (longMetrics[i]?.lsb ?? hmtx.leftSideBearings[i - longMetrics.length]));
 	if (isCFF2 || (unchangedOutlines && sameBearings))
 		preservedFields.hhea.push('minLeftSideBearing', 'minRightSideBearing', 'xMaxExtent');
@@ -414,22 +436,27 @@ export function buildRawFromSimplified(simplified) {
 			if (original[key] !== undefined) tables[tag][key] = original[key];
 		}
 	}
-	tables.name = buildNameTable(font);
+	const sameAxes = originalTables?.fvar && sameData(simplified.axes, extractAxes(originalTables));
+	const sameFvar = originalTables?.fvar?._raw || (sameAxes && sameData(simplified.instances || [], extractInstances(originalTables)));
+	const sameStyles = originalTables?.STAT && sameData(simplified.axisStyles, extractAxisStyles(originalTables));
+	const writesVariationNames = simplified.axes?.length &&
+		(!sameFvar || (simplified.axisStyles && !sameStyles));
+	const keepNames = simplified._header && originalTables?.name?.names && !writesVariationNames &&
+		unchangedNameFields(font, originalTables);
+	tables.name = keepNames ? originalTables.name : buildNameTable(font);
 	// Preserve name records the info model does not own — localized (non-English)
-	// copies of known IDs, unknown IDs (15/18/20/23/24/26), and custom 256+
-	// records in static fonts — so a binary → JSON → binary round-trip keeps
-	// them. Variable fonts regenerate the 256+ range from fvar/STAT below, so
-	// those are intentionally not carried forward.
-	if (simplified.tables?.name?.names) {
-		const isVariable = !!(simplified.axes && simplified.axes.length > 0);
+	// copies of known IDs, unknown IDs and custom records referenced by other tables.
+	if (!keepNames && simplified.tables?.name?.names) {
 		tables.name = mergePreservedNameRecords(
 			tables.name,
 			simplified.tables.name,
-			isVariable,
 		);
 	}
 	tables.post = buildPostTable(font, glyphs,
 		isCFF || (unchangedNames && originalTables.post?.version === 0x00030000));
+	const fixedPitch = originalTables?.post?.isFixedPitch;
+	if (fixedPitch !== undefined && font.isFixedPitch === (fixedPitch !== 0))
+		tables.post.isFixedPitch = fixedPitch;
 	tables.cmap = buildCmapTable(glyphs);
 	const originalCmap = simplified.tables?.cmap;
 	if (originalCmap && !originalCmap._raw) {
@@ -472,7 +499,8 @@ export function buildRawFromSimplified(simplified) {
 			}
 		}
 	}
-	tables.hmtx = buildHmtxTable(glyphs);
+	tables.hmtx = sameBearings ? hmtx : buildHmtxTable(glyphs);
+	if (sameBearings) tables.hhea.numberOfHMetrics = longMetrics.length;
 
 	// == Outline tables ===============================================
 	if (isCFF2) {
@@ -494,7 +522,9 @@ export function buildRawFromSimplified(simplified) {
 		tables['CFF '] = cff;
 	} else {
 		tables.glyf = glyf;
-		tables.loca = { offsets: [] }; // placeholder — coordinated by export.js
+		tables.loca = keepGlyf && originalTables.loca ? originalTables.loca : { offsets: [] };
+		if (keepGlyf && originalTables.head)
+			tables.head.indexToLocFormat = originalTables.head.indexToLocFormat;
 	}
 
 	// == Vertical metrics (only when glyphs carry vertical data) ======
@@ -502,16 +532,21 @@ export function buildRawFromSimplified(simplified) {
 	if (hasVerticalMetrics) {
 		tables.vhea = buildVheaTable(glyphs);
 		const original = originalTables?.vhea;
+		const sameVertical = sameVerticalMetrics(glyphs, originalTables?.vmtx);
 		if (original && !original._raw) {
 			const fields = [
 				'version', 'vertTypoAscender', 'vertTypoDescender', 'vertTypoLineGap',
 				'caretSlopeRise', 'caretSlopeRun', 'caretOffset',
 			];
-			if (isCFF2) fields.push('minTopSideBearing', 'minBottomSideBearing', 'yMaxExtent');
+			if (isCFF2 || (unchangedOutlines && sameVertical))
+				fields.push('minTopSideBearing', 'minBottomSideBearing', 'yMaxExtent');
 			for (const key of fields)
 				if (original[key] !== undefined) tables.vhea[key] = original[key];
 		}
-		tables.vmtx = buildVmtxTable(glyphs);
+		if (sameVertical) {
+			tables.vmtx = originalTables.vmtx;
+			tables.vhea.numOfLongVerMetrics = tables.vmtx.vMetrics.length;
+		} else tables.vmtx = buildVmtxTable(glyphs);
 	}
 
 	// == Optional kerning =============================================
@@ -543,7 +578,7 @@ export function buildRawFromSimplified(simplified) {
 		}
 	}
 	if (!unchangedKerning && (hasFlatKerning || hasClassKerning)) {
-		const wantGpos = kerningFormat === 'gpos' || kerningFormat === 'gpos+kern';
+		const wantGpos = !originalTables?.GPOS?._raw && (kerningFormat === 'gpos' || kerningFormat === 'gpos+kern');
 		const legacy = originalTables?.kern;
 		const retainLegacy = legacy && !simplified._options?.kerningFormat;
 
@@ -611,7 +646,7 @@ export function buildRawFromSimplified(simplified) {
 
 	// == Variable font ================================================
 	if (simplified.axes && simplified.axes.length > 0) {
-		tables.fvar = buildFvarTable(simplified, tables.name);
+		tables.fvar = sameFvar ? originalTables.fvar : buildFvarTable(simplified, tables.name);
 
 		// avar from axisMapping (if provided)
 		if (originalTables?.avar?.majorVersion === 2 || originalTables?.avar?.v2Bytes) {
@@ -620,29 +655,29 @@ export function buildRawFromSimplified(simplified) {
 				throw new Error('avar v2 requires unchanged axis mapping.');
 			tables.avar = originalTables.avar;
 		} else if (simplified.axisMapping) {
-			tables.avar = buildAvarTable(simplified);
+			tables.avar = sameAxes && originalTables.avar && sameData(simplified.axisMapping, extractAxisMapping(originalTables))
+				? originalTables.avar : buildAvarTable(simplified);
 		}
 
 		// STAT from axisStyles (if provided), else auto-generate
 		if (simplified.axisStyles) {
-			tables.STAT =
-				originalTables?.STAT &&
-				JSON.stringify(extractAxisStyles(originalTables)) ===
-					JSON.stringify(simplified.axisStyles)
-					? originalTables.STAT
-					: buildSTATFromAxisStyles(simplified, tables.name);
-		} else if (!simplified.tables?.STAT) {
+			tables.STAT = sameStyles
+				? originalTables.STAT
+				: buildSTATFromAxisStyles(simplified, tables.name);
+		} else if (!originalTables?.STAT && !sameAxes) {
 			tables.STAT = buildSTATTable(simplified, tables.name);
 		}
 
 		// MVAR from metricVariations (if provided)
 		if (simplified.metricVariations) {
-			tables.MVAR = buildMVARTable(simplified);
+			tables.MVAR = sameAxes && originalTables.MVAR &&
+				sameData(simplified.metricVariations, extractMetricVariations(originalTables))
+				? originalTables.MVAR : buildMVARTable(simplified);
 		}
 	}
 
 	// == Hinting ======================================================
-	if (simplified.gasp) {
+	if (simplified.gasp?.length) {
 		tables.gasp = {
 			version: 1,
 			gaspRanges: simplified.gasp.map((g) => ({
@@ -650,14 +685,16 @@ export function buildRawFromSimplified(simplified) {
 				rangeGaspBehavior: g.behavior,
 			})),
 		};
+		if (sameData(tables.gasp.gaspRanges, originalTables?.gasp?.gaspRanges))
+			tables.gasp = originalTables.gasp;
 	}
-	if (simplified.cvt) {
+	if (simplified.cvt?.length) {
 		tables['cvt '] = { values: simplified.cvt };
 	}
-	if (simplified.fpgm) {
+	if (simplified.fpgm?.length) {
 		tables.fpgm = { instructions: simplified.fpgm };
 	}
-	if (simplified.prep) {
+	if (simplified.prep?.length) {
 		tables.prep = { instructions: simplified.prep };
 	}
 
@@ -670,7 +707,7 @@ export function buildRawFromSimplified(simplified) {
 
 	// -- GSUB from simplified substitutions ---------------------------
 	const originalSubstitutions =
-		originalTables?.GSUB && extractSubstitutions(originalTables.GSUB, glyphs);
+		originalTables?.GSUB && !originalTables.GSUB._raw && extractSubstitutions(originalTables.GSUB, glyphs);
 	const unchangedSubstitutions =
 		originalSubstitutions &&
 		JSON.stringify(originalSubstitutions.substitutions) ===
@@ -679,7 +716,7 @@ export function buildRawFromSimplified(simplified) {
 			JSON.stringify(simplified._rawGSUBLookups || []) &&
 		JSON.stringify(extractSubstitutionMetadata(originalTables.GSUB)) ===
 			JSON.stringify(simplified.substitutionMetadata);
-	if (unchangedSubstitutions) {
+	if (originalTables?.GSUB?._raw || unchangedSubstitutions) {
 		tables.GSUB = originalTables.GSUB;
 	} else if (simplified.substitutions && simplified.substitutions.length > 0) {
 		tables.GSUB =
@@ -737,24 +774,7 @@ export function buildRawFromSimplified(simplified) {
 				: buildCOLRFromColorGlyphs(simplified.colorGlyphs, glyphs, originalTables?.COLR);
 	}
 
-	// -- Passthrough tables (carried from import, not decomposed) -----
-	if (simplified.tables) {
-		for (const [tag, tableData] of Object.entries(simplified.tables)) {
-			if (tag === 'COLR' && Array.isArray(simplified.colorGlyphs)) continue;
-			if (tag === 'CPAL' && Array.isArray(simplified.palettes)) continue;
-			if (
-				['fvar', 'avar'].includes(tag) &&
-				Array.isArray(simplified.axes) &&
-				simplified.axes.length === 0
-			)
-				continue;
-			if (tag === 'GSUB' && Array.isArray(simplified.substitutions)) continue;
-			if (tag === 'kern' && (clearedKerning || !unchangedKerning)) continue;
-			if (!tables[tag]) {
-				tables[tag] = tableData;
-			}
-		}
-	}
+	mergeRetainedTables(simplified, tables, unchangedKerning);
 
 	// == SFNT header ==================================================
 	// Prefer the original header if available (lossless round-trip),
@@ -1289,11 +1309,9 @@ function buildNameTable(font) {
  *
  * @param {object} builtName    - name table produced by buildNameTable (info-driven)
  * @param {object} originalName - original parsed name table from the import
- * @param {boolean} isVariable  - true when the font has fvar axes (256+ range is
- *                                regenerated by fvar/STAT and must NOT be carried)
  * @returns {object} merged name table
  */
-function mergePreservedNameRecords(builtName, originalName, isVariable) {
+function mergePreservedNameRecords(builtName, originalName) {
 	if (!originalName?.names?.length) return builtName;
 
 	const tupleKey = (r) =>
@@ -1303,7 +1321,6 @@ function mergePreservedNameRecords(builtName, originalName, isVariable) {
 	const names = builtName.names.slice();
 
 	for (const rec of originalName.names) {
-		// Variable fonts regenerate the user range (256+) via fvar/STAT.
 		// The info model already owns this exact record.
 		if (present.has(tupleKey(rec))) continue;
 		names.push({

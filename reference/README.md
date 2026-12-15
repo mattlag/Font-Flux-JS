@@ -15,7 +15,9 @@ The [quality backlog](../FONT-QUALITY-BACKLOG.md) records completed work, not th
    [expand](../src/expand.js). Decide there what to preserve, rebuild, clear or
    reject. Raw `{ header, tables }` bypasses expansion. Test the public path too.
    An absent field and an explicit `[]` can mean different things. Mutator-only
-   change tracking misses direct edits and restored JSON.
+   change tracking misses direct edits and restored JSON. [Private face snapshots](../src/table_preservation.js)
+   match resolved tables to native payloads. They do not survive JSON; worker
+   preflight restores them from the retained import, not a diagnostic baseline.
 3. [Validation](../src/validate/validateJSON.js) must not repair the live project.
    [Preflight](../src/validate/quality.js) checks emitted bytes; neither a clean
    report nor a stable second export proves the first export preserved behavior.

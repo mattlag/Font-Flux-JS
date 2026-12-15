@@ -104,7 +104,7 @@ async function sanitizedTags(bytes, label) {
 	)).keys()].sort();
 }
 
-function checkFirstExport(before, after, sourceFace, outputFace, expectedFamily, format, label) {
+function checkFirstExport(before, after, sourceFace, outputFace, expectedFamily, operation, format, label) {
 	// Sparse fonts can gain generated names. Every existing value must survive.
 	for (const [key, value] of Object.entries(before.info))
 		assert.deepEqual(after.info[key], key === 'familyName' ? expectedFamily : value, `${label}: ${key}`);
@@ -147,8 +147,21 @@ function checkFirstExport(before, after, sourceFace, outputFace, expectedFamily,
 		}
 	}
 	for (const [tag, table] of Object.entries(before.tables)) {
-		if (!table._raw && tag !== 'avar') continue;
-		assert.deepEqual(outputFace.referenceTable(tag), sourceFace.referenceTable(tag), `${label}: ${tag} payload`);
+		if (operation === 'json' && !table._raw && tag !== 'avar') continue;
+		if (operation === 'metadata' && tag === 'name') continue;
+		if (format === 'woff2' && tag === 'DSIG') {
+			assert(!after.tables.DSIG, `${label}: WOFF2 retained DSIG`);
+			continue;
+		}
+		const expected = sourceFace.referenceTable(tag).slice();
+		const actual = outputFace.referenceTable(tag)?.slice();
+		assert(actual, `${label}: missing ${tag}`);
+		if (tag === 'head') {
+			expected.fill(0, 8, 12);
+			actual.fill(0, 8, 12);
+			if (format === 'woff2') expected[16] |= 0x08;
+		}
+		assert.deepEqual(actual, expected, `${label}: ${tag} payload`);
 	}
 }
 
@@ -463,7 +476,7 @@ try {
 				const exported = font.export({ format });
 				const sfnt = decodedFace(exported, format);
 				const outputFace = new hb.Face(new hb.Blob(sfnt));
-				checkFirstExport(baseline, api.FontFlux.open(sfnt), sourceFace, outputFace, family, format, label);
+				checkFirstExport(baseline, api.FontFlux.open(sfnt), sourceFace, outputFace, family, operation, format, label);
 				for (const { input, location, expected } of runs)
 					assert.deepEqual(shape(outputFace, input, location), expected,
 						`${label}/${JSON.stringify(location)}/${input}: glyphs, positions or paths changed`);

@@ -10,6 +10,11 @@
 import { DataReader } from '../reader.js';
 import { DataWriter } from '../writer.js';
 
+export function compareCmapRecords(a, b, subtables) {
+	return a.platformID - b.platformID || a.encodingID - b.encodingID ||
+		(subtables[a.subtableIndex]?.language || 0) - (subtables[b.subtableIndex]?.language || 0);
+}
+
 // ===========================================================================
 //  PARSING  (binary -> JSON)
 // ===========================================================================
@@ -361,20 +366,7 @@ export function writeCmap(cmapData) {
 	// by (platformID, encodingID, language).  Some font sanitizers (e.g.
 	// Firefox/OTS) reject fonts with out-of-order subtables.  language is a
 	// property of the linked subtable, not the encoding record itself.
-	const sortedEncodingRecords = encodingRecords
-		.map((rec, originalIndex) => ({ rec, originalIndex }))
-		.sort((a, b) => {
-			if (a.rec.platformID !== b.rec.platformID) {
-				return a.rec.platformID - b.rec.platformID;
-			}
-			if (a.rec.encodingID !== b.rec.encodingID) {
-				return a.rec.encodingID - b.rec.encodingID;
-			}
-			const langA = (subtables[a.rec.subtableIndex] || {}).language || 0;
-			const langB = (subtables[b.rec.subtableIndex] || {}).language || 0;
-			return langA - langB;
-		})
-		.map(({ rec }) => rec);
+	const sortedEncodingRecords = [...encodingRecords].sort((a, b) => compareCmapRecords(a, b, subtables));
 
 	// Serialize each unique subtable to bytes
 	const subtableByteArrays = subtables.map(writeSubtable);

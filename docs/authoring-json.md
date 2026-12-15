@@ -6,6 +6,10 @@ Integers outside JavaScript's safe integer range serialize as `{ "$fontFluxBigIn
 
 The package's `font-flux-js/schema` export provides a Draft 2020-12 structural schema for simplified fonts, raw table documents, and collections. It deliberately allows extension/raw fields. It is not a substitute for `FontFlux.validate()`, which checks references, numeric ranges, and export dependencies. Empty editable arrays request removal; deleting a field can instead leave original data eligible for preservation.
 
+JSON retains parsed data, not a second copy of each binary table. After restoration, writers may pack the same data differently. Keep the original binary and edit the opened font when preserving unchanged encodings matters.
+
+An explicit `{ "_raw": [ ... ] }` table overrides its editable projection. Use integer bytes (0–255). Supply both members of an offset-linked pair together: `glyf`/`loca`, `CBDT`/`CBLC`, `EBDT`/`EBLC` or `bdat`/`bloc`. You are responsible for the contents and references of opaque tables.
+
 # Authoring JSON From Scratch
 
 This page is for humans (or scripts) who want to write a Font Flux JSON document directly in a text editor — no `FontFlux.create()`, no `.addGlyph()` — and pipe it straight through to a valid binary font.

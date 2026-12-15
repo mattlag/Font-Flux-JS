@@ -1,6 +1,6 @@
 # Preserve what the user did not edit
 
-**Start with E02.** The 14 defects reproduced at `56df983` (2.10.5) have
+**Start with E03.** The 14 defects reproduced at `56df983` (2.10.5) have
 regressions in 2.11.0. Future release labels are suggestions, not commitments.
 
 **Done means:** add a failing regression, fix the cause, verify the first emitted
@@ -38,10 +38,10 @@ reject it explicitly before returning bytes.
   checks 96 first exports against original bytes, with per-axis HarfBuzz samples,
   browsers and standalone OTS in CI. See [verification](../docs/index.md#verification).
   Keep [double round trips](../test/roundtrip-all-samples-double.test.js) separate.
-- [ ] **E02 - Preservation-first export (2.12).** Use E01 to introduce decisions
-  per table: preserve, rebuild, derive or reject. Respect direct edits, explicit
-  clears, raw overrides, signatures and container rules. Reuse [repair verification](../src/validate/repair-containers.js)
-  where applicable. Extract domains from `expand.js` only as they change.
+- [x] **E02 - Preservation-first export (2.11.2).** [Native payload selection](../src/table_preservation.js)
+  runs after [edit reconciliation](../src/expand.js). The matrix checks untouched
+  bytes; [regressions](../test/font-flux.test.js) cover JSON, explicit clears,
+  raw dependencies and [preflight parity](../test/quality-worker-preflight.test.js).
 - [ ] **E03 - Bulk edits (2.13).** Remeasure `addKerning` now that it indexes
   pairs once per call. Doubling 8k to 16k pairs took ~304 to ~1,198 ms at
   baseline. Profile numeric ID resolution, glyph insertion, CFF strings,
