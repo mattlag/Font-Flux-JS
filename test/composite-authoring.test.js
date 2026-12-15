@@ -333,6 +333,59 @@ describe('command-format contours + composites (Finding #1)', () => {
 		expect(() => font.export()).toThrow(/reference|missing/i);
 	});
 
+	it('applies independent transforms to shared composites and picks up edits on the next export', () => {
+		const font = buildFontWithComposite();
+		font.addGlyph({
+			name: 'shared', advanceWidth: 1000,
+			components: [
+				{ glyphName: 'aacute', scale: 0.5 },
+				{ glyphName: 'aacute', dx: 400 },
+			],
+		});
+
+		for (const dx of [0, 40]) {
+			font.getGlyph('aacute').components[0].dx = dx;
+			const expected = font.getGlyphContours('shared');
+			const reopened = FontFlux.open(font.export());
+			expect(reopened.getGlyphContours('shared')).toEqual(expected);
+			expect(reopened.tables.glyf.glyphs.at(-1)).toMatchObject({
+				xMin: 50 + dx / 2, xMax: 900 + dx, yMin: 0, yMax: 500,
+			});
+			const converted = FontFlux.open(font.export({ format: 'otf' }));
+			expect(converted.glyphs.at(-1).contours.map((c) => c[0].x)).toEqual([50 + dx / 2, 500 + dx]);
+		}
+	});
+
+	it('keeps following components aligned when the transform encoding changes', () => {
+		const font = buildFontWithComposite();
+		font.addGlyph({
+			name: 'transforms', advanceWidth: 1200,
+			components: [
+				{ glyphName: 'a', scaleXY: { x: 0.5, y: 0.75 } },
+				{ glyphName: 'a', transform: { xx: 1, xy: 0.25, yx: -0.5, yy: 1 } },
+				{ glyphName: 'a', dx: 600 },
+			],
+		});
+		const reopened = FontFlux.open(font.export());
+		expect(reopened.getGlyphContours('transforms')).toEqual(font.getGlyphContours('transforms'));
+		const components = reopened.getGlyph('transforms').components;
+		components[0].transform = { scale: 0.25 };
+		delete components[1].transform;
+		expect(FontFlux.open(reopened.export()).getGlyphContours('transforms'))
+			.toEqual(reopened.getGlyphContours('transforms'));
+	});
+
+	it('does not bypass the depth limit when a cached component is reached by a longer path', () => {
+		const font = buildFontWithComposite();
+		let glyphName = 'aacute';
+		for (let i = 0; i < 65; i++) {
+			const name = `level${i}`;
+			font.addGlyph({ name, advanceWidth: 600, components: [{ glyphName }] });
+			glyphName = name;
+		}
+		expect(() => font.export({ format: 'otf' })).toThrow(/component depth/);
+	});
+
 	const cubicNotdef = [
 		[
 			{ type: 'M', x: 50, y: 0 },

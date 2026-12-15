@@ -16,7 +16,7 @@
  * collections are rejected — converting interpolated outlines is out of scope.
  */
 
-import { decomposeGlyph } from './glyph.js';
+import { createGlyphDecomposer } from './glyph.js';
 import { compileCharString } from './otf/charstring_compiler.js';
 import { getGlyphNames } from './simplify.js';
 import { cubicToQuadratics } from './svg_path.js';
@@ -236,14 +236,13 @@ export function cubicContourToPoints(contour) {
  */
 function trueTypeToCFF(fontData) {
 	const glyphs = fontData.glyphs;
+	const decompose = createGlyphDecomposer(glyphs);
 	const newGlyphs = glyphs.map((glyph) => {
 		const out = { ...glyph };
 		delete out.instructions; // TrueType hint bytecode is meaningless in CFF
 		delete out.components; // composites are flattened into contours below
 
-		// decomposeGlyph returns flattened point contours for simple AND
-		// composite glyphs, so it handles both cases uniformly.
-		const pointContours = decomposeGlyph(glyphs, glyph);
+		const pointContours = decompose(glyph);
 		const cubic = pointContours
 			.map(pointsContourToCubic)
 			.filter((c) => c.length > 0);

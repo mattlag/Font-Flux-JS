@@ -53,7 +53,7 @@ import {
 	resolvePaintGlyphNames,
 } from './color.js';
 import { cubicContourToPoints, isCubicContours } from './convert.js';
-import { createGlyphResolver, decomposeGlyph, normalizeComponent } from './glyph.js';
+import { createGlyphDecomposer, createGlyphResolver, normalizeComponent } from './glyph.js';
 import { remapLayoutGlyphs } from './layout_remap.js';
 import { getCFFGlyphContext } from './otf/cff_common.js';
 import { compileCharString } from './otf/charstring_compiler.js';
@@ -906,23 +906,19 @@ function getGlyphBBox(glyph) {
 			xMax = -Infinity,
 			yMax = -Infinity;
 		let hasPoints = false;
+		function include(x, y) {
+			if (typeof x !== 'number' || typeof y !== 'number') return;
+			hasPoints = true;
+			if (x < xMin) xMin = x;
+			if (y < yMin) yMin = y;
+			if (x > xMax) xMax = x;
+			if (y > yMax) yMax = y;
+		}
 		for (const contour of glyph.contours) {
 			for (const pt of contour) {
-				// Collect all numeric coordinate fields (x, y, x1, y1, x2, y2)
-				const coords = [
-					[pt.x, pt.y],
-					[pt.x1, pt.y1],
-					[pt.x2, pt.y2],
-				];
-				for (const [cx, cy] of coords) {
-					if (typeof cx === 'number' && typeof cy === 'number') {
-						hasPoints = true;
-						if (cx < xMin) xMin = cx;
-						if (cy < yMin) yMin = cy;
-						if (cx > xMax) xMax = cx;
-						if (cy > yMax) yMax = cy;
-					}
-				}
+				include(pt.x, pt.y);
+				include(pt.x1, pt.y1);
+				include(pt.x2, pt.y2);
 			}
 		}
 		if (hasPoints) return { xMin, yMin, xMax, yMax };
@@ -1684,9 +1680,10 @@ function buildGlyfTable(glyphs) {
 		// Empty glyph (e.g., space)
 		return null;
 	});
+	const decompose = createGlyphDecomposer(rawGlyphs);
 	for (const glyph of rawGlyphs) {
 		if (glyph?.type !== 'composite') continue;
-		const bbox = getGlyphBBox({ contours: decomposeGlyph(rawGlyphs, glyph) });
+		const bbox = getGlyphBBox({ contours: decompose(glyph) });
 		if (bbox) Object.assign(glyph, bbox);
 	}
 	return { glyphs: rawGlyphs };
@@ -1730,6 +1727,7 @@ export function ensureCharStringWidth(charString, width, options = {}) {
 		nominalWidthX = 0,
 		defaultWidthX = 0,
 	} = options;
+	if (width === defaultWidthX) return charString;
 	// Bail on degenerate charstrings (no endchar or no drawing): the writer
 	// normalizes empty charstrings to `[endchar]`, so adding a width prefix
 	// only on charstrings that have drawing operators keeps double round-trip
@@ -1747,7 +1745,6 @@ export function ensureCharStringWidth(charString, width, options = {}) {
 	if (!interpreted.contours || interpreted.contours.length === 0) {
 		return charString;
 	}
-	if (width === defaultWidthX) return charString;
 	const prefix = encodeCFFInteger(width - nominalWidthX);
 	const out = new Array(prefix.length + charString.length);
 	for (let i = 0; i < prefix.length; i++) out[i] = prefix[i];
@@ -1800,8 +1797,11 @@ function buildCFFShell(font, glyphs, original) {
 		original?.fonts?.[0] &&
 		original.fonts[0].charStrings.length <= glyphs.length
 	) {
-		const cff = structuredClone(original);
 		const source = original.fonts[0];
+		// Replace the program list below, without first cloning every program
+		// and all shared subroutines. Copy only the containers we edit.
+		const cff = { ...original, fonts: original.fonts.slice() };
+		cff.fonts[0] = { ...source };
 		if (
 			!source.topDict?.FontMatrix &&
 			font.unitsPerEm !== 1000 &&
@@ -1818,6 +1818,7 @@ function buildCFFShell(font, glyphs, original) {
 				throw new Error(
 					'Appending CID CFF glyphs requires per-FD compilation support.',
 				);
+			cff.strings = original.strings.slice();
 			const stringIndices = new Map();
 			for (const [index, value] of cff.strings.entries())
 				if (!stringIndices.has(value)) stringIndices.set(value, index);

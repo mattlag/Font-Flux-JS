@@ -60,6 +60,7 @@ export interface Glyph {
 	contours?: Contours;
 	components?: Component[];
 	charString?: number[];
+	charStringDisassembly?: string;
 	instructions?: number[];
 	overlapSimple?: boolean;
 	path?: string;

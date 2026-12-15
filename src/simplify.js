@@ -708,6 +708,28 @@ export function getGlyphNames(tables, numGlyphs) {
 	return names;
 }
 
+// Disassembly describes the imported bytes, even if either editable program
+// is changed before the first read. Keep it enumerable for JSON and cloning.
+function deferDisassembly(glyph, bytes) {
+	let original = new Uint8Array(bytes);
+	let text;
+	Object.defineProperty(glyph, 'charStringDisassembly', {
+		enumerable: true,
+		configurable: true,
+		get() {
+			if (original) {
+				text = disassembleCharString(original);
+				original = null;
+			}
+			return text;
+		},
+		set(value) {
+			original = null;
+			text = value;
+		},
+	});
+}
+
 /**
  * Build the unified simplified glyphs array.
  */
@@ -805,7 +827,7 @@ function buildSimplifiedGlyphs(tables, options) {
 			const charStrings = font.charStrings;
 			if (charStrings[i]) {
 				glyph.charString = charStrings[i].slice();
-				glyph.charStringDisassembly = disassembleCharString(charStrings[i]);
+				deferDisassembly(glyph, charStrings[i]);
 				// Interpret bytecode into cubic Bézier contours
 				const { globalSubrs, localSubrs } = getCFFGlyphContext(cffTable, i);
 				const result = interpretCharString(

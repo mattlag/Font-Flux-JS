@@ -368,6 +368,13 @@ function componentTransform(component) {
 	return { a, b, c, d, dx, dy };
 }
 
+// Share child geometry only within one export or conversion. Callers can
+// change any glyph, including its components, between operations.
+export function createGlyphDecomposer(glyphs) {
+	const context = { nested: new Map(), names: null };
+	return (glyph) => decomposeGlyph(glyphs, glyph, 0, context);
+}
+
 /**
  * Recursively flatten a composite (component-based) TrueType glyph into
  * absolute outline contours, applying each component's offset and 2×2
@@ -381,30 +388,41 @@ function componentTransform(component) {
  * @param {object[]} glyphs - The full glyphs array (component refs are indices).
  * @param {object} glyph - The glyph to decompose.
  * @param {number} [depth] - Internal recursion guard.
+ * @param {object} [context] - Operation-local lookup and child geometry.
  * @returns {Array} Array of contours ([{ x, y, onCurve }, …]).
  */
-export function decomposeGlyph(glyphs, glyph, depth = 0) {
+export function decomposeGlyph(glyphs, glyph, depth = 0, context) {
 	if (!glyph) return [];
 	if (!glyph.components || glyph.components.length === 0) {
-		return Array.isArray(glyph.contours)
-			? glyph.contours.map((contour) => contour.slice())
-			: [];
+		if (!Array.isArray(glyph.contours)) return [];
+		return depth ? glyph.contours : glyph.contours.map((contour) => contour.slice());
 	}
 	// Guard against pathological / cyclic component references.
 	if (depth > 64 || !Array.isArray(glyphs))
 		throw new Error('Composite cycle or excessive component depth.');
+	const cached = context?.nested.get(glyph);
+	// A deeper caller must still prove the complete path fits the depth guard.
+	if (cached && depth <= cached.depth) return cached.contours;
 
 	const out = [];
 	for (const component of glyph.components) {
 		let ref = glyphs[component.glyphIndex];
 		if (!ref && component.glyphName != null) {
-			ref = glyphs.find((g) => g && g.name === component.glyphName);
+			if (context) {
+				if (!context.names) {
+					context.names = new Map();
+					for (const g of glyphs)
+						if (g && !context.names.has(g.name)) context.names.set(g.name, g);
+				}
+				ref = context.names.get(component.glyphName);
+			} else ref = glyphs.find((g) => g && g.name === component.glyphName);
 		}
 		if (!ref) throw new Error('Composite references an unknown glyph.');
-		const refContours = decomposeGlyph(glyphs, ref, depth + 1);
+		const refContours = decomposeGlyph(glyphs, ref, depth + 1, context);
 		if (refContours.length === 0) continue;
-		const { a, b, c, d } = componentTransform(component);
-		let { dx, dy } = componentTransform(component);
+		const transform = componentTransform(component);
+		const { a, b, c, d } = transform;
+		let { dx, dy } = transform;
 		if (component.flags?.argsAreXYValues === false) {
 			const parent = out.flat()[component.argument1];
 			const child = refContours.flat()[component.argument2];
@@ -432,5 +450,6 @@ export function decomposeGlyph(glyphs, glyph, depth = 0) {
 			);
 		}
 	}
+	if (depth && context) context.nested.set(glyph, { depth, contours: out });
 	return out;
 }

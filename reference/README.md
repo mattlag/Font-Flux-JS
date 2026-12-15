@@ -46,12 +46,13 @@ node scripts/benchmark-bulk.mjs
 node scripts/verify-quality-workers.mjs --preflight
 npm run test:consumers
 npm run test:large
+npm run test:large -- --composites
 ```
 
 The first is an example. The bulk benchmark reports warm medians for two input
 sizes, not CI thresholds. The preflight benchmark separates Inter's promise-return
 delay from total time and checks direct-export parity. Use consumers for first-export, HarfBuzz and browser
-checks; use large for CJK memory/performance. CI adds `-- --ots` to the consumer
+checks; use large for CJK memory/performance or `--composites` for shared TrueType geometry. CI adds `-- --ots` to the consumer
 command to compare standalone sanitizer acceptance and retained tables.
 For diagnostic changes, regenerate the [inventory](../docs/check-inventory.md)
 with `node scripts/generate-check-inventory.mjs` and verify with `--verify-baseline --check`.

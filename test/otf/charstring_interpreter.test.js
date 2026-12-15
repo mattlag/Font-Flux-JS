@@ -4,8 +4,10 @@
 
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { FontFlux } from '../../src/font_flux.js';
 import { importFont } from '../../src/import.js';
+import * as interpreter from '../../src/otf/charstring_interpreter.js';
 import {
 	disassembleCharString,
 	interpretCharString,
@@ -147,6 +149,34 @@ describe('disassembleCharString', () => {
 // ═══════════════════════════════════════════════════════════════════════════
 
 describe('CharString interpreter on real fonts', () => {
+	it('defers disassembly until read and keeps the original editable JSON fields', async () => {
+		const bytes = await readFile(resolve(SAMPLES_DIR, 'oblegg.otf'));
+		const spy = vi.spyOn(interpreter, 'disassembleCharString');
+		try {
+			const font = FontFlux.open(bytes);
+			font.info.familyName = 'Lazy disassembly';
+			font.export();
+			expect(spy).not.toHaveBeenCalled();
+			const index = font.glyphs.findIndex((g) => g.charString?.length > 1);
+			const glyph = font.glyphs[index];
+			const source = font.tables['CFF '].fonts[0].charStrings[index];
+			const expected = disassembleCharString(source);
+			spy.mockClear();
+			glyph.charString[0] ^= 1;
+			expect(glyph.charString[0]).not.toBe(source[0]);
+			source[0] ^= 2;
+			expect(glyph.charStringDisassembly).toBe(expected);
+			expect(structuredClone(glyph).charStringDisassembly).toBe(expected);
+			expect(spy).toHaveBeenCalledOnce();
+			font.glyphs[index + 1].charStringDisassembly = 'overridden';
+			const restored = FontFlux.fromJSON(font.toJSON(0));
+			expect(restored.glyphs[index]).toEqual(glyph);
+			expect(restored.glyphs[index + 1].charStringDisassembly).toBe('overridden');
+		} finally {
+			spy.mockRestore();
+		}
+	});
+
 	it('should produce contours for oblegg.otf (CFF1)', async () => {
 		const buffer = (await readFile(resolve(SAMPLES_DIR, 'oblegg.otf'))).buffer;
 		const fontData = importFont(buffer);

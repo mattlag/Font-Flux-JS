@@ -751,7 +751,9 @@ Each simplified CFF glyph includes:
 
 - `contours` — decoded cubic Bézier commands (as above)
 - `charString` — the raw charstring byte array (for lossless round-tripping)
-- `charStringDisassembly` — human-readable disassembly text
+- `charStringDisassembly` — human-readable text of the imported CFF1 program,
+  computed on first read (including JSON serialization). Editing `charString`
+  does not refresh this field; use `FontFlux.disassembleCharString()` for the current bytes.
 
 Use `FontFlux.interpretCharString()` and `FontFlux.disassembleCharString()` for
 manual charstring work at the table level.

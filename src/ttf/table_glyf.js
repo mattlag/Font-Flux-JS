@@ -588,7 +588,7 @@ function writeCompositeGlyph(g) {
 		const isLast = ci === components.length - 1;
 
 		// Rebuild flags uint16 from the flag object
-		let flags = rebuildComponentFlags(comp.flags);
+		let flags = rebuildComponentFlags(comp.flags, comp.transform);
 
 		// Determine if args need words
 		const argsAreWords =
@@ -668,14 +668,18 @@ function needsWordArgs(arg1, arg2, argsAreXY) {
 /**
  * Rebuild composite flag uint16 from the JSON flag object.
  */
-function rebuildComponentFlags(flagObj) {
+function rebuildComponentFlags(flagObj, transform) {
 	let flags = 0;
 	if (flagObj.argsAreWords) flags |= ARG_1_AND_2_ARE_WORDS;
 	if (flagObj.argsAreXYValues) flags |= ARGS_ARE_XY_VALUES;
 	if (flagObj.roundXYToGrid) flags |= ROUND_XY_TO_GRID;
-	if (flagObj.weHaveAScale) flags |= WE_HAVE_A_SCALE;
-	if (flagObj.weHaveAnXAndYScale) flags |= WE_HAVE_AN_X_AND_Y_SCALE;
-	if (flagObj.weHaveATwoByTwo) flags |= WE_HAVE_A_TWO_BY_TWO;
+	// These bits determine where the next component starts. Match the actual
+	// transform bytes, even if authored or edited flags are absent or stale.
+	if (transform) {
+		if ('scale' in transform) flags |= WE_HAVE_A_SCALE;
+		else if ('scale01' in transform) flags |= WE_HAVE_A_TWO_BY_TWO;
+		else if ('xScale' in transform) flags |= WE_HAVE_AN_X_AND_Y_SCALE;
+	}
 	if (flagObj.weHaveInstructions) flags |= WE_HAVE_INSTRUCTIONS;
 	if (flagObj.useMyMetrics) flags |= USE_MY_METRICS;
 	if (flagObj.overlapCompound) flags |= OVERLAP_COMPOUND;

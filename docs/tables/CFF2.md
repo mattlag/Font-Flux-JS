@@ -96,7 +96,7 @@ const { contours, width } = FontFlux.interpretCharString(
 
 Use `FontFlux.disassembleCharString(bytes)` for a human-readable text representation of the charstring program.
 
-When using `FontFlux.open()`, CFF2 glyphs automatically include `contours`, `charString`, and `charStringDisassembly`.
+Unlike CFF1, CFF2 keeps its programs in `font.tables.CFF2.charStrings` rather than adding `contours`, `charString`, and `charStringDisassembly` to the simplified glyphs.
 
 ## Converting to/from SVG paths
 

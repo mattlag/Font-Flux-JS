@@ -1,7 +1,7 @@
 # Preserve what the user did not edit
 
-**Start with E05.** The 14 defects reproduced at `56df983` (2.10.5) have
-regressions in 2.11.0. Future release labels are suggestions, not commitments.
+**Next: agree on a feature candidate below.** R01-R14 and E01-E05 are complete.
+The 14 defects reproduced at `56df983` (2.10.5) have regressions in 2.11.0.
 
 **Done means:** add a failing regression, fix the cause, verify the first emitted
 font against the original or intended edit, and cover an unaffected case. Update
@@ -50,9 +50,10 @@ reject it explicitly before returning bytes.
   fingerprints off-thread and checks live data against the call-time snapshot.
   Both paths [serialize the resolved candidate once](../src/validate/quality.js).
   The [Inter benchmark](../scripts/verify-quality-workers.mjs) separates caller delay from total time.
-- [ ] **E05 - Large fonts (2.13).** Benchmark lazy CFF disassembly, typed internal
-  byte storage and reuse of composite geometry separately. Compare peak RSS and
-  elapsed time using `npm run test:large`; keep public JSON and rendered output stable.
+- [x] **E05 - Large fonts (2.11.5).** [CFF disassembly](../test/otf/charstring_interpreter.test.js)
+  is lazy; internal CFF byte views keep public arrays intact. [Composite geometry](../test/composite-authoring.test.js)
+  is reused within a single operation. [Benchmarks](../scripts/verify-large-font.mjs)
+  measure CJK faces and shared TrueType components separately.
 
 ## Feature candidates
 
@@ -66,7 +67,7 @@ These are proposals, not shipped APIs. Agree on scope before implementation.
 4. **Transactions:** validate a detached group of edits, then commit or discard atomically.
 5. **Variable instancing:** after R01 and E01, compare static outputs to the original
    at selected coordinates, including metrics and layout.
-6. **Selective loading:** build on E05 to defer tables and glyphs until accessed.
+6. **Selective loading:** extend E05 to defer tables and glyphs until accessed.
 7. **Geometry tools:** bounds, area, transforms, contour reversal and decomposition.
 8. **Optimization profiles:** show size savings and semantic costs before applying.
 9. **Optional shaping integration:** inspect glyph runs and advances without adding

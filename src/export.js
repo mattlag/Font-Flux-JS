@@ -398,7 +398,9 @@ function exportSFNT(fontData, directoryOffsetBase) {
 			rawArray = writer(tableData);
 		}
 
-		const raw = new Uint8Array(rawArray);
+		// Only head is patched in place. Other preserved payloads can be read
+		// directly until they are copied into the final output buffer.
+		const raw = tag !== 'head' && rawArray instanceof Uint8Array ? rawArray : new Uint8Array(rawArray);
 		if (tag === 'head' && raw.byteLength >= 12) {
 			new DataView(raw.buffer).setUint32(8, 0);
 		}

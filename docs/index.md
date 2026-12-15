@@ -60,7 +60,9 @@ npm run test:consumers -- --ots
 
 The `--ots` check requires successful sanitization and compares the tables retained by OTS against the sanitized original. OTS can drop tables, so this does not replace the checks on the actual emitted bytes. Without `--ots`, the local consumer check does not require Python.
 
-`npm run test:large` tests the five-face Noto Serif CJK collection serially, using a 3 GiB V8 heap limit and a 180-second timeout per child. Each 65,535-glyph face passed metadata-export shaping and sampled outline comparisons, including every CID font dictionary. The 2.11.2 Windows run took about 21-36 seconds per face and peaked at 2.8-2.9 GiB RSS. Heap limits do not cap native process memory. Fixtures retain their existing provenance in the sample-font directory. This is sampled semantic coverage, not proof for every font or variation coordinate.
+`npm run test:large` tests the five-face Noto Serif CJK collection serially, using a 3 GiB V8 heap limit and a 180-second timeout per child. Each 65,535-glyph face passed metadata-export shaping and sampled outline comparisons, including every CID font dictionary. The 2.11.5 Windows run took about 9-29 seconds per face and peaked at 2,519-2,608 MiB RSS. Import and export timings are reported separately. Heap limits do not cap native process memory. Fixtures retain their existing provenance in the sample-font directory. This is sampled semantic coverage, not proof for every font or variation coordinate.
+
+`npm run test:large -- --composites` separately measures the median of five warm exports of 8,192 TrueType variants sharing nested components. It checks repeatable bytes and samples reopened contours and bounds. Timings are observations, not CI thresholds.
 
 Isolated package installation is **optional, not a release requirement**.
 `npm run test:consumers -- --installed` explicitly opts into packing and installing

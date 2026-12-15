@@ -453,7 +453,9 @@ function parseINDEX(bytes, offset, countBytes) {
 	for (let index = 0; index < count; index++) {
 		const start = dataStart + offsets[index] - 1;
 		const end = dataStart + offsets[index + 1] - 1;
-		items.push(new Uint8Array(Array.prototype.slice.call(bytes, start, end)));
+		items.push(bytes instanceof Uint8Array
+			? bytes.subarray(start, end)
+			: new Uint8Array(bytes.slice(start, end)));
 	}
 	return { items, totalBytes: dataStart + offsets[count] - 1 - offset };
 }

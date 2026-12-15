@@ -105,12 +105,12 @@ function bytesToString(bytes) {
 /**
  * Parse a CFF v1 table.
  *
- * @param {number[]} rawArray — raw table bytes
+ * @param {number[]|Uint8Array} rawArray — raw table bytes
  * @param {object}   [_tables] — previously-parsed tables (unused)
  * @returns {object}  JSON-friendly CFF structure
  */
 export function parseCFF(rawArray, _tables) {
-	const data = new Uint8Array(rawArray);
+	const data = rawArray instanceof Uint8Array ? rawArray : new Uint8Array(rawArray);
 
 	// -- 1. Header ------------------------------------------------------
 	const majorVersion = data[0];

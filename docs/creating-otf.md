@@ -89,7 +89,7 @@ When you open an OTF with `FontFlux.open()`, each glyph includes:
 
 - `contours` — decoded cubic Bézier commands: `M` (moveTo), `L` (lineTo), `C` (curveTo)
 - `charString` — the raw charstring bytes (for lossless export)
-- `charStringDisassembly` — human-readable charstring text
+- `charStringDisassembly` — text of the imported program, computed on first read or JSON serialization
 
 ```js
 const font = FontFlux.open(buffer);

@@ -126,7 +126,7 @@ When using `FontFlux.open()`, CFF glyphs automatically include:
 
 - `contours` — decoded cubic Bézier commands (same format as `interpretCharString` output)
 - `charString` — the raw byte array (for lossless round-tripping)
-- `charStringDisassembly` — human-readable disassembly text
+- `charStringDisassembly` — disassembly of the original program, generated on first read or JSON serialization. Both editable byte arrays remain independent.
 
 ## Converting to/from SVG paths
 

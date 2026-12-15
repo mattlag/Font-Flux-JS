@@ -532,7 +532,9 @@ function extractTableData(buffer, tableDirectory, options) {
 		const entry = entryByTag.get(tag);
 		const tableOffset = entry.offset;
 		const raw = new Uint8Array(buffer, tableOffset, entry.length);
-		const rawArray = Array.from(raw);
+		// CFF parsers consume bounded byte views directly. Other parsers may
+		// retain plain array slices as part of the editable project.
+		const rawArray = tag === 'CFF ' || tag === 'CFF2' ? raw : Array.from(raw);
 		const parser = tableParsers[tag];
 
 		if (parser) {
@@ -618,8 +620,7 @@ function extractTableData(buffer, tableDirectory, options) {
  * @returns {object} Simplified font data.
  */
 function importCFF(buffer, options = {}) {
-	const rawArray = Array.from(new Uint8Array(buffer));
-	const cffTable = parseCFF(rawArray);
+	const cffTable = parseCFF(new Uint8Array(buffer));
 
 	const font = cffTable.fonts[0];
 	const topDict = font?.topDict || {};
