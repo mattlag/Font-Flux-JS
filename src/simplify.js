@@ -786,6 +786,7 @@ function buildSimplifiedGlyphs(tables, options) {
 			const rawGlyph = tables.glyf.glyphs[i];
 			if (rawGlyph && rawGlyph.type === 'simple') {
 				glyph.contours = structuredClone(rawGlyph.contours);
+				if (rawGlyph.overlapSimple) glyph.overlapSimple = true;
 				if (rawGlyph.instructions && rawGlyph.instructions.length > 0) {
 					glyph.instructions = rawGlyph.instructions.slice();
 				}
@@ -853,7 +854,9 @@ export function extractKerning(tables, glyphs) {
 	// Merge individual pairs: GPOS wins on conflict, dedup by (left, right)
 	const seen = new Map();
 	for (const p of gpos.pairs) {
-		seen.set(`${p.left}\0${p.right}`, p);
+		const key = `${p.left}\0${p.right}`;
+		// Later class lookups can contain zero masks for an earlier exception.
+		if (p.value !== 0 || !seen.has(key)) seen.set(key, p);
 	}
 	for (const p of kern.pairs) {
 		const key = `${p.left}\0${p.right}`;
@@ -966,9 +969,10 @@ function extractGPOSKerning(tables, glyphs) {
 		const lookup = gpos.lookupList.lookups[idx];
 		if (!lookup || lookup.lookupType !== 2) continue; // PairPos only
 
+		const hasClasses = lookup.subtables.some((st) => st.format === 2);
 		for (const st of lookup.subtables) {
 			if (st.format === 1) {
-				extractPairPosFormat1(st, glyphs, pairs);
+				extractPairPosFormat1(st, glyphs, pairs, hasClasses);
 			} else if (st.format === 2) {
 				const grp = extractPairPosFormat2(st, glyphs);
 				if (grp) groups.push(grp);
@@ -981,14 +985,14 @@ function extractGPOSKerning(tables, glyphs) {
 /**
  * Extract pairs from GPOS PairPos Format 1 (individual glyph pairs).
  */
-function extractPairPosFormat1(st, glyphs, pairs) {
+function extractPairPosFormat1(st, glyphs, pairs, hasClasses) {
 	const covGlyphs = expandCoverage(st.coverage);
 	for (let i = 0; i < covGlyphs.length && i < st.pairSets.length; i++) {
 		const leftGlyph = covGlyphs[i];
 		const leftName = glyphs[leftGlyph]?.name || `glyph${leftGlyph}`;
 		for (const pvr of st.pairSets[i]) {
 			const value = pvr.value1?.xAdvance;
-			if (value === undefined || value === 0) continue;
+			if (value === undefined || (value === 0 && !hasClasses)) continue;
 			const rightName =
 				glyphs[pvr.secondGlyph]?.name || `glyph${pvr.secondGlyph}`;
 			pairs.push({ left: leftName, right: rightName, value });
@@ -1432,7 +1436,7 @@ export { MVAR_NAME_TAGS };
  * Returns an object keyed by axis tag with arrays of {from, to} pairs,
  * or null if there is no avar data or axes to correlate with.
  */
-function extractAxisMapping(tables) {
+export function extractAxisMapping(tables) {
 	const avar = tables.avar;
 	const fvar = tables.fvar;
 	if (!avar || avar._raw || !avar.segmentMaps) return null;

@@ -1,15 +1,14 @@
 # Preserve what the user did not edit
 
-Review baseline: `56df983` (2.10.5). **Start with R01**, or take an independent
-quick fix in R08-R14. The release labels below are suggested groupings, not
-commitments. The defects were reproduced at the baseline; recheck current HEAD.
+**Start with E01.** The 14 defects reproduced at `56df983` (2.10.5) have
+regressions in 2.11.0. Future release labels are suggestions, not commitments.
 
 **Done means:** add a failing regression, fix the cause, verify the first emitted
 font against the original or intended edit, and cover an unaffected case. Update
 relevant docs, declarations and schema if contracts change. Check off the ID with
 a link to the regression. Keep the queue short; don't append session logs.
 
-## Correctness
+## Correctness regressions (2.11.0)
 
 Fixtures live in [test/sample fonts](../test/sample%20fonts/). For imported fonts
 start with `FontFlux.open(bytes)`, then test no edits, a family rename and JSON
@@ -18,72 +17,20 @@ restoration where relevant. Keep the original bytes as the baseline. Use
 positions, not just library reimports. If an edit cannot preserve dependencies,
 reject it explicitly before returning bytes.
 
-### First-export data loss and rendering (2.11)
-
-- [ ] **R01 - Preserve `avar` v2.** `Amstelvar-avar2-online-test.ttf`: the table
-  shrinks from 2,614 to 32 bytes even in a verified preflight. [Codec](../src/sfnt/table_avar.js)
-  reads only segment maps; [expansion](../src/expand.js) can rebuild v1. Preserve
-  the entire v2 payload until supported edits can rebuild it. In
-  [variable metrics](../test/variable-metrics.test.js), compare original and first
-  output table bytes. Shape `Test` at `wght` 100, 400 and 900 with other axes at
-  default: match the original at each weight; all four paths must vary.
-- [ ] **R02 - Keep COLR v1 references valid.** In `noto-cff2_colr_1-online-test.otf`,
-  call `font.removeColorGlyph(font.colorGlyphs.at(-1).name)`. Validation passes
-  but diagnosis goes from zero errors to 3,641 invalid layer ranges and 56,731
-  missing paint references. `buildCOLRFromColorGlyphs` in [expand](../src/expand.js)
-  discards shared layers, clips and variation structures. Preserve/rebind them or
-  refuse the edit. Check surviving paints and v0 in [color tests](../test/color.test.js).
-- [ ] **R03 - Distinguish CFF2 from CFF1.** `AdobeVFPrototype-online-test.otf`
-  loses 312 names. Restrict the forced `post` 3.0 rule in [export](../src/export.js)
-  and [diagnosis](../src/validate/diagnoseFont.js) to CFF1 per the [spec](../specs/opentype/post.html).
-  Test both formats in [OTS compliance](../test/ots-compliance.test.js).
-- [ ] **R04 - Preserve CFF2 geometry metrics.** Same sample: direct export turns
-  `head` bounds `[-178,-250,1135,908]` into zeros. Missing projected contours do
-  not mean empty outlines. Check `computeGlyphMetrics`, horizontal extents and
-  cap height against the source. Keep the signature guard in preflight.
-- [ ] **R05 - Honor kerning exceptions.** Author a class pair `[A,T] x [V,W]`
-  at -50 and a flat `A/V` at -80. [Lookup](../src/kerning.js) reports -80 but
-  `buildKerningLookups` emits additive lookups: HarfBuzz sees -130. Assert -80
-  for `AV` and -50 for `AW` in [kerning tests](../test/kerning-pipeline.test.js).
-- [ ] **R06 - Separate defaults from imported metrics.** In [expand](../src/expand.js),
-  preserve explicit values including zero. Check `OS/2.ulCodePageRange1` on
-  `RobotoFlex-online-test.ttf` (536871327, not 1), Amstelvar typo ascender/gap
-  (1500/420), `VVARTest-online-test.ttf` vertical ascender/descender (500/-500)
-  and `oblegg.ttf` underline position (0). Test intentional edits and new fonts too.
-- [ ] **R07 - Retain TrueType overlap flags.** Carry `overlapSimple` through
-  [simplify](../src/simplify.js), JSON and `buildGlyfTable`. Compare flags by
-  glyph, not just totals: Inter (`Inter_18pt-Regular.ttf`) loses 1,027 and
-  Roboto Flex loses 422. Check a prior `tt.overlap-flag` repair survives export.
-
-### Focused API fixes (2.10.6)
-
-Start in [FontFlux](../src/font_flux.js) and [public API tests](../test/font-flux.test.js)
-unless noted. Each item is independent of the broader export redesign.
-
-- [ ] **R08 - Isolate `.notdef`.** Mutate a point in one new font. Neither an
-  existing sibling nor a subsequently created font may change.
-- [ ] **R09 - Respect Unicode aliases.** Add `space` with `unicodes: [32,160]`,
-  then `nbsp` claiming 160. Both live and reopened fonts must map 32 to `space`
-  and 160 to `nbsp`, with no duplicate owner. Check direct-array conflicts too.
-- [ ] **R10 - Normalize kerning IDs.** Add `65/86` or `U+0041/U+0056` for `A/V`.
-  Use consistent resolution for lookup, replacement, export and removal. Verify
-  actual spacing; `resolveKerningPairs` currently skips non-name IDs.
-- [ ] **R11 - Don't resurrect legacy pairs.** Export `AV` and `AW` with
-  `_options.kerningFormat = 'gpos+kern'`, reopen, remove `AV` and export again.
-  Reconcile retained `kern` in [expand](../src/expand.js). Check both tables,
-  shaping and reopened pairs: `AW` survives, `AV` does not.
-- [ ] **R12 - Optional baseline options.** On an authored font,
-  `preflight({ originalSource: { bytes } })` throws reading `faceIndex` in
-  [quality](../src/validate/quality.js). Match worker behavior with omitted
-  options and retain explicit collection face selection.
-- [ ] **R13 - Infer WOFF2 in workers.** Initialize WOFF2, open `oblegg.woff2`,
-  restore via `fromJSON(font.toJSON())`, then call `preflightAsync()` without
-  options. [Worker initialization](../src/validate/workflow-worker-runtime.js)
-  must honor the default container just like explicit `format: 'woff2'`.
-- [ ] **R14 - Reject combined web collections.** Two new fonts passed to
-  `exportCollection` with `woff` or `woff2` return unreadable bytes. Reject
-  before wrapping in [export](../src/export.js); align [types](../index.d.ts).
-  Keep TTC/OTC and separate face exports working.
+- [x] **R01** [Preserve `avar` v2 bytes and weight-dependent paths](../test/variable-metrics.test.js); reject unsupported mapping edits.
+- [x] **R02** [Retain shared COLR v1 data and reject dangling paints](../test/color.test.js).
+- [x] **R03** [Keep CFF2 `post` names](../test/ots-compliance.test.js); only CFF1 requires 3.0.
+- [x] **R04** [Preserve CFF2 bounds, extents and cap height](../test/ots-compliance.test.js).
+- [x] **R05** [Apply flat exceptions instead of adding class kerning](../test/kerning-pipeline.test.js), including zero and removal.
+- [x] **R06** [Keep imported coverage and line metrics](../test/variable-metrics.test.js) and [respect explicit zero values](../test/font-flux.test.js).
+- [x] **R07** [Retain per-glyph overlap flags through JSON](../test/variable-metrics.test.js) and [after repair](../test/repair-extensions.test.js).
+- [x] **R08** [Isolate `.notdef` geometry in new fonts](../test/font-flux.test.js).
+- [x] **R09** [Split Unicode aliases and reject conflicting mappings](../test/font-flux.test.js).
+- [x] **R10** [Resolve kerning names, numeric code points and hex IDs consistently](../test/kerning-pipeline.test.js).
+- [x] **R11** [Remove pairs from GPOS and retained legacy kerning](../test/kerning-pipeline.test.js) without overwriting unrelated values.
+- [x] **R12** [Accept original preflight bytes without options](../test/quality-worker-preflight.test.js).
+- [x] **R13** [Initialize implicit WOFF2 output in workers after JSON restoration](../test/quality-worker-preflight.test.js).
+- [x] **R14** [Reject combined WOFF/WOFF2 collections](../test/font-flux.test.js); [keep split faces and TTC](../test/woff/cross-format.test.js).
 
 ## Engineering work
 
@@ -96,9 +43,9 @@ unless noted. Each item is independent of the broader export redesign.
   per table: preserve, rebuild, derive or reject. Respect direct edits, explicit
   clears, raw overrides, signatures and container rules. Reuse [repair verification](../src/validate/repair-containers.js)
   where applicable. Extract domains from `expand.js` only as they change.
-- [ ] **E03 - Bulk edits (2.13).** Index pairs once per `addKerning` call;
-  preserve order and last-write-wins. Doubling 8k to 16k pairs took ~304 to
-  ~1,198 ms locally. Remeasure scaling, then profile glyph insertion, CFF strings,
+- [ ] **E03 - Bulk edits (2.13).** Remeasure `addKerning` now that it indexes
+  pairs once per call. Doubling 8k to 16k pairs took ~304 to ~1,198 ms at
+  baseline. Profile numeric ID resolution, glyph insertion, CFF strings,
   color lookups and indirect cmap segments before optimizing them.
 - [ ] **E04 - Responsive preflight (2.13).** Inter blocked the caller for
   1.3 seconds before the promise returned. Measure that separately from total

@@ -227,14 +227,12 @@ describe('Collection split export', () => {
 		}
 	});
 
-	it('TTC → export WOFF (no split) → single file', async () => {
+	it('rejects combined web wrappers for imported TTCs', async () => {
 		const buf = (await readFile(resolve(SAMPLES_DIR, 'cambria-test.ttc'))).buffer;
 		const imported = importFont(buf);
 
-		const out = exportFont(imported, { format: 'woff' });
-		expect(out).toBeInstanceOf(ArrayBuffer);
-		expect(Array.isArray(out)).toBe(false);
-		expect(sig(out)).toBe(WOFF_SIG);
+		for (const format of ['woff', 'woff2'])
+			expect(() => exportFont(imported, { format })).toThrow(/each face separately/i);
 	});
 
 	it('TTC → export (no options) → single TTC', async () => {

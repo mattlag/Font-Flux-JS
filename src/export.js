@@ -249,22 +249,9 @@ export function exportFont(fontData, options = {}) {
 		if (options.split) {
 			return exportCollectionSplit(fontData, format);
 		}
-		const sfnt = exportCollection(fontData);
-		if (format === 'woff') {
-			return wrapWOFF1(
-				sfnt,
-				fontData._woff?.metadata,
-				fontData._woff?.privateData,
-			);
-		}
-		if (format === 'woff2') {
-			return wrapWOFF2(
-				sfnt,
-				fontData._woff?.metadata,
-				fontData._woff?.privateData,
-			);
-		}
-		return sfnt;
+		if (format !== 'sfnt')
+			throw new Error('Combined WOFF/WOFF2 collections are unsupported. Export each face separately.');
+		return exportCollection(fontData);
 	}
 
 	// CFF: extract CFF table bytes directly
@@ -565,13 +552,8 @@ function exportCollection(collectionData) {
 function coordinateTableWrites(tables) {
 	const precomputed = new Map();
 
-	// CFF-flavored fonts MUST use post version 3.0 (per OpenType spec & OTS).
-	// Force-rewrite the post table at version 3.0 if a CFF/CFF2 outline is
-	// present and the post table is not stored as opaque _raw bytes.
-	const hasCFFOutline =
-		(tables['CFF '] && !tables['CFF ']._raw) ||
-		(tables.CFF2 && !tables.CFF2._raw);
-	if (hasCFFOutline && tables.post && !tables.post._raw) {
+	// Only CFF1 stores glyph names in its charset. CFF2 may use post 2.0.
+	if (tables['CFF '] && !tables['CFF ']._raw && tables.post && !tables.post._raw) {
 		const post = tables.post;
 		if (post.version !== 0x00030000) {
 			const post3 = {

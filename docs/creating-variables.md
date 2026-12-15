@@ -137,6 +137,10 @@ font.removeInstance('Bold');
 
 ## Axis mapping (avar)
 
+Authoring `axisMapping` creates an `avar` v1 table. Imported v2 tables also
+contain cross-axis variation data that `axisMapping` cannot represent. Font Flux
+preserves the full table through JSON and export and rejects v2 mapping edits.
+
 Axis mapping provides non-linear coordinate remapping. Without it, axis interpolation is perfectly linear. With it, you can make `wght: 500` behave as if it were `wght: 600` internally — useful for perceptually even weight distribution.
 
 ### Format
@@ -314,7 +318,7 @@ When exporting:
 | Field                | Output table | Behavior                                                                             |
 | -------------------- | ------------ | ------------------------------------------------------------------------------------ |
 | `axes` + `instances` | `fvar`       | Always built from simplified data                                                    |
-| `axisMapping`        | `avar`       | Built only when `axisMapping` is present                                             |
+| `axisMapping`        | `avar`       | Built from `axisMapping` for v1; imported v2 preserved even without segment maps |
 | `axisStyles`         | `STAT`       | Unchanged imported STAT retained; otherwise built from styles or generated from axes |
 | `metricVariations`   | `MVAR`       | Built only when `metricVariations` is present                                        |
 

@@ -37,7 +37,8 @@ This skeleton reflects fields currently parsed/written by Font Flux JS for this 
 - `majorVersion` - number (0..65535)
 - `minorVersion` - number (0..65535)
 - `reserved` - number (0..65535)
-- `segmentMaps` - implementation-defined
+- `segmentMaps` - per-axis arrays of normalized coordinate mappings.
+- `v2Bytes` - complete original version 2 table, including the variation index map and store. Keep these bytes intact; exporting edited v2 segment maps is unsupported.
 
 ## Validation Constraints
 

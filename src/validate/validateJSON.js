@@ -180,6 +180,7 @@ export function validateSimplifiedJSON(data) {
 			'$.glyphs',
 		);
 	const names = new Set();
+	const unicodeNames = new Map();
 	for (const [index, glyph] of data.glyphs.entries()) {
 		const path = `$.glyphs[${index}]`;
 		if (!isPlainObject(glyph)) {
@@ -195,6 +196,8 @@ export function validateSimplifiedJSON(data) {
 				`${path}.name`,
 			);
 		if (glyph.name) names.add(glyph.name);
+		if (glyph.overlapSimple !== undefined && typeof glyph.overlapSimple !== 'boolean')
+			error('GLYPH_INVALID', 'overlapSimple must be a boolean.', `${path}.overlapSimple`);
 		if (glyph.name !== undefined && typeof glyph.name !== 'string')
 			error(
 				'GLYPH_NAME_INVALID',
@@ -209,13 +212,17 @@ export function validateSimplifiedJSON(data) {
 			integer(glyph[key], 0, 65535, `${path}.${key}`);
 		for (const key of ['leftSideBearing', 'topSideBearing'])
 			integer(glyph[key], -32768, 32767, `${path}.${key}`);
-		const codes = [
-			glyph.unicode,
-			...(Array.isArray(glyph.unicodes) ? glyph.unicodes : []),
-		];
+		const codes = glyph.unicodes ?? [glyph.unicode];
 		for (const code of codes) {
 			if (code == null) continue;
 			integer(code, 0, 0x10ffff, `${path}.unicode`);
+			if (unicodeNames.has(code))
+				error(
+					'UNICODE_INVALID',
+					`Duplicate Unicode mapping for code point ${code}.`,
+					`${path}.unicode`,
+				);
+			unicodeNames.set(code, glyph.name);
 			if (code >= 0xd800 && code <= 0xdfff)
 				error(
 					'UNICODE_INVALID',
@@ -273,12 +280,6 @@ export function validateSimplifiedJSON(data) {
 		}
 	}
 	const axisTags = new Set();
-	const unicodeNames = new Map();
-	for (const glyph of data.glyphs) {
-		if (!glyph) continue;
-		for (const code of [glyph.unicode, ...(glyph.unicodes || [])])
-			if (code != null) unicodeNames.set(code, glyph.name);
-	}
 	const reference = (value, path) => {
 		if (Array.isArray(value)) {
 			for (const member of value) reference(member, path);

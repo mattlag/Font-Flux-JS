@@ -3988,12 +3988,8 @@ function phaseCrossTableChecks(parsedTables, entries, issues, sfnt, options) {
 		validateCmapDeep(parsedTables.cmap, parsedTables.maxp, issues, options);
 	});
 
-	// CFF + post version compatibility.  Per OpenType spec, CFF-flavored
-	// fonts (those with a CFF or CFF2 table) MUST use post version 3.0 —
-	// glyph names live in the CFF Charset, so the post table omits them.
-	// Firefox/OTS rejects CFF fonts with post 2.0 ("Only version supported
-	// for fonts with CFF table is 0x00030000").
-	if (tags.has('CFF ') || tags.has('CFF2')) {
+	// CFF1 carries names in its charset; CFF2 permits names in post.
+	if (tags.has('CFF ')) {
 		// Prefer the parsed table; fall back to reading the version field
 		// directly from the raw bytes if the parser failed (e.g. a malformed
 		// post 2.0 with no glyph-name data).
@@ -4016,7 +4012,7 @@ function phaseCrossTableChecks(parsedTables, entries, issues, sfnt, options) {
 				issues,
 				'error',
 				'POST_VERSION_INVALID_FOR_CFF',
-				`post table version is ${vStr} but CFF-flavored fonts must use 0x00030000 (3.0).`,
+				`post table version is ${vStr} but CFF1 fonts must use 0x00030000 (3.0).`,
 			);
 		}
 	}

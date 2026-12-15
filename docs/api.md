@@ -98,12 +98,11 @@ Export multiple `FontFlux` instances as a single TTC/OTC collection.
 | Argument         | Type         | Default  | Description                                   |
 | ---------------- | ------------ | -------- | --------------------------------------------- |
 | `fonts`          | `FontFlux[]` | —        | Non-empty array of instances to bundle.       |
-| `options.format` | `string`     | `'sfnt'` | Use `'sfnt'` for a single TTC/OTC collection. |
+| `options.format` | `'sfnt'`     | `'sfnt'` | Use `'sfnt'` for a single TTC/OTC collection. |
 
 **Returns** `ArrayBuffer` — the collection file bytes.
 
-Combined WOFF/WOFF2 collection export is not supported by the current wrappers,
-even though the format option is accepted by the API. Export each instance
+Combined WOFF/WOFF2 collection export throws an error. Export each instance
 separately with `.export({ format: 'woff' })` or `'woff2'` for web fonts.
 
 ### `FontFlux.initWoff2()`
@@ -191,8 +190,9 @@ object), they are passed through `createGlyph()` automatically.
 
 Replacement rules, in priority order:
 
-1. A Unicode code point maps to exactly one glyph, so a new glyph claiming a
-   code point already owned by another glyph **replaces** it.
+1. Each code point in `unicodes` (or `unicode` when `unicodes` is absent)
+   moves to the new glyph. If that takes only some of another glyph's mappings,
+   the original glyph keeps the rest. Claiming its only mapping replaces it.
 2. Otherwise a glyph with the same `name` is replaced in place — unless doing so
    would discard a glyph that owns a _different_ code point. In that case the
    incoming glyph's name is auto-uniquified (AGL `uniXXXX` / `uXXXXXX`) and

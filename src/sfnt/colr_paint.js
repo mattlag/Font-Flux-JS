@@ -444,10 +444,14 @@ function parsePaintData(reader, offset, cache) {
 	return paint;
 }
 
+export function validateEditedPaintGraph(records, layers) {
+	validatePaintGraph(new StructureLimits(), records, layers, true);
+}
+
 // Include indirect LayerList and PaintColrGlyph edges, without expanding shared
 // subgraphs. Cached heights still enforce depth when a DAG is reached via a
 // longer path than its first visit.
-function validatePaintGraph(limits, records, layers) {
+function validatePaintGraph(limits, records, layers, requireReferences = false) {
 	const glyphs = new Map(records.map((record) => [record.glyphID, record.paint]));
 	const heights = new Map();
 	const active = new Set();
@@ -470,11 +474,16 @@ function validatePaintGraph(limits, records, layers) {
 					limits.consume(paint.numLayers);
 					for (let i = 0; i < paint.numLayers; i++) {
 						const child = layers?.[paint.firstLayerIndex + i];
+						if (!child && requireReferences)
+							throw new Error('COLR paint references a missing layer.');
 						if (child) frame.children.push(child);
 					}
 				}
-				if (paint.format === 11 && glyphs.has(paint.glyphID))
-					frame.children.push(glyphs.get(paint.glyphID));
+				if (paint.format === 11) {
+					if (!glyphs.has(paint.glyphID) && requireReferences)
+						throw new Error('COLR paint references a missing color glyph.');
+					if (glyphs.has(paint.glyphID)) frame.children.push(glyphs.get(paint.glyphID));
+				}
 			}
 			if (frame.index < frame.children.length) {
 				const child = frame.children[frame.index];

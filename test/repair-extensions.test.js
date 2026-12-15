@@ -448,6 +448,10 @@ describe('explicit TrueType mitigations', () => {
 		const after = repair(tables, [selected]);
 		expect(readTT(after).geometry).toEqual(readTT(tables).geometry);
 		expect(readTT(after).glyphs[glyphIndex].instructions).toEqual([0xb0, 7]);
+		if (glyphIndex === 0) {
+			const reopened = FontFlux.open(FontFlux.open(fontBytes(after)).export());
+			expect(reopened.tables.glyf.glyphs[0].overlapSimple).toBe(true);
+		}
 		const reverted = repair(after, [step('tt.overlap-flag', { glyphIndex, overlap: false })]);
 		expect(reverted.get('glyf')).toEqual(tables.get('glyf'));
 	});

@@ -61,6 +61,7 @@ export interface Glyph {
 	components?: Component[];
 	charString?: number[];
 	instructions?: number[];
+	overlapSimple?: boolean;
 	path?: string;
 	format?: 'truetype' | 'cff';
 	[key: string]: unknown;
@@ -599,7 +600,7 @@ export class FontFlux {
 	static initWoff2(): Promise<void>;
 	static exportCollection(
 		fonts: FontFlux[],
-		options?: ExportOptions,
+		options?: { format?: 'sfnt' },
 	): ArrayBuffer;
 	static diagnose(buffer: ArrayBuffer, options?: ImportOptions): DiagnosticReport;
 	static inspect(input: ArrayBuffer | Uint8Array, options?: InspectionOptions): InspectionReport;

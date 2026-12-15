@@ -62,12 +62,27 @@ export function parseAvar(rawBytes) {
 		minorVersion,
 		reserved,
 		segmentMaps,
+		// The v2 index map and variation store use offsets from the table start.
+		...(majorVersion === 2 ? { v2Bytes: Array.from(rawBytes) } : {}),
 	};
 }
 
 // ===========================================================================
 //  WRITING  (JSON -> binary)
 // ===========================================================================
+
+export function assertUnchangedAvarV2(avar) {
+	if (!avar.v2Bytes)
+		throw new Error('avar v2 export requires the original table bytes.');
+	const original = parseAvar(avar.v2Bytes);
+	if (
+		original.majorVersion !== 2 || avar.majorVersion !== 2 ||
+		original.minorVersion !== avar.minorVersion ||
+		original.reserved !== avar.reserved ||
+		JSON.stringify(original.segmentMaps) !== JSON.stringify(avar.segmentMaps)
+	)
+		throw new Error('Editing avar v2 segment maps is not supported.');
+}
 
 /**
  * Write an avar JSON object back to raw bytes.
@@ -76,6 +91,10 @@ export function parseAvar(rawBytes) {
  * @returns {number[]} Array of byte values
  */
 export function writeAvar(avar) {
+	if (avar.majorVersion === 2 || avar.v2Bytes) {
+		assertUnchangedAvarV2(avar);
+		return avar.v2Bytes;
+	}
 	const majorVersion = avar.majorVersion ?? 1;
 	const minorVersion = avar.minorVersion ?? 0;
 	const reserved = avar.reserved ?? 0;

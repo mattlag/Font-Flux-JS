@@ -53,9 +53,10 @@ import { resolveGlyphId } from './glyph.js';
  * Create a normalised kerning pair array from flexible hand-authored input.
  *
  * @param {object|object[]} input - Kerning data in any supported format
+ * @param {object[]} [glyphs] - Resolve code points before deduplicating pairs.
  * @returns {Array<{left: string, right: string, value: number}>}
  */
-export function createKerning(input) {
+export function createKerning(input, glyphs) {
 	if (!input || typeof input !== 'object') {
 		throw new Error('createKerning: input is required (object or array)');
 	}
@@ -122,7 +123,11 @@ export function createKerning(input) {
 	// Deduplicate: last definition wins (matches GPOS merge behaviour)
 	const seen = new Map();
 	for (const pair of pairs) {
-		seen.set(`${pair.left}\0${pair.right}`, pair);
+		if (glyphs) {
+			pair.left = resolveGlyphId(glyphs, pair.left) ?? pair.left;
+			pair.right = resolveGlyphId(glyphs, pair.right) ?? pair.right;
+		}
+		seen.set(JSON.stringify([pair.left, pair.right]), pair);
 	}
 	return [...seen.values()];
 }
@@ -173,7 +178,8 @@ export function getKerningValue(font, left, right) {
 	if (hasFlat) {
 		for (let i = kerning.length - 1; i >= 0; i--) {
 			const p = kerning[i];
-			if (p.left === leftName && p.right === rightName) return p.value;
+			if (resolveGlyphId(glyphs, p.left) === leftName &&
+				resolveGlyphId(glyphs, p.right) === rightName) return p.value;
 		}
 	}
 

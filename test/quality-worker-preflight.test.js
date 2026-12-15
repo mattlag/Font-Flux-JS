@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
 import { FontFlux } from '../src/font_flux.js';
 import { preflightInWorker } from '../src/validate/workflow-worker.js';
@@ -13,6 +14,25 @@ function font() {
 }
 
 describe('detached responsive project preflight', () => {
+	it('accepts an original baseline without import options on both paths', async () => {
+		const project = font();
+		const options = { originalSource: { bytes: project.export() } };
+		for (const method of ['preflight', 'preflightAsync']) {
+			const result = await project[method](options);
+			expect(result.state).toBe('verified');
+			expect(result.stages[0].status).toBe('checked');
+		}
+	});
+
+	it('initializes the worker codec for an implicit restored WOFF2 target', async () => {
+		await FontFlux.initWoff2();
+		const input = await readFile(new URL('./sample fonts/oblegg.woff2', import.meta.url));
+		const restored = FontFlux.fromJSON(FontFlux.open(input).toJSON(0));
+		const result = await restored.preflightAsync();
+		expect(result.state, result.error).toBe('verified');
+		expect(new DataView(result.buffer).getUint32(0)).toBe(0x774f4632);
+	}, 15000);
+
 	it('preflights authored data in a worker without pretending original provenance exists', async () => {
 		const project = font().data, before = structuredClone(project), phases = [];
 		const report = await preflightInWorker(project, { entryURL, format: 'sfnt', onProgress: (event) => phases.push(event.stage) });

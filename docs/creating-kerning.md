@@ -27,8 +27,8 @@ You can also construct kerning arrays directly as plain JSON and assign to `font
 
 | Field   | Type     | Description                                                                  |
 | ------- | -------- | ---------------------------------------------------------------------------- |
-| `left`  | `string` | The glyph name on the left side of the pair (e.g. `"A"`, `"T"`, `"period"`). |
-| `right` | `string` | The glyph name on the right side of the pair.                                |
+| `left`  | `string\|number` | Left glyph name, code point or hex string (e.g. `"A"`, `65`, `"U+0041"`). |
+| `right` | `string\|number` | Right glyph name, code point or hex string. |
 | `value` | `number` | The kerning adjustment in font units. Negative values tighten spacing.       |
 
 ### Understanding kerning values
@@ -125,7 +125,7 @@ font.addKerning([
 
 ### Deduplication
 
-When the same pair appears multiple times, the last definition wins. This matches how GPOS merging works and lets you override specific pairs after class-based expansion:
+When the same pair appears multiple times, the last definition wins. `.addKerning()` resolves code points to existing glyph names before comparing pairs. This lets you override specific pairs after class-based expansion:
 
 ```js
 font.addKerning([
@@ -210,6 +210,10 @@ On export, each group is written back as a single class-based subtable (GPOS Pai
 
 By default, `.export()` writes individual pairs as **GPOS PairPos Format 1** and any `kerningClasses[]` groups as **GPOS PairPos Format 2** — the modern standard supported by all major text engines.
 
+Individual exceptions match before class rules. For example, a class adjustment of
+`-50` and an `A/V` exception of `-80` produce `-80`, not `-130`. A zero exception
+suppresses the class adjustment; removing the exception restores it.
+
 To target a different format, set `_options.kerningFormat`:
 
 ```js
@@ -232,14 +236,18 @@ const fontData = {
 
 ### Cross-format conversion
 
-Since formats funnel through the same `kerning[]` and `kerningClasses[]` structures, importing from one format and exporting to another happens automatically:
+Unchanged imports retain their original kerning tables. Flat edits also update a
+retained single horizontal Format 0 `kern` subtable without replacing unrelated
+values. For complex legacy tables, choose an explicit output format to rebuild
+from the simplified data:
 
 ```js
 // Open a font with legacy kern table
 const font = FontFlux.open(legacyFontBuffer);
 
 // Kerning is now in font.kerning as [{ left, right, value }]
-// Export writes it as modern GPOS by default
+// Explicitly request modern GPOS without the legacy kern table
+font.data._options = { ...font.data._options, kerningFormat: 'gpos' };
 const modernBuffer = font.export();
 ```
 

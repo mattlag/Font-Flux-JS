@@ -173,6 +173,10 @@ In paint trees, `glyphID` fields accept glyph names (resolved to indices on expo
 
 When you open an existing color font, palettes and color glyphs are extracted into the simplified representation:
 
+Editing COLR v1 base paints retains shared layers, clips and variation data.
+Export rejects a missing layer or a `PaintColrGlyph` that still points to a
+removed color glyph. Update dependent paints before removing their target.
+
 ```js
 const font = FontFlux.open(buffer);
 

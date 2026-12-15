@@ -406,6 +406,28 @@ describe('OTS compliance — diagnoseFont validator', () => {
 		expect(parsed.names[1].platformID).toBe(3);
 	});
 
+	it('accepts and preserves CFF2 post names on first export', async () => {
+		const bytes = await load('AdobeVFPrototype-online-test.otf');
+		const font = FontFlux.open(bytes);
+		expect(diagnoseFont(bytes).errors.map((e) => e.code)).not.toContain('POST_VERSION_INVALID_FOR_CFF');
+		const output = FontFlux.open(font.export());
+		expect(output.tables.post.glyphNames).toEqual(font.tables.post.glyphNames);
+	});
+
+	it('retains CFF2 geometry metrics without inferring empty outlines', async () => {
+		const font = FontFlux.open(await load('AdobeVFPrototype-online-test.otf'));
+		font.info.familyName += ' Renamed';
+		const output = FontFlux.open(FontFlux.fromJSON(font.toJSON(0)).export());
+		for (const [tag, keys] of Object.entries({
+			head: ['xMin', 'yMin', 'xMax', 'yMax'],
+			hhea: ['xMaxExtent', 'minLeftSideBearing', 'minRightSideBearing'],
+			'OS/2': ['sxHeight', 'sCapHeight', 'usWinDescent'],
+		})) {
+			for (const key of keys)
+				expect(output.tables[tag][key], key).toBe(font.tables[tag][key]);
+		}
+	});
+
 	it('forces post version 3.0 on exported CFF fonts (Firefox/OTS requirement)', async () => {
 		const ff = await FontFlux.open(await load('oblegg.otf'));
 		const out = await ff.export();

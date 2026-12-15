@@ -1251,7 +1251,7 @@ export async function preflightFont(data, options = {}, source = null) {
 	};
 	if (source) {
 		const original = inspectFont(source.bytes, {
-			...source.options, ...options, faceIndex: source.options.faceIndex,
+			...source.options, ...options, faceIndex: source.options?.faceIndex,
 			profile: 'structural', profileVersion: 1, context: undefined,
 		});
 		result.stages[0] = {

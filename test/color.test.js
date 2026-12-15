@@ -20,6 +20,30 @@ import { FontFlux } from '../src/font_flux.js';
 const SAMPLES = path.resolve('test/sample fonts');
 
 describe('cleared color ownership', () => {
+	it('rejects deleting the target of a retained PaintColrGlyph', () => {
+		const source = FontFlux.create();
+		for (const name of ['base', 'target']) source.addGlyph({ name, advanceWidth: 500 });
+		source.addPalette(['#ff0000']);
+		source.addColorGlyph({ name: 'target', paint: { format: 2, paletteIndex: 0, alpha: 1 } });
+		source.addColorGlyph({ name: 'base', paint: { format: 11, glyphID: 'target' } });
+		const font = FontFlux.open(source.export());
+		font.removeColorGlyph('target');
+		expect(() => font.export()).toThrow(/missing color glyph/i);
+	});
+
+	it('preserves shared COLR v1 layers and clips after removing one base paint', () => {
+		const bytes = fs.readFileSync(path.join(SAMPLES, 'noto-cff2_colr_1-online-test.otf'));
+		const font = FontFlux.open(bytes);
+		const original = font.tables.COLR;
+		expect(font.removeColorGlyph(font.colorGlyphs.at(-1).name)).toBe(true);
+		const output = font.export();
+		const reopened = FontFlux.open(output);
+		expect(reopened.tables.COLR.layerPaints?.length).toBe(original.layerPaints.length);
+		expect(reopened.tables.COLR.clipList).toEqual(original.clipList);
+		expect(reopened.colorGlyphs).toEqual(font.colorGlyphs);
+		expect(FontFlux.diagnose(output).errors).toEqual([]);
+	}, 60000);
+
 	it.each(['delete', 'reorder'])(
 		'remaps COLR v0 glyph identities on %s',
 		(operation) => {

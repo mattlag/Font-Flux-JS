@@ -10,6 +10,45 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { FontFlux } from '../src/font_flux.js';
 
+describe('editing independent projects', () => {
+	it('isolates default outline points across existing and future fonts', () => {
+		const a = FontFlux.create();
+		const b = FontFlux.create();
+		const point = a.glyphs[0].contours[0][0];
+		const original = point.x;
+		try {
+			point.x++;
+			expect(b.glyphs[0].contours[0][0].x).toBe(original);
+			expect(FontFlux.create().glyphs[0].contours[0][0].x).toBe(original);
+		} finally {
+			point.x = original;
+		}
+	});
+
+	it('splits a Unicode alias without losing the remaining mappings', () => {
+		const font = FontFlux.create();
+		font.addGlyph({ name: 'space', unicodes: [32, 160], advanceWidth: 200 });
+		font.addGlyph({ name: 'nbsp', unicode: 160, advanceWidth: 420 });
+		for (const f of [font, FontFlux.open(font.export())]) {
+			expect(f.getGlyph(32).name).toBe('space');
+			expect(f.getGlyph(160).name).toBe('nbsp');
+		}
+		font.getGlyph(32).unicodes = [32, 160];
+		expect(font.validate().valid).toBe(false);
+		expect(() => font.export()).toThrow(/Unicode/);
+	});
+
+	it('uses defaults only when metrics are absent and respects deliberate edits', () => {
+		const font = FontFlux.open(FontFlux.create().export());
+		expect(font.info.underlineThickness).toBeGreaterThan(0);
+		font.info.underlineThickness = 0;
+		font.info.ascender = 900;
+		const output = FontFlux.open(font.export());
+		expect(output.info.underlineThickness).toBe(0);
+		expect(output.tables['OS/2'].sTypoAscender).toBe(900);
+	});
+});
+
 describe('simplified validation failures', () => {
 	it.each([
 		'maxInputBytes',
@@ -907,6 +946,10 @@ describe('Static utilities', () => {
 // ============================================================================
 
 describe('FontFlux.exportCollection()', () => {
+	it.each(['woff', 'woff2'])('rejects combined %s before wrapping', (format) => {
+		expect(() => FontFlux.exportCollection([FontFlux.create(), FontFlux.create()], { format }))
+			.toThrow(/collection/i);
+	});
 	it('exports multiple fonts as TTC', { timeout: 60000 }, async () => {
 		const buffer = (await readFile(resolve(SAMPLES_DIR, 'cambria-test.ttc')))
 			.buffer;

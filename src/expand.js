@@ -45,6 +45,8 @@
  */
 
 import { computeUnicodeRangeBits } from './sfnt/unicode_ranges.js';
+import { validateEditedPaintGraph } from './sfnt/colr_paint.js';
+import { assertUnchangedAvarV2 } from './sfnt/table_avar.js';
 import {
 	buildNameToGlyphIdMap,
 	hexToBGRA,
@@ -58,6 +60,7 @@ import { compileCharString } from './otf/charstring_compiler.js';
 import { interpretCharString } from './otf/charstring_interpreter.js';
 import {
 	buildGlyphToUnicodeMap,
+	extractAxisMapping,
 	extractAxisStyles,
 	extractColorGlyphs,
 	extractKerning,
@@ -88,15 +91,21 @@ export function buildRawFromSimplified(simplified) {
 	const { font } = simplified;
 	let { glyphs } = simplified;
 	let originalTables = simplified.tables;
+	let unchangedGlyf = false;
 	if (originalTables?.glyf && simplified._header) {
+		unchangedGlyf = originalTables.glyf.glyphs.length === glyphs.length;
 		for (const [index, glyph] of glyphs.entries()) {
 			const original = originalTables.glyf.glyphs[index];
-			if (!original) continue;
+			if (!original) {
+				if (glyph.contours?.length || glyph.components?.length) unchangedGlyf = false;
+				continue;
+			}
 			const changed =
 				JSON.stringify(original.contours || []) !==
 					JSON.stringify(glyph.contours || []) ||
 				JSON.stringify(original.components || []) !==
 					JSON.stringify(glyph.components || []);
+			if (changed) unchangedGlyf = false;
 			if (changed && originalTables.gvar)
 				throw new Error(
 					'Editing imported variable outlines requires remapping retained gvar point data.',
@@ -342,6 +351,8 @@ export function buildRawFromSimplified(simplified) {
 		],
 		'OS/2': [
 			'version',
+			'ulCodePageRange1',
+			'ulCodePageRange2',
 			'ySubscriptXSize',
 			'ySubscriptYSize',
 			'ySubscriptXOffset',
@@ -360,6 +371,22 @@ export function buildRawFromSimplified(simplified) {
 			'usUpperOpticalPointSize',
 		],
 	};
+	// An imported font may intentionally use different hhea and OS/2 line metrics.
+	for (const [field, typo] of [
+		['ascender', 'sTypoAscender'],
+		['descender', 'sTypoDescender'],
+		['lineGap', 'sTypoLineGap'],
+	]) {
+		if (font[field] === originalTables?.hhea?.[field])
+			preservedFields['OS/2'].push(typo);
+	}
+	if (unchangedGlyf || isCFF2)
+		preservedFields['OS/2'].push('sxHeight', 'sCapHeight', 'usWinAscent', 'usWinDescent');
+	if (isCFF2) {
+		// CFF2 outlines stay in the retained programs, not in glyph.contours.
+		preservedFields.head.push('xMin', 'yMin', 'xMax', 'yMax');
+		preservedFields.hhea.push('minLeftSideBearing', 'minRightSideBearing', 'xMaxExtent');
+	}
 	for (const [tag, fields] of Object.entries(preservedFields)) {
 		const original = simplified.tables?.[tag];
 		if (!original || original._raw) continue;
@@ -381,7 +408,8 @@ export function buildRawFromSimplified(simplified) {
 			isVariable,
 		);
 	}
-	tables.post = buildPostTable(font, glyphs, isCFF);
+	tables.post = buildPostTable(font, glyphs,
+		isCFF || (isCFF2 && originalTables.post?.version === 0x00030000));
 	tables.cmap = buildCmapTable(glyphs);
 	const originalCmap = simplified.tables?.cmap;
 	if (originalCmap && !originalCmap._raw) {
@@ -398,6 +426,10 @@ export function buildRawFromSimplified(simplified) {
 			});
 		if (mappingsEqual) {
 			tables.cmap = originalCmap;
+			for (const key of ['ulUnicodeRange1', 'ulUnicodeRange2', 'ulUnicodeRange3', 'ulUnicodeRange4']) {
+				const value = originalTables['OS/2']?.[key];
+				if (value !== undefined) tables['OS/2'][key] = value;
+			}
 		} else {
 			const preservedIndices = new Map();
 			for (const record of originalCmap.encodingRecords || []) {
@@ -449,6 +481,16 @@ export function buildRawFromSimplified(simplified) {
 	const hasVerticalMetrics = glyphs.some((g) => g.advanceHeight !== undefined);
 	if (hasVerticalMetrics) {
 		tables.vhea = buildVheaTable(glyphs);
+		const original = originalTables?.vhea;
+		if (original && !original._raw) {
+			const fields = [
+				'version', 'vertTypoAscender', 'vertTypoDescender', 'vertTypoLineGap',
+				'caretSlopeRise', 'caretSlopeRun', 'caretOffset',
+			];
+			if (isCFF2) fields.push('minTopSideBearing', 'minBottomSideBearing', 'yMaxExtent');
+			for (const key of fields)
+				if (original[key] !== undefined) tables.vhea[key] = original[key];
+		}
 		tables.vmtx = buildVmtxTable(glyphs);
 	}
 
@@ -482,7 +524,8 @@ export function buildRawFromSimplified(simplified) {
 	}
 	if (!unchangedKerning && (hasFlatKerning || hasClassKerning)) {
 		const wantGpos = kerningFormat === 'gpos' || kerningFormat === 'gpos+kern';
-		const wantKern = kerningFormat !== 'gpos';
+		const legacy = originalTables?.kern;
+		const retainLegacy = legacy && !simplified._options?.kerningFormat;
 
 		if (wantGpos) {
 			const existingGPOS = simplified.features?.GPOS;
@@ -526,14 +569,16 @@ export function buildRawFromSimplified(simplified) {
 			if (gpos) tables.GPOS = gpos;
 		}
 
-		if (wantKern) {
+		if (retainLegacy) {
+			const kernTable = patchLegacyKerning(legacy, originalKerning, simplified, glyphs);
+			if (kernTable) tables.kern = kernTable;
+		} else if (kerningFormat !== 'gpos') {
 			// Legacy kern table builders operate on flat pairs; expand any
 			// class-based kerning into individual pairs for these formats.
 			let flatKerning = simplified.kerning || [];
 			if (hasClassKerning) {
-				flatKerning = flatKerning.concat(
-					expandKerningClasses(simplified.kerningClasses, glyphs),
-				);
+				flatKerning = expandKerningClasses(simplified.kerningClasses, glyphs)
+					.concat(flatKerning);
 			}
 			const kernTable = buildKernTableForFormat(
 				flatKerning,
@@ -549,7 +594,12 @@ export function buildRawFromSimplified(simplified) {
 		tables.fvar = buildFvarTable(simplified, tables.name);
 
 		// avar from axisMapping (if provided)
-		if (simplified.axisMapping) {
+		if (originalTables?.avar?.majorVersion === 2 || originalTables?.avar?.v2Bytes) {
+			assertUnchangedAvarV2(originalTables.avar);
+			if (JSON.stringify(extractAxisMapping(originalTables)) !== JSON.stringify(simplified.axisMapping ?? null))
+				throw new Error('avar v2 requires unchanged axis mapping.');
+			tables.avar = originalTables.avar;
+		} else if (simplified.axisMapping) {
 			tables.avar = buildAvarTable(simplified);
 		}
 
@@ -664,7 +714,7 @@ export function buildRawFromSimplified(simplified) {
 			JSON.stringify(extractColorGlyphs(originalTables, glyphs)) ===
 				JSON.stringify(simplified.colorGlyphs)
 				? originalTables.COLR
-				: buildCOLRFromColorGlyphs(simplified.colorGlyphs, glyphs);
+				: buildCOLRFromColorGlyphs(simplified.colorGlyphs, glyphs, originalTables?.COLR);
 	}
 
 	// -- Passthrough tables (carried from import, not decomposed) -----
@@ -679,7 +729,7 @@ export function buildRawFromSimplified(simplified) {
 			)
 				continue;
 			if (tag === 'GSUB' && Array.isArray(simplified.substitutions)) continue;
-			if (tag === 'kern' && clearedKerning) continue;
+			if (tag === 'kern' && (clearedKerning || !unchangedKerning)) continue;
 			if (!tables[tag]) {
 				tables[tag] = tableData;
 			}
@@ -1290,9 +1340,9 @@ function buildPostScriptName(font) {
 function buildPostTable(font, glyphs, isCFF = false) {
 	const italicAngle = font.italicAngle || 0;
 	const underlinePosition =
-		font.underlinePosition || Math.round(-(font.unitsPerEm || 1000) * 0.1);
+		font.underlinePosition ?? Math.round(-(font.unitsPerEm || 1000) * 0.1);
 	const underlineThickness =
-		font.underlineThickness || Math.round((font.unitsPerEm || 1000) * 0.05);
+		font.underlineThickness ?? Math.round((font.unitsPerEm || 1000) * 0.05);
 
 	const base = {
 		italicAngle,
@@ -1575,7 +1625,7 @@ function buildGlyfTable(glyphs) {
 				yMax: bbox ? bbox.yMax : 0,
 				contours,
 				instructions: glyph.instructions || [],
-				overlapSimple: false,
+				overlapSimple: glyph.overlapSimple ?? false,
 			};
 		}
 		if (glyph.components && glyph.components.length > 0) {
@@ -1860,36 +1910,26 @@ function getWeightString(weightClass) {
  * Build the kern table from simplified kerning pairs.
  */
 function buildKernTable(kerning, glyphs) {
-	// Build name -> index map
-	const nameToIndex = new Map();
-	for (let i = 0; i < glyphs.length; i++) {
-		if (glyphs[i].name) nameToIndex.set(glyphs[i].name, i);
-	}
+	return buildFormat0Kern(resolveKerningPairs(kerning, glyphs).pairs, false);
+}
 
-	const pairs = [];
-	for (const pair of kerning) {
-		const left = nameToIndex.get(pair.left);
-		const right = nameToIndex.get(pair.right);
-		if (left !== undefined && right !== undefined) {
-			pairs.push({ left, right, value: pair.value });
-		}
-	}
-
+function buildFormat0Kern(pairs, apple) {
 	if (pairs.length === 0) return null;
 
 	const nPairs = pairs.length;
+	if ((!apple && 14 + nPairs * 6 > 0xffff) || nPairs >= 16384)
+		throw new Error('Too many pairs for a single kern Format 0 subtable; use GPOS.');
 	const entrySelector = Math.floor(Math.log2(nPairs));
 	const searchRange = Math.pow(2, entrySelector) * 6;
 	const rangeShift = nPairs * 6 - searchRange;
 
 	return {
-		formatVariant: 'opentype',
-		version: 0,
+		formatVariant: apple ? 'apple' : 'opentype',
+		version: apple ? 0x00010000 : 0,
 		nTables: 1,
 		subtables: [
 			{
-				version: 0,
-				coverage: 1,
+				...(apple ? { tupleIndex: 0, coverage: 0 } : { version: 0, coverage: 1 }),
 				format: 0,
 				nPairs,
 				searchRange,
@@ -1901,6 +1941,30 @@ function buildKernTable(kerning, glyphs) {
 	};
 }
 
+function patchLegacyKerning(legacy, original, simplified, glyphs) {
+	const apple = legacy.formatVariant === 'apple';
+	const subtable = legacy.subtables?.[0];
+	if (legacy.subtables?.length !== 1 || subtable.format !== 0 ||
+		subtable.coverage !== (apple ? 0 : 1) || !subtable.pairs ||
+		JSON.stringify(original.classes || []) !== JSON.stringify(simplified.kerningClasses || []))
+		throw new Error('Editing complex legacy kerning requires an explicit kerningFormat.');
+
+	// Apply just the flat-pair delta. Legacy values may differ from GPOS and
+	// unrelated GPOS classes must not be expanded into the legacy table.
+	const key = (pair) => pair.left * 65536 + pair.right;
+	const retained = new Map(subtable.pairs.map((pair) => [key(pair), pair]));
+	const before = new Map(resolveKerningPairs(original.pairs, glyphs).pairs.map(
+		(pair) => [key(pair), pair.value],
+	));
+	for (const pair of resolveKerningPairs(simplified.kerning || [], glyphs).pairs) {
+		const id = key(pair);
+		if (before.get(id) !== pair.value) retained.set(id, pair);
+		before.delete(id);
+	}
+	for (const removed of before.keys()) retained.delete(removed);
+	return buildFormat0Kern([...retained.values()].sort((a, b) => key(a) - key(b)), apple);
+}
+
 // ===========================================================================
 //  KERNING FORMAT BUILDERS
 // ===========================================================================
@@ -1910,19 +1974,16 @@ function buildKernTable(kerning, glyphs) {
  * @returns {{ pairs: Array<{left: number, right: number, value: number}>, nameToIndex: Map }}
  */
 function resolveKerningPairs(kerning, glyphs) {
-	const nameToIndex = new Map();
-	for (let i = 0; i < glyphs.length; i++) {
-		if (glyphs[i].name) nameToIndex.set(glyphs[i].name, i);
-	}
-
-	const pairs = [];
+	const nameToIndex = buildNameToIndex(glyphs);
+	const unique = new Map();
 	for (const pair of kerning) {
-		const left = nameToIndex.get(pair.left);
-		const right = nameToIndex.get(pair.right);
-		if (left !== undefined && right !== undefined) {
-			pairs.push({ left, right, value: pair.value });
-		}
+		const left = resolveToIndex(pair.left, glyphs, nameToIndex);
+		const right = resolveToIndex(pair.right, glyphs, nameToIndex);
+		if (left === undefined || right === undefined)
+			throw new Error(`Unknown glyph reference in kerning pair ${pair.left}/${pair.right}.`);
+		unique.set(left * 65536 + right, { left, right, value: pair.value });
 	}
+	const pairs = [...unique.values()].sort((a, b) => a.left - b.left || a.right - b.right);
 	return { pairs, nameToIndex };
 }
 
@@ -2043,31 +2104,7 @@ function buildKernTableOTFormat2(kerning, glyphs) {
  * Build an Apple kern Format 0 table from simplified pairs.
  */
 function buildKernTableAppleFormat0(kerning, glyphs) {
-	const { pairs } = resolveKerningPairs(kerning, glyphs);
-	if (pairs.length === 0) return null;
-
-	const nPairs = pairs.length;
-	const entrySelector = Math.floor(Math.log2(nPairs));
-	const searchRange = Math.pow(2, entrySelector) * 6;
-	const rangeShift = nPairs * 6 - searchRange;
-
-	return {
-		formatVariant: 'apple',
-		version: 0x00010000,
-		nTables: 1,
-		subtables: [
-			{
-				coverage: 0x00, // horizontal
-				format: 0,
-				tupleIndex: 0,
-				nPairs,
-				searchRange,
-				entrySelector,
-				rangeShift,
-				pairs,
-			},
-		],
-	};
+	return buildFormat0Kern(resolveKerningPairs(kerning, glyphs).pairs, true);
 }
 
 /**
@@ -2388,8 +2425,10 @@ function patchImportedKerning(existingGPOS, simplified, original, glyphs) {
 						(_, offset) => range.startGlyphID + offset,
 					),
 				);
+			const hasClasses = lookup.subtables.some((st) => st.format === 2);
 			for (const [leftIndex, pairs] of subtable.pairSets.entries()) {
-				for (const pair of pairs) {
+				for (let i = pairs.length - 1; i >= 0; i--) {
+					const pair = pairs[i];
 					complex ||=
 						!!subtable.valueFormat2 || (subtable.valueFormat1 & ~4) !== 0;
 					const pairKey = key(
@@ -2397,7 +2436,9 @@ function patchImportedKerning(existingGPOS, simplified, original, glyphs) {
 						glyphs[pair.secondGlyph]?.name,
 					);
 					if (!changed.has(pairKey)) continue;
-					if (shared || seen.has(pairKey))
+					const advanceOnly = subtable.valueFormat1 === 4 && !subtable.valueFormat2;
+					const mask = hasClasses && advanceOnly && pair.value1.xAdvance === 0;
+					if (shared || (seen.has(pairKey) && !mask))
 						throw new Error(
 							'Kerning edit requires disambiguating shared or repeated positioning records.',
 						);
@@ -2405,7 +2446,9 @@ function patchImportedKerning(existingGPOS, simplified, original, glyphs) {
 						throw new Error(
 							'Kerning edit requires adding a ValueRecord field; edit the raw GPOS table explicitly.',
 						);
-					pair.value1.xAdvance = after.get(pairKey) ?? 0;
+					// A zero advance still matches and suppresses the following class.
+					if (!after.has(pairKey) && advanceOnly) pairs.splice(i, 1);
+					else if (!seen.has(pairKey)) pair.value1.xAdvance = after.get(pairKey) ?? 0;
 					seen.add(pairKey);
 				}
 			}
@@ -2662,8 +2705,7 @@ function expandKerningClasses(kerningClasses, glyphs) {
 
 /**
  * Build the GPOS lookups for kerning: one class-based PairPos Format 2 lookup
- * per kerningClasses group (when representable) plus a PairPos Format 1 lookup
- * for any individual pairs.
+ * per representable group, with individual exceptions matched first.
  * @returns {object[]} array of lookup objects (possibly empty)
  */
 function buildKerningLookups(kerningClasses, individualKerning, glyphs) {
@@ -2680,13 +2722,21 @@ function buildKerningLookups(kerningClasses, individualKerning, glyphs) {
 			lookups.push(f2);
 		} else {
 			// Could not represent this group as Format 2 — expand to individuals.
-			individual = individual.concat(expandKerningClasses([group], glyphs));
+			individual = expandKerningClasses([group], glyphs).concat(individual);
 		}
 	}
 
 	if (individual.length > 0) {
 		const { pairs } = resolveKerningPairs(individual, glyphs);
-		if (pairs.length > 0) lookups.push(buildPairPosLookup(pairs));
+		const exceptions = buildPairPosLookup(pairs);
+		if (!lookups.length) return [exceptions];
+		// Subtables stop at the first match; separate lookups accumulate. Mask
+		// exceptions in later class lookups without applying their advance twice.
+		lookups[0].subtables.unshift(exceptions.subtables[0]);
+		for (const lookup of lookups.slice(1)) {
+			const mask = buildPairPosLookup(pairs.map((pair) => ({ ...pair, value: 0 })));
+			lookup.subtables.unshift(mask.subtables[0]);
+		}
 	}
 
 	return lookups;
@@ -4126,7 +4176,7 @@ function buildCPALFromPalettes(palettes) {
  * @param {object[]} glyphs - Full glyph array for name→index resolution.
  * @returns {object} Parsed COLR table object.
  */
-function buildCOLRFromColorGlyphs(colorGlyphs, glyphs) {
+function buildCOLRFromColorGlyphs(colorGlyphs, glyphs, original) {
 	if (!colorGlyphs || colorGlyphs.length === 0) return null;
 
 	const nameToId = buildNameToGlyphIdMap(glyphs);
@@ -4185,14 +4235,17 @@ function buildCOLRFromColorGlyphs(colorGlyphs, glyphs) {
 		});
 	}
 
+	// PaintColrLayers uses indices into a shared list, not the base record array.
+	const layerPaints = original?.layerPaints ?? [];
+	validateEditedPaintGraph(baseGlyphPaintRecords, layerPaints);
 	return {
 		version: 1,
 		baseGlyphRecords,
 		layerRecords,
 		baseGlyphPaintRecords,
-		layerPaints: [],
-		clipList: null,
-		varIndexMap: null,
-		itemVariationStore: null,
+		layerPaints,
+		clipList: original?.clipList ?? null,
+		varIndexMap: original?.varIndexMap ?? null,
+		itemVariationStore: original?.itemVariationStore ?? null,
 	};
 }

@@ -103,6 +103,8 @@ export function createGlyph(options) {
 	if (instructions) {
 		glyph.instructions = instructions;
 	}
+	if (options.overlapSimple !== undefined)
+		glyph.overlapSimple = options.overlapSimple;
 
 	// ---- Outline resolution (priority order) ----
 
@@ -201,8 +203,7 @@ function parseCodePoint(id) {
  */
 function findGlyphByCodePoint(glyphs, codePoint) {
 	for (const g of glyphs) {
-		if (g.unicode === codePoint) return g;
-		if (g.unicodes && g.unicodes.includes(codePoint)) return g;
+		if (g.unicodes ? g.unicodes.includes(codePoint) : g.unicode === codePoint) return g;
 		if (g.codePoint === codePoint) return g;
 	}
 	return undefined;

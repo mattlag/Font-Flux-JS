@@ -402,7 +402,7 @@ scope('LOCA_BEYOND_GLYF', 'truetype-offsets', ['loca', 'glyf']);
 scope('CFF_GLYPH_MISMATCH', 'glyph-count', ['CFF ', 'CFF2', 'maxp']);
 scope('NO_FAMILY_NAME NO_STYLE_NAME NAME_RECORDS_NOT_SORTED', 'naming', ['name']);
 scope('CMAP_SUBTABLES_NOT_SORTED', 'character-mapping', ['cmap']);
-scope('POST_VERSION_INVALID_FOR_CFF', 'outline-dependencies', ['post', 'CFF ', 'CFF2']);
+scope('POST_VERSION_INVALID_FOR_CFF', 'outline-dependencies', ['post', 'CFF ']);
 scope('VHEA_VMTX_MISMATCH', 'vertical-metrics', ['vhea', 'vmtx']);
 for (const tag of ['gvar', 'HVAR', 'VVAR', 'MVAR', 'avar'])
 	scope(`${tag.toUpperCase()}_WITHOUT_FVAR`, 'variation-dependencies', [tag, 'fvar']);

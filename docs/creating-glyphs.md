@@ -52,6 +52,7 @@ Returns the glyph object or `undefined` if not found. The same flexible identifi
 | Field             | Type       | Default         | Description                                                                                                                                                                                                                                                               |
 | ----------------- | ---------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `unicode`         | `number`   | —               | Single Unicode code point mapped to this glyph. Example: `65` for "A".                                                                                                                                                                                                    |
+| `overlapSimple`   | `boolean`  | `false`         | TrueType simple glyph overlap flag. Retained on import and through JSON. |
 | `unicodes`        | `number[]` | —               | Multiple Unicode code points for glyphs mapped to more than one character. Takes priority over `unicode` if both are specified.                                                                                                                                           |
 | `leftSideBearing` | `number`   | xMin of outline | The distance from the glyph origin (x=0) to the leftmost edge of the outline. Almost always equals the outline's minimum x coordinate, so you rarely need to set this. Only specify it if you intentionally want the glyph origin offset from the leftmost outline point. |
 | `advanceHeight`   | `number`   | —               | Vertical advance height (for vertical text layout). Only needed if your font includes vertical metrics (`vhea`/`vmtx` tables).                                                                                                                                            |
@@ -71,6 +72,9 @@ Some glyphs map to multiple code points (e.g., a glyph used for both a Latin and
 ```js
 { name: 'Omega', unicodes: [937, 8486], advanceWidth: 700 }
 ```
+
+Adding a new glyph for `8486` moves only that mapping. `Omega` still owns `937`.
+If you edit the glyph array directly, remove the old mapping yourself before exporting.
 
 Glyphs with no Unicode mapping (like `.notdef` or unencoded alternates) omit both fields:
 

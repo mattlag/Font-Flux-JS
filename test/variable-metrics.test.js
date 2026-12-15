@@ -9,11 +9,75 @@
 
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import * as hb from 'harfbuzzjs';
 import { describe, expect, it } from 'vitest';
 import { exportFont } from '../src/export.js';
+import { FontFlux } from '../src/font_flux.js';
 import { importFont } from '../src/import.js';
 
 const SAMPLES_DIR = resolve(import.meta.dirname, 'sample fonts');
+
+describe('first export of imported variations', () => {
+	it('preserves avar v2 bytes and weight-dependent paths, including after JSON', async () => {
+		const bytes = await readFile(resolve(SAMPLES_DIR, 'Amstelvar-avar2-online-test.ttf'));
+		const face = (input) => new hb.Face(new hb.Blob(new Uint8Array(input)));
+		const original = face(bytes);
+		function paths(source, weight) {
+			const font = new hb.Font(source);
+			font.setVariations([new hb.Variation('wght', weight)]);
+			const buffer = new hb.Buffer();
+			buffer.addText('Test');
+			buffer.guessSegmentProperties();
+			hb.shape(font, buffer);
+			return buffer.getGlyphInfos().map((g) => font.glyphToPath(g.codepoint));
+		}
+		const project = FontFlux.open(bytes);
+		const unedited = project.export();
+		project.info.familyName += ' Edited';
+		const restored = FontFlux.fromJSON(project.toJSON(0));
+		for (const output of [unedited, restored.export()]) {
+			const emitted = face(output);
+			expect(emitted.referenceTable('avar')).toEqual(original.referenceTable('avar'));
+			for (const weight of [100, 400, 900]) {
+				const actual = paths(emitted, weight);
+				expect(actual).toEqual(paths(original, weight));
+				if (weight !== 400) {
+					const defaults = paths(emitted, 400);
+					expect(actual.filter((p, i) => p !== defaults[i])).toHaveLength(4);
+				}
+			}
+		}
+		restored.data.axisMapping = { wght: [{ from: 0, to: 0.5 }] };
+		expect(() => restored.export()).toThrow(/avar/i);
+		project.tables.avar.segmentMaps[0].axisValueMaps.push({ fromCoordinate: 0, toCoordinate: 0.25 });
+		expect(project.validate().valid).toBe(false);
+		expect(() => project.export()).toThrow(/avar v2 segment maps/i);
+	});
+
+	it.each([
+		['Amstelvar-avar2-online-test.ttf', 'OS/2', ['sTypoAscender', 'sTypoDescender', 'sTypoLineGap']],
+		['RobotoFlex-online-test.ttf', 'OS/2', ['ulCodePageRange1', 'ulCodePageRange2']],
+		['VVARTest-online-test.ttf', 'vhea', ['version', 'vertTypoAscender', 'vertTypoDescender', 'caretSlopeRun']],
+		['oblegg.ttf', 'post', ['underlinePosition', 'underlineThickness']],
+	])('keeps independent metrics on rename: %s', async (file, tag, keys) => {
+		const font = FontFlux.open(await readFile(resolve(SAMPLES_DIR, file)));
+		font.info.familyName += ' Edited';
+		const output = FontFlux.open(font.export());
+		for (const key of keys)
+			expect(output.tables[tag][key], key).toBe(font.tables[tag][key]);
+	});
+
+	it.each(['Inter_18pt-Regular.ttf', 'RobotoFlex-online-test.ttf'])(
+		'preserves per-glyph overlap flags through JSON: %s', async (file) => {
+			const font = FontFlux.open(await readFile(resolve(SAMPLES_DIR, file)));
+			const flags = (f) => f.tables.glyf.glyphs.map((g) => g?.overlapSimple);
+			const expected = flags(font);
+			expect(expected).toContain(true);
+			const restored = FontFlux.fromJSON(font.toJSON(0));
+			expect(flags(FontFlux.open(restored.export()))).toEqual(expected);
+		}, 30000,
+	);
+});
 
 describe('CFF2 outline preservation', () => {
 	it('detects direct variable-outline edits without mutating retained points', async () => {

@@ -58,7 +58,8 @@
 					"items": { "$ref": "#/$defs/component" }
 				},
 				"charString": { "$ref": "#/$defs/bytes" },
-				"instructions": { "$ref": "#/$defs/bytes" }
+				"instructions": { "$ref": "#/$defs/bytes" },
+				"overlapSimple": { "type": "boolean" }
 			}
 		},
 		"tables": {

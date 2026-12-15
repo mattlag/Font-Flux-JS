@@ -244,7 +244,7 @@ export class FontFlux {
 				lineGap: 0,
 			},
 			glyphs: [
-				{ ...DEFAULT_NOTDEF },
+				structuredClone(DEFAULT_NOTDEF),
 				{
 					name: 'space',
 					unicode: 32,
@@ -381,7 +381,7 @@ export class FontFlux {
 	 *
 	 * @param {FontFlux[]} fonts - Array of FontFlux instances.
 	 * @param {object} [options] - Export options.
-	 * @param {string} [options.format='sfnt'] - Output format: 'sfnt', 'woff', 'woff2'.
+	 * @param {'sfnt'} [options.format='sfnt'] - Web fonts must be exported per face.
 	 * @returns {ArrayBuffer}
 	 */
 	static exportCollection(fonts, options = {}) {
@@ -699,35 +699,43 @@ export class FontFlux {
 
 		const glyphs = this._data.glyphs;
 
-		// 1. A code point can map to only one glyph — replace the current owner.
-		if (glyph.unicode != null) {
-			const byUnicode = glyphs.findIndex((g) => g.unicode === glyph.unicode);
-			if (byUnicode >= 0) {
-				glyphs[byUnicode] = glyph;
-				return;
-			}
-		}
+		const claimed = new Set(glyph.unicodes ?? (glyph.unicode == null ? [] : [glyph.unicode]));
+		let replacement = -1;
+		let sameName = -1;
+		for (let index = 0; index < glyphs.length; index++) {
+			const existing = glyphs[index];
+			if (existing.name === glyph.name) sameName = index;
+			if (!claimed.size) continue;
+			if (existing.unicodes?.length) {
+				const remaining = existing.unicodes.filter((code) => !claimed.has(code));
+				if (remaining.length === existing.unicodes.length) continue;
+				// Splitting an alias must leave the other mappings on the original glyph.
+				if (remaining.length) {
+					existing.unicode = remaining[0];
+					if (remaining.length > 1) existing.unicodes = remaining;
+					else delete existing.unicodes;
+					continue;
+				}
+			} else if (!claimed.has(existing.unicode)) continue;
 
-		// 2. Replace by name, but never drop a glyph that owns a different code
-		//    point. Such a name collision is resolved by uniquifying the new
-		//    glyph's name and appending it so both glyphs (and both cmap
-		//    entries) survive.
-		const existingIdx = glyphs.findIndex((g) => g.name === glyph.name);
-		if (existingIdx >= 0) {
-			const existing = glyphs[existingIdx];
-			const distinctCodePoints =
-				existing.unicode != null &&
-				glyph.unicode != null &&
-				existing.unicode !== glyph.unicode;
-			if (!distinctCodePoints) {
-				glyphs[existingIdx] = glyph;
-				return;
+			// Keep any additional displaced glyphs available to named references.
+			if (replacement < 0) {
+				replacement = index;
+				continue;
 			}
-			glyph.name = uniqueGlyphName(glyphs, glyph);
+			const displaced = existing.name === glyph.name ? glyphs[replacement] : existing;
+			if (existing.name === glyph.name) replacement = index;
+			delete displaced.unicodes;
+			displaced.unicode = null;
 		}
-
-		// Append new glyph
-		glyphs.push(glyph);
+		if (sameName >= 0 && sameName !== replacement) {
+			const existing = glyphs[sameName];
+			if (replacement < 0 && (!claimed.size || (existing.unicode == null && !existing.unicodes?.length)))
+				replacement = sameName;
+			else glyph = { ...glyph, name: uniqueGlyphName(glyphs, glyph) };
+		}
+		if (replacement >= 0) glyphs[replacement] = glyph;
+		else glyphs.push(glyph);
 	}
 
 	/**
@@ -745,15 +753,14 @@ export class FontFlux {
 		const idx = glyphs.indexOf(glyph);
 		if (idx < 0) return false;
 
-		glyphs.splice(idx, 1);
-
-		// Clean up kerning references
+		// Resolve code-point references while the glyph is still present.
 		if (this._data.kerning && glyph.name) {
 			this._data.kerning = this._data.kerning.filter(
-				(p) => p.left !== glyph.name && p.right !== glyph.name,
+				(p) => resolveGlyphId(glyphs, p.left) !== glyph.name &&
+					resolveGlyphId(glyphs, p.right) !== glyph.name,
 			);
 		}
-
+		glyphs.splice(idx, 1);
 		return true;
 	}
 
@@ -779,19 +786,20 @@ export class FontFlux {
 	 * @param {object|object[]} pairsOrInput - Kerning data in any supported format.
 	 */
 	addKerning(pairsOrInput) {
-		const newPairs = createKerning(pairsOrInput);
+		const newPairs = createKerning(pairsOrInput, this._data.glyphs);
 		if (!this._data.kerning) this._data.kerning = [];
 
-		// Merge: for each new pair, replace existing or append
+		const glyphs = this._data.glyphs;
+		const name = (id) => resolveGlyphId(glyphs, id) ?? id;
+		const key = (left, right) => JSON.stringify([left, right]);
+		const indices = new Map();
+		for (const [index, pair] of this._data.kerning.entries())
+			indices.set(key(name(pair.left), name(pair.right)), index);
 		for (const pair of newPairs) {
-			const existing = this._data.kerning.findIndex(
-				(p) => p.left === pair.left && p.right === pair.right,
-			);
-			if (existing >= 0) {
-				this._data.kerning[existing] = pair;
-			} else {
-				this._data.kerning.push(pair);
-			}
+			const id = key(pair.left, pair.right);
+			const index = indices.get(id) ?? this._data.kerning.length;
+			this._data.kerning[index] = pair;
+			indices.set(id, index);
 		}
 	}
 
@@ -810,7 +818,8 @@ export class FontFlux {
 		if (!leftName || !rightName) return false;
 
 		const idx = this._data.kerning.findIndex(
-			(p) => p.left === leftName && p.right === rightName,
+			(p) => resolveGlyphId(glyphs, p.left) === leftName &&
+				resolveGlyphId(glyphs, p.right) === rightName,
 		);
 		if (idx < 0) return false;
 		this._data.kerning.splice(idx, 1);

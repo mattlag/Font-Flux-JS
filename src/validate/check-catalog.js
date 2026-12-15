@@ -4062,7 +4062,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 		"source": {
 			"file": "src/validate/diagnoseFont.js",
-			"line": 4053,
+			"line": 4049,
 			"symbol": "phaseCrossTableChecks"
 		},
 		"references": [
@@ -4076,7 +4076,7 @@ export const CHECK_CATALOG = {
 		"expansionEvidence": [
 			{
 				"file": "src/validate/diagnoseFont.js",
-				"line": 4048,
+				"line": 4044,
 				"symbol": "phaseCrossTableChecks",
 				"expression": "['HVAR', 'VVAR', 'MVAR', 'avar']"
 			}
@@ -4110,7 +4110,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 				"source": {
 					"file": "src/validate/diagnoseFont.js",
-					"line": 4053,
+					"line": 4049,
 					"symbol": "phaseCrossTableChecks"
 				},
 				"references": [
@@ -4124,7 +4124,7 @@ export const CHECK_CATALOG = {
 				"expansionEvidence": [
 					{
 						"file": "src/validate/diagnoseFont.js",
-						"line": 4048,
+						"line": 4044,
 						"symbol": "phaseCrossTableChecks",
 						"expression": "['HVAR', 'VVAR', 'MVAR', 'avar']"
 					}
@@ -4145,7 +4145,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-simplified-validation; FontFlux.validate before detached export resolution",
 		"source": {
 			"file": "src/validate/validateJSON.js",
-			"line": 508,
+			"line": 509,
 			"symbol": "validateSimplifiedJSON"
 		},
 		"references": [
@@ -4179,7 +4179,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-simplified-validation; FontFlux.validate before detached export resolution",
 				"source": {
 					"file": "src/validate/validateJSON.js",
-					"line": 508,
+					"line": 509,
 					"symbol": "validateSimplifiedJSON"
 				},
 				"references": [
@@ -4206,7 +4206,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-simplified-validation; FontFlux.validate before detached export resolution",
 		"source": {
 			"file": "src/validate/validateJSON.js",
-			"line": 496,
+			"line": 497,
 			"symbol": "validateSimplifiedJSON"
 		},
 		"references": [
@@ -4240,7 +4240,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-simplified-validation; FontFlux.validate before detached export resolution",
 				"source": {
 					"file": "src/validate/validateJSON.js",
-					"line": 496,
+					"line": 497,
 					"symbol": "validateSimplifiedJSON"
 				},
 				"references": [
@@ -7010,7 +7010,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 		"source": {
 			"file": "src/validate/diagnoseFont.js",
-			"line": 4367,
+			"line": 4363,
 			"symbol": "runFaceChecks"
 		},
 		"references": [
@@ -7033,7 +7033,7 @@ export const CHECK_CATALOG = {
 		"expansionEvidence": [
 			{
 				"file": "src/validate/diagnoseFont.js",
-				"line": 4359,
+				"line": 4355,
 				"symbol": "runFaceChecks",
 				"expression": "['TT_DERIVED_BOUNDS_MISMATCH', 'TT_DERIVED_MAXP_MISMATCH',\n\t\t\t\t\t'HHEA_DERIVED_EXTREMA_MISMATCH', 'VHEA_DERIVED_EXTREMA_MISMATCH', 'CFF_DERIVED_MAXP_MISMATCH']"
 			}
@@ -7068,7 +7068,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 				"source": {
 					"file": "src/validate/diagnoseFont.js",
-					"line": 4367,
+					"line": 4363,
 					"symbol": "runFaceChecks"
 				},
 				"references": [
@@ -7083,7 +7083,7 @@ export const CHECK_CATALOG = {
 				"expansionEvidence": [
 					{
 						"file": "src/validate/diagnoseFont.js",
-						"line": 4359,
+						"line": 4355,
 						"symbol": "runFaceChecks",
 						"expression": "['TT_DERIVED_BOUNDS_MISMATCH', 'TT_DERIVED_MAXP_MISMATCH',\n\t\t\t\t\t'HHEA_DERIVED_EXTREMA_MISMATCH', 'VHEA_DERIVED_EXTREMA_MISMATCH', 'CFF_DERIVED_MAXP_MISMATCH']"
 					}
@@ -11086,7 +11086,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-detached-resolved-validation after simplified validation and resolution; also internal raw-table validator",
 		"source": {
 			"file": "src/validate/validateJSON.js",
-			"line": 757,
+			"line": 758,
 			"symbol": "validateTables"
 		},
 		"references": [
@@ -11123,7 +11123,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-detached-resolved-validation after simplified validation and resolution; also internal raw-table validator",
 				"source": {
 					"file": "src/validate/validateJSON.js",
-					"line": 757,
+					"line": 758,
 					"symbol": "validateTables"
 				},
 				"references": [
@@ -12076,7 +12076,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "internal-raw-validator-only; normal public validation constructs a single complete raw candidate before this validator",
 		"source": {
 			"file": "src/validate/validateJSON.js",
-			"line": 960,
+			"line": 961,
 			"symbol": "validateCollection"
 		},
 		"references": [
@@ -12110,7 +12110,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "internal-raw-validator-only; normal public validation constructs a single complete raw candidate before this validator",
 				"source": {
 					"file": "src/validate/validateJSON.js",
-					"line": 960,
+					"line": 961,
 					"symbol": "validateCollection"
 				},
 				"references": [
@@ -12137,7 +12137,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 		"source": {
 			"file": "src/validate/diagnoseFont.js",
-			"line": 4166,
+			"line": 4162,
 			"symbol": "diagnoseCollection"
 		},
 		"references": [
@@ -12169,7 +12169,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 				"source": {
 					"file": "src/validate/diagnoseFont.js",
-					"line": 4166,
+					"line": 4162,
 					"symbol": "diagnoseCollection"
 				},
 				"references": [
@@ -12194,7 +12194,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 		"source": {
 			"file": "src/validate/diagnoseFont.js",
-			"line": 4174,
+			"line": 4170,
 			"symbol": "diagnoseCollection"
 		},
 		"references": [
@@ -12226,7 +12226,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 				"source": {
 					"file": "src/validate/diagnoseFont.js",
-					"line": 4174,
+					"line": 4170,
 					"symbol": "diagnoseCollection"
 				},
 				"references": [
@@ -12251,7 +12251,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "internal-raw-validator-only; normal public validation constructs a single complete raw candidate before this validator",
 		"source": {
 			"file": "src/validate/validateJSON.js",
-			"line": 950,
+			"line": 951,
 			"symbol": "validateCollection"
 		},
 		"references": [
@@ -12285,7 +12285,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "internal-raw-validator-only; normal public validation constructs a single complete raw candidate before this validator",
 				"source": {
 					"file": "src/validate/validateJSON.js",
-					"line": 950,
+					"line": 951,
 					"symbol": "validateCollection"
 				},
 				"references": [
@@ -12312,7 +12312,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "internal-raw-validator-only; normal public validation constructs a single complete raw candidate before this validator",
 		"source": {
 			"file": "src/validate/validateJSON.js",
-			"line": 976,
+			"line": 977,
 			"symbol": "validateCollection"
 		},
 		"references": [
@@ -12346,7 +12346,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "internal-raw-validator-only; normal public validation constructs a single complete raw candidate before this validator",
 				"source": {
 					"file": "src/validate/validateJSON.js",
-					"line": 976,
+					"line": 977,
 					"symbol": "validateCollection"
 				},
 				"references": [
@@ -13191,7 +13191,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-simplified-validation; FontFlux.validate before detached export resolution",
 		"source": {
 			"file": "src/validate/validateJSON.js",
-			"line": 307,
+			"line": 308,
 			"symbol": "validateSimplifiedJSON"
 		},
 		"references": [
@@ -13225,7 +13225,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-simplified-validation; FontFlux.validate before detached export resolution",
 				"source": {
 					"file": "src/validate/validateJSON.js",
-					"line": 307,
+					"line": 308,
 					"symbol": "validateSimplifiedJSON"
 				},
 				"references": [
@@ -13252,7 +13252,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-simplified-validation; FontFlux.validate before detached export resolution",
 		"source": {
 			"file": "src/validate/validateJSON.js",
-			"line": 327,
+			"line": 328,
 			"symbol": "validateSimplifiedJSON"
 		},
 		"references": [
@@ -13286,7 +13286,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-simplified-validation; FontFlux.validate before detached export resolution",
 				"source": {
 					"file": "src/validate/validateJSON.js",
-					"line": 327,
+					"line": 328,
 					"symbol": "validateSimplifiedJSON"
 				},
 				"references": [
@@ -13310,7 +13310,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-simplified-validation; FontFlux.validate before detached export resolution",
 				"source": {
 					"file": "src/validate/validateJSON.js",
-					"line": 341,
+					"line": 342,
 					"symbol": "validateSimplifiedJSON"
 				},
 				"references": [
@@ -13326,67 +13326,6 @@ export const CHECK_CATALOG = {
 	},
 	"CONTOURS_INVALID": {
 		"id": "CONTOURS_INVALID",
-		"checkId": "validation.validateSimplifiedJSON",
-		"pipeline": "editable",
-		"family": "authoring-data",
-		"tables": [],
-		"formats": [
-			"simplified-json"
-		],
-		"kind": "finding",
-		"publicReachability": "public-simplified-validation; FontFlux.validate before detached export resolution",
-		"source": {
-			"file": "src/validate/validateJSON.js",
-			"line": 228,
-			"symbol": "validateSimplifiedJSON"
-		},
-		"references": [
-			"docs/validation.md",
-			"font-flux.schema.json",
-			"https://learn.microsoft.com/en-us/typography/opentype/spec/otff"
-		],
-		"severities": [
-			"error"
-		],
-		"pipelines": [
-			"editable"
-		],
-		"checkIds": [
-			"validation.validateSimplifiedJSON"
-		],
-		"repairIds": [],
-		"noFixReason": "No registered binary repair for this identifier; correct the authoring data or satisfy the explicit validation/profile requirement.",
-		"status": "active",
-		"baseline": true,
-		"origins": [
-			{
-				"checkId": "validation.validateSimplifiedJSON",
-				"pipeline": "editable",
-				"family": "authoring-data",
-				"tables": [],
-				"formats": [
-					"simplified-json"
-				],
-				"kind": "finding",
-				"publicReachability": "public-simplified-validation; FontFlux.validate before detached export resolution",
-				"source": {
-					"file": "src/validate/validateJSON.js",
-					"line": 228,
-					"symbol": "validateSimplifiedJSON"
-				},
-				"references": [
-					"docs/validation.md",
-					"font-flux.schema.json",
-					"https://learn.microsoft.com/en-us/typography/opentype/spec/otff"
-				],
-				"severities": [
-					"error"
-				]
-			}
-		]
-	},
-	"CONTOUR_INVALID": {
-		"id": "CONTOUR_INVALID",
 		"checkId": "validation.validateSimplifiedJSON",
 		"pipeline": "editable",
 		"family": "authoring-data",
@@ -13446,8 +13385,8 @@ export const CHECK_CATALOG = {
 			}
 		]
 	},
-	"COORDINATE_INVALID": {
-		"id": "COORDINATE_INVALID",
+	"CONTOUR_INVALID": {
+		"id": "CONTOUR_INVALID",
 		"checkId": "validation.validateSimplifiedJSON",
 		"pipeline": "editable",
 		"family": "authoring-data",
@@ -13459,7 +13398,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-simplified-validation; FontFlux.validate before detached export resolution",
 		"source": {
 			"file": "src/validate/validateJSON.js",
-			"line": 253,
+			"line": 242,
 			"symbol": "validateSimplifiedJSON"
 		},
 		"references": [
@@ -13493,7 +13432,68 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-simplified-validation; FontFlux.validate before detached export resolution",
 				"source": {
 					"file": "src/validate/validateJSON.js",
-					"line": 253,
+					"line": 242,
+					"symbol": "validateSimplifiedJSON"
+				},
+				"references": [
+					"docs/validation.md",
+					"font-flux.schema.json",
+					"https://learn.microsoft.com/en-us/typography/opentype/spec/otff"
+				],
+				"severities": [
+					"error"
+				]
+			}
+		]
+	},
+	"COORDINATE_INVALID": {
+		"id": "COORDINATE_INVALID",
+		"checkId": "validation.validateSimplifiedJSON",
+		"pipeline": "editable",
+		"family": "authoring-data",
+		"tables": [],
+		"formats": [
+			"simplified-json"
+		],
+		"kind": "finding",
+		"publicReachability": "public-simplified-validation; FontFlux.validate before detached export resolution",
+		"source": {
+			"file": "src/validate/validateJSON.js",
+			"line": 260,
+			"symbol": "validateSimplifiedJSON"
+		},
+		"references": [
+			"docs/validation.md",
+			"font-flux.schema.json",
+			"https://learn.microsoft.com/en-us/typography/opentype/spec/otff"
+		],
+		"severities": [
+			"error"
+		],
+		"pipelines": [
+			"editable"
+		],
+		"checkIds": [
+			"validation.validateSimplifiedJSON"
+		],
+		"repairIds": [],
+		"noFixReason": "No registered binary repair for this identifier; correct the authoring data or satisfy the explicit validation/profile requirement.",
+		"status": "active",
+		"baseline": true,
+		"origins": [
+			{
+				"checkId": "validation.validateSimplifiedJSON",
+				"pipeline": "editable",
+				"family": "authoring-data",
+				"tables": [],
+				"formats": [
+					"simplified-json"
+				],
+				"kind": "finding",
+				"publicReachability": "public-simplified-validation; FontFlux.validate before detached export resolution",
+				"source": {
+					"file": "src/validate/validateJSON.js",
+					"line": 260,
 					"symbol": "validateSimplifiedJSON"
 				},
 				"references": [
@@ -13517,7 +13517,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-simplified-validation; FontFlux.validate before detached export resolution",
 				"source": {
 					"file": "src/validate/validateJSON.js",
-					"line": 268,
+					"line": 275,
 					"symbol": "validateSimplifiedJSON"
 				},
 				"references": [
@@ -14370,7 +14370,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 				"source": {
 					"file": "src/validate/diagnoseFont.js",
-					"line": 4209,
+					"line": 4205,
 					"symbol": "diagnoseFace"
 				},
 				"references": [
@@ -14804,7 +14804,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 				"source": {
 					"file": "src/validate/diagnoseFont.js",
-					"line": 4170,
+					"line": 4166,
 					"symbol": "diagnoseCollection"
 				},
 				"references": [
@@ -14832,7 +14832,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 				"source": {
 					"file": "src/validate/diagnoseFont.js",
-					"line": 4243,
+					"line": 4239,
 					"symbol": "runFaceChecks"
 				},
 				"references": [
@@ -14859,7 +14859,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 				"source": {
 					"file": "src/validate/diagnoseFont.js",
-					"line": 4291,
+					"line": 4287,
 					"symbol": "runFaceChecks"
 				},
 				"references": [
@@ -14884,7 +14884,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 				"source": {
 					"file": "src/validate/diagnoseFont.js",
-					"line": 4453,
+					"line": 4449,
 					"symbol": "diagnoseFont"
 				},
 				"references": [
@@ -15249,7 +15249,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 		"source": {
 			"file": "src/validate/diagnoseFont.js",
-			"line": 4151,
+			"line": 4147,
 			"symbol": "diagnoseCollection"
 		},
 		"references": [
@@ -15281,7 +15281,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 				"source": {
 					"file": "src/validate/diagnoseFont.js",
-					"line": 4151,
+					"line": 4147,
 					"symbol": "diagnoseCollection"
 				},
 				"references": [
@@ -16430,7 +16430,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-validation-wrapper; detached clone or export resolution threw",
 		"source": {
 			"file": "src/font_flux.js",
-			"line": 1272,
+			"line": 1281,
 			"symbol": "validate"
 		},
 		"references": [
@@ -16464,7 +16464,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-validation-wrapper; detached clone or export resolution threw",
 				"source": {
 					"file": "src/font_flux.js",
-					"line": 1272,
+					"line": 1281,
 					"symbol": "validate"
 				},
 				"references": [
@@ -16494,7 +16494,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 		"source": {
 			"file": "src/validate/diagnoseFont.js",
-			"line": 4177,
+			"line": 4173,
 			"symbol": "diagnoseCollection"
 		},
 		"references": [
@@ -16528,7 +16528,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 				"source": {
 					"file": "src/validate/diagnoseFont.js",
-					"line": 4177,
+					"line": 4173,
 					"symbol": "diagnoseCollection"
 				},
 				"references": [
@@ -16554,7 +16554,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 				"source": {
 					"file": "src/validate/diagnoseFont.js",
-					"line": 4471,
+					"line": 4467,
 					"symbol": "diagnoseFont"
 				},
 				"references": [
@@ -17501,7 +17501,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 		"source": {
 			"file": "src/validate/diagnoseFont.js",
-			"line": 4448,
+			"line": 4444,
 			"symbol": "diagnoseFont"
 		},
 		"references": [
@@ -17536,7 +17536,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 				"source": {
 					"file": "src/validate/diagnoseFont.js",
-					"line": 4448,
+					"line": 4444,
 					"symbol": "diagnoseFont"
 				},
 				"references": [
@@ -17561,7 +17561,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "internal-raw-validator-only; normal public validation constructs a single complete raw candidate before this validator",
 		"source": {
 			"file": "src/validate/validateJSON.js",
-			"line": 922,
+			"line": 923,
 			"symbol": "validateSingleFont"
 		},
 		"references": [
@@ -17595,7 +17595,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "internal-raw-validator-only; normal public validation constructs a single complete raw candidate before this validator",
 				"source": {
 					"file": "src/validate/validateJSON.js",
-					"line": 922,
+					"line": 923,
 					"symbol": "validateSingleFont"
 				},
 				"references": [
@@ -17678,7 +17678,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 				"source": {
 					"file": "src/validate/diagnoseFont.js",
-					"line": 4465,
+					"line": 4461,
 					"symbol": "diagnoseFont"
 				},
 				"references": [
@@ -19393,7 +19393,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-simplified-validation; FontFlux.validate before detached export resolution",
 		"source": {
 			"file": "src/validate/validateJSON.js",
-			"line": 186,
+			"line": 187,
 			"symbol": "validateSimplifiedJSON"
 		},
 		"references": [
@@ -19427,7 +19427,31 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-simplified-validation; FontFlux.validate before detached export resolution",
 				"source": {
 					"file": "src/validate/validateJSON.js",
-					"line": 186,
+					"line": 187,
+					"symbol": "validateSimplifiedJSON"
+				},
+				"references": [
+					"docs/validation.md",
+					"font-flux.schema.json",
+					"https://learn.microsoft.com/en-us/typography/opentype/spec/otff"
+				],
+				"severities": [
+					"error"
+				]
+			},
+			{
+				"checkId": "validation.validateSimplifiedJSON",
+				"pipeline": "editable",
+				"family": "authoring-data",
+				"tables": [],
+				"formats": [
+					"simplified-json"
+				],
+				"kind": "finding",
+				"publicReachability": "public-simplified-validation; FontFlux.validate before detached export resolution",
+				"source": {
+					"file": "src/validate/validateJSON.js",
+					"line": 200,
 					"symbol": "validateSimplifiedJSON"
 				},
 				"references": [
@@ -19454,7 +19478,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-simplified-validation; FontFlux.validate before detached export resolution",
 		"source": {
 			"file": "src/validate/validateJSON.js",
-			"line": 193,
+			"line": 194,
 			"symbol": "validateSimplifiedJSON"
 		},
 		"references": [
@@ -19489,7 +19513,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-simplified-validation; FontFlux.validate before detached export resolution",
 				"source": {
 					"file": "src/validate/validateJSON.js",
-					"line": 193,
+					"line": 194,
 					"symbol": "validateSimplifiedJSON"
 				},
 				"references": [
@@ -19517,7 +19541,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-simplified-validation; FontFlux.validate before detached export resolution",
 		"source": {
 			"file": "src/validate/validateJSON.js",
-			"line": 200,
+			"line": 203,
 			"symbol": "validateSimplifiedJSON"
 		},
 		"references": [
@@ -19551,7 +19575,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-simplified-validation; FontFlux.validate before detached export resolution",
 				"source": {
 					"file": "src/validate/validateJSON.js",
-					"line": 200,
+					"line": 203,
 					"symbol": "validateSimplifiedJSON"
 				},
 				"references": [
@@ -19578,7 +19602,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-simplified-validation; FontFlux.validate before detached export resolution",
 		"source": {
 			"file": "src/validate/validateJSON.js",
-			"line": 297,
+			"line": 298,
 			"symbol": "validateSimplifiedJSON"
 		},
 		"references": [
@@ -19612,7 +19636,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-simplified-validation; FontFlux.validate before detached export resolution",
 				"source": {
 					"file": "src/validate/validateJSON.js",
-					"line": 297,
+					"line": 298,
 					"symbol": "validateSimplifiedJSON"
 				},
 				"references": [
@@ -19738,13 +19762,13 @@ export const CHECK_CATALOG = {
 		"expansionEvidence": [
 			{
 				"file": "src/validate/diagnoseFont.js",
-				"line": 4086,
+				"line": 4082,
 				"symbol": "phaseCrossTableChecks",
 				"expression": "validateLayoutLookups(parsedTables.GSUB, 'GSUB', issues)"
 			},
 			{
 				"file": "src/validate/diagnoseFont.js",
-				"line": 4097,
+				"line": 4093,
 				"symbol": "phaseCrossTableChecks",
 				"expression": "validateLayoutLookups(parsedTables.GPOS, 'GPOS', issues)"
 			}
@@ -19792,13 +19816,13 @@ export const CHECK_CATALOG = {
 				"expansionEvidence": [
 					{
 						"file": "src/validate/diagnoseFont.js",
-						"line": 4086,
+						"line": 4082,
 						"symbol": "phaseCrossTableChecks",
 						"expression": "validateLayoutLookups(parsedTables.GSUB, 'GSUB', issues)"
 					},
 					{
 						"file": "src/validate/diagnoseFont.js",
-						"line": 4097,
+						"line": 4093,
 						"symbol": "phaseCrossTableChecks",
 						"expression": "validateLayoutLookups(parsedTables.GPOS, 'GPOS', issues)"
 					}
@@ -19985,13 +20009,13 @@ export const CHECK_CATALOG = {
 		"expansionEvidence": [
 			{
 				"file": "src/validate/diagnoseFont.js",
-				"line": 4086,
+				"line": 4082,
 				"symbol": "phaseCrossTableChecks",
 				"expression": "validateLayoutLookups(parsedTables.GSUB, 'GSUB', issues)"
 			},
 			{
 				"file": "src/validate/diagnoseFont.js",
-				"line": 4097,
+				"line": 4093,
 				"symbol": "phaseCrossTableChecks",
 				"expression": "validateLayoutLookups(parsedTables.GPOS, 'GPOS', issues)"
 			}
@@ -20039,13 +20063,13 @@ export const CHECK_CATALOG = {
 				"expansionEvidence": [
 					{
 						"file": "src/validate/diagnoseFont.js",
-						"line": 4086,
+						"line": 4082,
 						"symbol": "phaseCrossTableChecks",
 						"expression": "validateLayoutLookups(parsedTables.GSUB, 'GSUB', issues)"
 					},
 					{
 						"file": "src/validate/diagnoseFont.js",
-						"line": 4097,
+						"line": 4093,
 						"symbol": "phaseCrossTableChecks",
 						"expression": "validateLayoutLookups(parsedTables.GPOS, 'GPOS', issues)"
 					}
@@ -20250,7 +20274,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 		"source": {
 			"file": "src/validate/diagnoseFont.js",
-			"line": 4044,
+			"line": 4040,
 			"symbol": "phaseCrossTableChecks"
 		},
 		"references": [
@@ -20289,7 +20313,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 				"source": {
 					"file": "src/validate/diagnoseFont.js",
-					"line": 4044,
+					"line": 4040,
 					"symbol": "phaseCrossTableChecks"
 				},
 				"references": [
@@ -20315,7 +20339,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-detached-resolved-validation after simplified validation and resolution; also internal raw-table validator",
 		"source": {
 			"file": "src/validate/validateJSON.js",
-			"line": 638,
+			"line": 639,
 			"symbol": "validateHeader"
 		},
 		"references": [
@@ -20349,7 +20373,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-detached-resolved-validation after simplified validation and resolution; also internal raw-table validator",
 				"source": {
 					"file": "src/validate/validateJSON.js",
-					"line": 638,
+					"line": 639,
 					"symbol": "validateHeader"
 				},
 				"references": [
@@ -20376,7 +20400,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "internal-raw-validator-only; normal public validation constructs a single complete raw candidate before this validator",
 		"source": {
 			"file": "src/validate/validateJSON.js",
-			"line": 615,
+			"line": 616,
 			"symbol": "validateHeader"
 		},
 		"references": [
@@ -20410,7 +20434,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "internal-raw-validator-only; normal public validation constructs a single complete raw candidate before this validator",
 				"source": {
 					"file": "src/validate/validateJSON.js",
-					"line": 615,
+					"line": 616,
 					"symbol": "validateHeader"
 				},
 				"references": [
@@ -20437,7 +20461,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "internal-raw-validator-only; normal public validation constructs a single complete raw candidate before this validator",
 		"source": {
 			"file": "src/validate/validateJSON.js",
-			"line": 603,
+			"line": 604,
 			"symbol": "validateHeader"
 		},
 		"references": [
@@ -20471,7 +20495,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "internal-raw-validator-only; normal public validation constructs a single complete raw candidate before this validator",
 				"source": {
 					"file": "src/validate/validateJSON.js",
-					"line": 603,
+					"line": 604,
 					"symbol": "validateHeader"
 				},
 				"references": [
@@ -20498,7 +20522,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "internal-raw-validator-only; normal public validation constructs a single complete raw candidate before this validator",
 		"source": {
 			"file": "src/validate/validateJSON.js",
-			"line": 557,
+			"line": 558,
 			"symbol": "validateHeader"
 		},
 		"references": [
@@ -20532,7 +20556,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "internal-raw-validator-only; normal public validation constructs a single complete raw candidate before this validator",
 				"source": {
 					"file": "src/validate/validateJSON.js",
-					"line": 557,
+					"line": 558,
 					"symbol": "validateHeader"
 				},
 				"references": [
@@ -20559,7 +20583,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-detached-resolved-validation after simplified validation and resolution; also internal raw-table validator",
 		"source": {
 			"file": "src/validate/validateJSON.js",
-			"line": 589,
+			"line": 590,
 			"symbol": "validateHeader"
 		},
 		"references": [
@@ -20593,7 +20617,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-detached-resolved-validation after simplified validation and resolution; also internal raw-table validator",
 				"source": {
 					"file": "src/validate/validateJSON.js",
-					"line": 589,
+					"line": 590,
 					"symbol": "validateHeader"
 				},
 				"references": [
@@ -20620,7 +20644,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "internal-raw-validator-only; normal public validation constructs a single complete raw candidate before this validator",
 		"source": {
 			"file": "src/validate/validateJSON.js",
-			"line": 574,
+			"line": 575,
 			"symbol": "validateHeader"
 		},
 		"references": [
@@ -20654,7 +20678,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "internal-raw-validator-only; normal public validation constructs a single complete raw candidate before this validator",
 				"source": {
 					"file": "src/validate/validateJSON.js",
-					"line": 574,
+					"line": 575,
 					"symbol": "validateHeader"
 				},
 				"references": [
@@ -21126,7 +21150,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 		"source": {
 			"file": "src/validate/diagnoseFont.js",
-			"line": 4367,
+			"line": 4363,
 			"symbol": "runFaceChecks"
 		},
 		"references": [
@@ -21146,7 +21170,7 @@ export const CHECK_CATALOG = {
 		"expansionEvidence": [
 			{
 				"file": "src/validate/diagnoseFont.js",
-				"line": 4359,
+				"line": 4355,
 				"symbol": "runFaceChecks",
 				"expression": "['TT_DERIVED_BOUNDS_MISMATCH', 'TT_DERIVED_MAXP_MISMATCH',\n\t\t\t\t\t'HHEA_DERIVED_EXTREMA_MISMATCH', 'VHEA_DERIVED_EXTREMA_MISMATCH', 'CFF_DERIVED_MAXP_MISMATCH']"
 			}
@@ -21181,7 +21205,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 				"source": {
 					"file": "src/validate/diagnoseFont.js",
-					"line": 4367,
+					"line": 4363,
 					"symbol": "runFaceChecks"
 				},
 				"references": [
@@ -21196,7 +21220,7 @@ export const CHECK_CATALOG = {
 				"expansionEvidence": [
 					{
 						"file": "src/validate/diagnoseFont.js",
-						"line": 4359,
+						"line": 4355,
 						"symbol": "runFaceChecks",
 						"expression": "['TT_DERIVED_BOUNDS_MISMATCH', 'TT_DERIVED_MAXP_MISMATCH',\n\t\t\t\t\t'HHEA_DERIVED_EXTREMA_MISMATCH', 'VHEA_DERIVED_EXTREMA_MISMATCH', 'CFF_DERIVED_MAXP_MISMATCH']"
 					}
@@ -21469,7 +21493,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 		"source": {
 			"file": "src/validate/diagnoseFont.js",
-			"line": 4053,
+			"line": 4049,
 			"symbol": "phaseCrossTableChecks"
 		},
 		"references": [
@@ -21483,7 +21507,7 @@ export const CHECK_CATALOG = {
 		"expansionEvidence": [
 			{
 				"file": "src/validate/diagnoseFont.js",
-				"line": 4048,
+				"line": 4044,
 				"symbol": "phaseCrossTableChecks",
 				"expression": "['HVAR', 'VVAR', 'MVAR', 'avar']"
 			}
@@ -21517,7 +21541,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 				"source": {
 					"file": "src/validate/diagnoseFont.js",
-					"line": 4053,
+					"line": 4049,
 					"symbol": "phaseCrossTableChecks"
 				},
 				"references": [
@@ -21531,7 +21555,7 @@ export const CHECK_CATALOG = {
 				"expansionEvidence": [
 					{
 						"file": "src/validate/diagnoseFont.js",
-						"line": 4048,
+						"line": 4044,
 						"symbol": "phaseCrossTableChecks",
 						"expression": "['HVAR', 'VVAR', 'MVAR', 'avar']"
 					}
@@ -21552,7 +21576,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "internal-raw-validator-only; normal public validation constructs a single complete raw candidate before this validator",
 		"source": {
 			"file": "src/validate/validateJSON.js",
-			"line": 1019,
+			"line": 1020,
 			"symbol": "validateJSON"
 		},
 		"references": [
@@ -21586,7 +21610,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "internal-raw-validator-only; normal public validation constructs a single complete raw candidate before this validator",
 				"source": {
 					"file": "src/validate/validateJSON.js",
-					"line": 1019,
+					"line": 1020,
 					"symbol": "validateJSON"
 				},
 				"references": [
@@ -21613,7 +21637,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-simplified-validation; FontFlux.validate before detached export resolution",
 		"source": {
 			"file": "src/validate/validateJSON.js",
-			"line": 517,
+			"line": 518,
 			"symbol": "validateSimplifiedJSON"
 		},
 		"references": [
@@ -21647,7 +21671,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-simplified-validation; FontFlux.validate before detached export resolution",
 				"source": {
 					"file": "src/validate/validateJSON.js",
-					"line": 517,
+					"line": 518,
 					"symbol": "validateSimplifiedJSON"
 				},
 				"references": [
@@ -21671,7 +21695,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-simplified-validation; FontFlux.validate before detached export resolution",
 				"source": {
 					"file": "src/validate/validateJSON.js",
-					"line": 532,
+					"line": 533,
 					"symbol": "validateSimplifiedJSON"
 				},
 				"references": [
@@ -21701,7 +21725,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 		"source": {
 			"file": "src/validate/diagnoseFont.js",
-			"line": 4429,
+			"line": 4425,
 			"symbol": "diagnoseFont"
 		},
 		"references": [
@@ -21736,7 +21760,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 				"source": {
 					"file": "src/validate/diagnoseFont.js",
-					"line": 4429,
+					"line": 4425,
 					"symbol": "diagnoseFont"
 				},
 				"references": [
@@ -21761,7 +21785,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 				"source": {
 					"file": "src/validate/diagnoseFont.js",
-					"line": 4435,
+					"line": 4431,
 					"symbol": "diagnoseFont"
 				},
 				"references": [
@@ -21786,7 +21810,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 				"source": {
 					"file": "src/validate/diagnoseFont.js",
-					"line": 4442,
+					"line": 4438,
 					"symbol": "diagnoseFont"
 				},
 				"references": [
@@ -22281,7 +22305,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-simplified-validation; FontFlux.validate before detached export resolution",
 		"source": {
 			"file": "src/validate/validateJSON.js",
-			"line": 365,
+			"line": 366,
 			"symbol": "validateSimplifiedJSON"
 		},
 		"references": [
@@ -22315,7 +22339,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-simplified-validation; FontFlux.validate before detached export resolution",
 				"source": {
 					"file": "src/validate/validateJSON.js",
-					"line": 365,
+					"line": 366,
 					"symbol": "validateSimplifiedJSON"
 				},
 				"references": [
@@ -24656,7 +24680,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-detached-resolved-validation after simplified validation and resolution; also internal raw-table validator",
 		"source": {
 			"file": "src/validate/validateJSON.js",
-			"line": 906,
+			"line": 907,
 			"symbol": "validateOutlineAndRequiredTables"
 		},
 		"references": [
@@ -24692,7 +24716,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-detached-resolved-validation after simplified validation and resolution; also internal raw-table validator",
 				"source": {
 					"file": "src/validate/validateJSON.js",
-					"line": 906,
+					"line": 907,
 					"symbol": "validateOutlineAndRequiredTables"
 				},
 				"references": [
@@ -24932,7 +24956,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 		"source": {
 			"file": "src/validate/diagnoseFont.js",
-			"line": 4053,
+			"line": 4049,
 			"symbol": "phaseCrossTableChecks"
 		},
 		"references": [
@@ -24946,7 +24970,7 @@ export const CHECK_CATALOG = {
 		"expansionEvidence": [
 			{
 				"file": "src/validate/diagnoseFont.js",
-				"line": 4048,
+				"line": 4044,
 				"symbol": "phaseCrossTableChecks",
 				"expression": "['HVAR', 'VVAR', 'MVAR', 'avar']"
 			}
@@ -24980,7 +25004,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 				"source": {
 					"file": "src/validate/diagnoseFont.js",
-					"line": 4053,
+					"line": 4049,
 					"symbol": "phaseCrossTableChecks"
 				},
 				"references": [
@@ -24994,7 +25018,7 @@ export const CHECK_CATALOG = {
 				"expansionEvidence": [
 					{
 						"file": "src/validate/diagnoseFont.js",
-						"line": 4048,
+						"line": 4044,
 						"symbol": "phaseCrossTableChecks",
 						"expression": "['HVAR', 'VVAR', 'MVAR', 'avar']"
 					}
@@ -25708,7 +25732,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 		"source": {
 			"file": "src/validate/diagnoseFont.js",
-			"line": 4235,
+			"line": 4231,
 			"symbol": "runFaceChecks"
 		},
 		"references": [
@@ -25745,7 +25769,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 				"source": {
 					"file": "src/validate/diagnoseFont.js",
-					"line": 4235,
+					"line": 4231,
 					"symbol": "runFaceChecks"
 				},
 				"references": [
@@ -26888,7 +26912,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "internal-raw-validator-only; normal public validation constructs a single complete raw candidate before this validator",
 		"source": {
 			"file": "src/validate/validateJSON.js",
-			"line": 875,
+			"line": 876,
 			"symbol": "validateOutlineAndRequiredTables"
 		},
 		"references": [
@@ -26924,7 +26948,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "internal-raw-validator-only; normal public validation constructs a single complete raw candidate before this validator",
 				"source": {
 					"file": "src/validate/validateJSON.js",
-					"line": 875,
+					"line": 876,
 					"symbol": "validateOutlineAndRequiredTables"
 				},
 				"references": [
@@ -27276,7 +27300,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-simplified-validation; FontFlux.validate before detached export resolution",
 		"source": {
 			"file": "src/validate/validateJSON.js",
-			"line": 425,
+			"line": 426,
 			"symbol": "validateSimplifiedJSON"
 		},
 		"references": [
@@ -27310,7 +27334,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-simplified-validation; FontFlux.validate before detached export resolution",
 				"source": {
 					"file": "src/validate/validateJSON.js",
-					"line": 425,
+					"line": 426,
 					"symbol": "validateSimplifiedJSON"
 				},
 				"references": [
@@ -27334,7 +27358,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-simplified-validation; FontFlux.validate before detached export resolution",
 				"source": {
 					"file": "src/validate/validateJSON.js",
-					"line": 449,
+					"line": 450,
 					"symbol": "validateSimplifiedJSON"
 				},
 				"references": [
@@ -27361,7 +27385,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-simplified-validation; FontFlux.validate before detached export resolution",
 		"source": {
 			"file": "src/validate/validateJSON.js",
-			"line": 441,
+			"line": 442,
 			"symbol": "validateSimplifiedJSON"
 		},
 		"references": [
@@ -27395,7 +27419,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-simplified-validation; FontFlux.validate before detached export resolution",
 				"source": {
 					"file": "src/validate/validateJSON.js",
-					"line": 441,
+					"line": 442,
 					"symbol": "validateSimplifiedJSON"
 				},
 				"references": [
@@ -27419,7 +27443,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-simplified-validation; FontFlux.validate before detached export resolution",
 				"source": {
 					"file": "src/validate/validateJSON.js",
-					"line": 478,
+					"line": 479,
 					"symbol": "validateSimplifiedJSON"
 				},
 				"references": [
@@ -27446,7 +27470,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-simplified-validation; FontFlux.validate before detached export resolution",
 		"source": {
 			"file": "src/validate/validateJSON.js",
-			"line": 244,
+			"line": 251,
 			"symbol": "validateSimplifiedJSON"
 		},
 		"references": [
@@ -27480,7 +27504,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-simplified-validation; FontFlux.validate before detached export resolution",
 				"source": {
 					"file": "src/validate/validateJSON.js",
-					"line": 244,
+					"line": 251,
 					"symbol": "validateSimplifiedJSON"
 				},
 				"references": [
@@ -27572,7 +27596,6 @@ export const CHECK_CATALOG = {
 		"family": "outline-dependencies",
 		"tables": [
 			"CFF ",
-			"CFF2",
 			"post"
 		],
 		"formats": [
@@ -27585,12 +27608,11 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 		"source": {
 			"file": "src/validate/diagnoseFont.js",
-			"line": 4018,
+			"line": 4014,
 			"symbol": "phaseCrossTableChecks"
 		},
 		"references": [
 			"https://learn.microsoft.com/en-us/typography/opentype/spec/cff",
-			"https://learn.microsoft.com/en-us/typography/opentype/spec/cff2",
 			"https://learn.microsoft.com/en-us/typography/opentype/spec/post"
 		],
 		"severities": [
@@ -27613,8 +27635,7 @@ export const CHECK_CATALOG = {
 				"family": "outline-dependencies",
 				"tables": [
 					"post",
-					"CFF ",
-					"CFF2"
+					"CFF "
 				],
 				"formats": [
 					"sfnt",
@@ -27626,12 +27647,11 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 				"source": {
 					"file": "src/validate/diagnoseFont.js",
-					"line": 4018,
+					"line": 4014,
 					"symbol": "phaseCrossTableChecks"
 				},
 				"references": [
 					"https://learn.microsoft.com/en-us/typography/opentype/spec/cff",
-					"https://learn.microsoft.com/en-us/typography/opentype/spec/cff2",
 					"https://learn.microsoft.com/en-us/typography/opentype/spec/post"
 				],
 				"severities": [
@@ -28036,7 +28056,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 		"source": {
 			"file": "src/validate/diagnoseFont.js",
-			"line": 4311,
+			"line": 4307,
 			"symbol": "runFaceChecks"
 		},
 		"references": [
@@ -28056,7 +28076,7 @@ export const CHECK_CATALOG = {
 		"expansionEvidence": [
 			{
 				"file": "src/validate/diagnoseFont.js",
-				"line": 4304,
+				"line": 4300,
 				"symbol": "runFaceChecks",
 				"expression": "['QUALITY_NAME_WHITESPACE', 'QUALITY_POSTSCRIPT_NAME_INVALID', 'QUALITY_NAME_ENCODING_INVALID',\n\t\t\t\t'QUALITY_AVERAGE_WIDTH_MISMATCH', 'QUALITY_CHARACTER_RANGE_MISMATCH']"
 			}
@@ -28091,7 +28111,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 				"source": {
 					"file": "src/validate/diagnoseFont.js",
-					"line": 4311,
+					"line": 4307,
 					"symbol": "runFaceChecks"
 				},
 				"references": [
@@ -28106,7 +28126,7 @@ export const CHECK_CATALOG = {
 				"expansionEvidence": [
 					{
 						"file": "src/validate/diagnoseFont.js",
-						"line": 4304,
+						"line": 4300,
 						"symbol": "runFaceChecks",
 						"expression": "['QUALITY_NAME_WHITESPACE', 'QUALITY_POSTSCRIPT_NAME_INVALID', 'QUALITY_NAME_ENCODING_INVALID',\n\t\t\t\t'QUALITY_AVERAGE_WIDTH_MISMATCH', 'QUALITY_CHARACTER_RANGE_MISMATCH']"
 					}
@@ -28167,7 +28187,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 		"source": {
 			"file": "src/validate/diagnoseFont.js",
-			"line": 4311,
+			"line": 4307,
 			"symbol": "runFaceChecks"
 		},
 		"references": [
@@ -28187,7 +28207,7 @@ export const CHECK_CATALOG = {
 		"expansionEvidence": [
 			{
 				"file": "src/validate/diagnoseFont.js",
-				"line": 4304,
+				"line": 4300,
 				"symbol": "runFaceChecks",
 				"expression": "['QUALITY_NAME_WHITESPACE', 'QUALITY_POSTSCRIPT_NAME_INVALID', 'QUALITY_NAME_ENCODING_INVALID',\n\t\t\t\t'QUALITY_AVERAGE_WIDTH_MISMATCH', 'QUALITY_CHARACTER_RANGE_MISMATCH']"
 			}
@@ -28222,7 +28242,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 				"source": {
 					"file": "src/validate/diagnoseFont.js",
-					"line": 4311,
+					"line": 4307,
 					"symbol": "runFaceChecks"
 				},
 				"references": [
@@ -28237,7 +28257,7 @@ export const CHECK_CATALOG = {
 				"expansionEvidence": [
 					{
 						"file": "src/validate/diagnoseFont.js",
-						"line": 4304,
+						"line": 4300,
 						"symbol": "runFaceChecks",
 						"expression": "['QUALITY_NAME_WHITESPACE', 'QUALITY_POSTSCRIPT_NAME_INVALID', 'QUALITY_NAME_ENCODING_INVALID',\n\t\t\t\t'QUALITY_AVERAGE_WIDTH_MISMATCH', 'QUALITY_CHARACTER_RANGE_MISMATCH']"
 					}
@@ -28296,7 +28316,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 		"source": {
 			"file": "src/validate/diagnoseFont.js",
-			"line": 4311,
+			"line": 4307,
 			"symbol": "runFaceChecks"
 		},
 		"references": [
@@ -28314,7 +28334,7 @@ export const CHECK_CATALOG = {
 		"expansionEvidence": [
 			{
 				"file": "src/validate/diagnoseFont.js",
-				"line": 4304,
+				"line": 4300,
 				"symbol": "runFaceChecks",
 				"expression": "['QUALITY_NAME_WHITESPACE', 'QUALITY_POSTSCRIPT_NAME_INVALID', 'QUALITY_NAME_ENCODING_INVALID',\n\t\t\t\t'QUALITY_AVERAGE_WIDTH_MISMATCH', 'QUALITY_CHARACTER_RANGE_MISMATCH']"
 			}
@@ -28349,7 +28369,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 				"source": {
 					"file": "src/validate/diagnoseFont.js",
-					"line": 4311,
+					"line": 4307,
 					"symbol": "runFaceChecks"
 				},
 				"references": [
@@ -28364,7 +28384,7 @@ export const CHECK_CATALOG = {
 				"expansionEvidence": [
 					{
 						"file": "src/validate/diagnoseFont.js",
-						"line": 4304,
+						"line": 4300,
 						"symbol": "runFaceChecks",
 						"expression": "['QUALITY_NAME_WHITESPACE', 'QUALITY_POSTSCRIPT_NAME_INVALID', 'QUALITY_NAME_ENCODING_INVALID',\n\t\t\t\t'QUALITY_AVERAGE_WIDTH_MISMATCH', 'QUALITY_CHARACTER_RANGE_MISMATCH']"
 					}
@@ -28421,7 +28441,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 		"source": {
 			"file": "src/validate/diagnoseFont.js",
-			"line": 4311,
+			"line": 4307,
 			"symbol": "runFaceChecks"
 		},
 		"references": [
@@ -28439,7 +28459,7 @@ export const CHECK_CATALOG = {
 		"expansionEvidence": [
 			{
 				"file": "src/validate/diagnoseFont.js",
-				"line": 4304,
+				"line": 4300,
 				"symbol": "runFaceChecks",
 				"expression": "['QUALITY_NAME_WHITESPACE', 'QUALITY_POSTSCRIPT_NAME_INVALID', 'QUALITY_NAME_ENCODING_INVALID',\n\t\t\t\t'QUALITY_AVERAGE_WIDTH_MISMATCH', 'QUALITY_CHARACTER_RANGE_MISMATCH']"
 			}
@@ -28474,7 +28494,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 				"source": {
 					"file": "src/validate/diagnoseFont.js",
-					"line": 4311,
+					"line": 4307,
 					"symbol": "runFaceChecks"
 				},
 				"references": [
@@ -28489,7 +28509,7 @@ export const CHECK_CATALOG = {
 				"expansionEvidence": [
 					{
 						"file": "src/validate/diagnoseFont.js",
-						"line": 4304,
+						"line": 4300,
 						"symbol": "runFaceChecks",
 						"expression": "['QUALITY_NAME_WHITESPACE', 'QUALITY_POSTSCRIPT_NAME_INVALID', 'QUALITY_NAME_ENCODING_INVALID',\n\t\t\t\t'QUALITY_AVERAGE_WIDTH_MISMATCH', 'QUALITY_CHARACTER_RANGE_MISMATCH']"
 					}
@@ -28546,7 +28566,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 		"source": {
 			"file": "src/validate/diagnoseFont.js",
-			"line": 4311,
+			"line": 4307,
 			"symbol": "runFaceChecks"
 		},
 		"references": [
@@ -28564,7 +28584,7 @@ export const CHECK_CATALOG = {
 		"expansionEvidence": [
 			{
 				"file": "src/validate/diagnoseFont.js",
-				"line": 4304,
+				"line": 4300,
 				"symbol": "runFaceChecks",
 				"expression": "['QUALITY_NAME_WHITESPACE', 'QUALITY_POSTSCRIPT_NAME_INVALID', 'QUALITY_NAME_ENCODING_INVALID',\n\t\t\t\t'QUALITY_AVERAGE_WIDTH_MISMATCH', 'QUALITY_CHARACTER_RANGE_MISMATCH']"
 			}
@@ -28599,7 +28619,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 				"source": {
 					"file": "src/validate/diagnoseFont.js",
-					"line": 4311,
+					"line": 4307,
 					"symbol": "runFaceChecks"
 				},
 				"references": [
@@ -28614,7 +28634,7 @@ export const CHECK_CATALOG = {
 				"expansionEvidence": [
 					{
 						"file": "src/validate/diagnoseFont.js",
-						"line": 4304,
+						"line": 4300,
 						"symbol": "runFaceChecks",
 						"expression": "['QUALITY_NAME_WHITESPACE', 'QUALITY_POSTSCRIPT_NAME_INVALID', 'QUALITY_NAME_ENCODING_INVALID',\n\t\t\t\t'QUALITY_AVERAGE_WIDTH_MISMATCH', 'QUALITY_CHARACTER_RANGE_MISMATCH']"
 					}
@@ -28667,7 +28687,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "internal-raw-validator-only; normal public validation constructs a single complete raw candidate before this validator",
 		"source": {
 			"file": "src/validate/validateJSON.js",
-			"line": 862,
+			"line": 863,
 			"symbol": "validateOutlineAndRequiredTables"
 		},
 		"references": [
@@ -28703,7 +28723,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "internal-raw-validator-only; normal public validation constructs a single complete raw candidate before this validator",
 				"source": {
 					"file": "src/validate/validateJSON.js",
-					"line": 862,
+					"line": 863,
 					"symbol": "validateOutlineAndRequiredTables"
 				},
 				"references": [
@@ -28732,7 +28752,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "internal-raw-validator-only; normal public validation constructs a single complete raw candidate before this validator",
 		"source": {
 			"file": "src/validate/validateJSON.js",
-			"line": 851,
+			"line": 852,
 			"symbol": "validateOutlineAndRequiredTables"
 		},
 		"references": [
@@ -28768,7 +28788,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "internal-raw-validator-only; normal public validation constructs a single complete raw candidate before this validator",
 				"source": {
 					"file": "src/validate/validateJSON.js",
-					"line": 851,
+					"line": 852,
 					"symbol": "validateOutlineAndRequiredTables"
 				},
 				"references": [
@@ -29753,7 +29773,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-simplified-validation; FontFlux.validate before detached export resolution",
 		"source": {
 			"file": "src/validate/validateJSON.js",
-			"line": 376,
+			"line": 377,
 			"symbol": "validateSimplifiedJSON"
 		},
 		"references": [
@@ -29787,7 +29807,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-simplified-validation; FontFlux.validate before detached export resolution",
 				"source": {
 					"file": "src/validate/validateJSON.js",
-					"line": 376,
+					"line": 377,
 					"symbol": "validateSimplifiedJSON"
 				},
 				"references": [
@@ -29811,7 +29831,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-simplified-validation; FontFlux.validate before detached export resolution",
 				"source": {
 					"file": "src/validate/validateJSON.js",
-					"line": 381,
+					"line": 382,
 					"symbol": "validateSimplifiedJSON"
 				},
 				"references": [
@@ -29835,7 +29855,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-simplified-validation; FontFlux.validate before detached export resolution",
 				"source": {
 					"file": "src/validate/validateJSON.js",
-					"line": 405,
+					"line": 406,
 					"symbol": "validateSimplifiedJSON"
 				},
 				"references": [
@@ -30095,7 +30115,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "internal-raw-validator-only; normal public validation constructs a single complete raw candidate before this validator",
 		"source": {
 			"file": "src/validate/validateJSON.js",
-			"line": 697,
+			"line": 698,
 			"symbol": "validateTables"
 		},
 		"references": [
@@ -30131,7 +30151,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "internal-raw-validator-only; normal public validation constructs a single complete raw candidate before this validator",
 				"source": {
 					"file": "src/validate/validateJSON.js",
-					"line": 697,
+					"line": 698,
 					"symbol": "validateTables"
 				},
 				"references": [
@@ -30160,7 +30180,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "internal-raw-validator-only; normal public validation constructs a single complete raw candidate before this validator",
 		"source": {
 			"file": "src/validate/validateJSON.js",
-			"line": 685,
+			"line": 686,
 			"symbol": "validateTables"
 		},
 		"references": [
@@ -30196,7 +30216,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "internal-raw-validator-only; normal public validation constructs a single complete raw candidate before this validator",
 				"source": {
 					"file": "src/validate/validateJSON.js",
-					"line": 685,
+					"line": 686,
 					"symbol": "validateTables"
 				},
 				"references": [
@@ -30317,7 +30337,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-detached-resolved-validation after simplified validation and resolution; also internal raw-table validator",
 		"source": {
 			"file": "src/validate/validateJSON.js",
-			"line": 732,
+			"line": 733,
 			"symbol": "validateTables"
 		},
 		"references": [
@@ -30353,7 +30373,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-detached-resolved-validation after simplified validation and resolution; also internal raw-table validator",
 				"source": {
 					"file": "src/validate/validateJSON.js",
-					"line": 732,
+					"line": 733,
 					"symbol": "validateTables"
 				},
 				"references": [
@@ -30382,7 +30402,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-detached-resolved-validation after simplified validation and resolution; also internal raw-table validator",
 		"source": {
 			"file": "src/validate/validateJSON.js",
-			"line": 721,
+			"line": 722,
 			"symbol": "validateTables"
 		},
 		"references": [
@@ -30418,7 +30438,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-detached-resolved-validation after simplified validation and resolution; also internal raw-table validator",
 				"source": {
 					"file": "src/validate/validateJSON.js",
-					"line": 721,
+					"line": 722,
 					"symbol": "validateTables"
 				},
 				"references": [
@@ -30457,7 +30477,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-detached-resolved-validation after simplified validation and resolution; also internal raw-table validator",
 		"source": {
 			"file": "src/validate/validateJSON.js",
-			"line": 805,
+			"line": 806,
 			"symbol": "validateTableDependencies"
 		},
 		"references": [
@@ -30513,7 +30533,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-detached-resolved-validation after simplified validation and resolution; also internal raw-table validator",
 				"source": {
 					"file": "src/validate/validateJSON.js",
-					"line": 805,
+					"line": 806,
 					"symbol": "validateTableDependencies"
 				},
 				"references": [
@@ -31057,7 +31077,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-detached-resolved-validation after simplified validation and resolution; also internal raw-table validator",
 		"source": {
 			"file": "src/validate/validateJSON.js",
-			"line": 667,
+			"line": 668,
 			"symbol": "validateTableRawBytes"
 		},
 		"references": [
@@ -31093,7 +31113,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-detached-resolved-validation after simplified validation and resolution; also internal raw-table validator",
 				"source": {
 					"file": "src/validate/validateJSON.js",
-					"line": 667,
+					"line": 668,
 					"symbol": "validateTableRawBytes"
 				},
 				"references": [
@@ -31122,7 +31142,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-detached-resolved-validation after simplified validation and resolution; also internal raw-table validator",
 		"source": {
 			"file": "src/validate/validateJSON.js",
-			"line": 654,
+			"line": 655,
 			"symbol": "validateTableRawBytes"
 		},
 		"references": [
@@ -31158,7 +31178,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-detached-resolved-validation after simplified validation and resolution; also internal raw-table validator",
 				"source": {
 					"file": "src/validate/validateJSON.js",
-					"line": 654,
+					"line": 655,
 					"symbol": "validateTableRawBytes"
 				},
 				"references": [
@@ -31187,7 +31207,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-detached-resolved-validation after simplified validation and resolution; also internal raw-table validator",
 		"source": {
 			"file": "src/validate/validateJSON.js",
-			"line": 708,
+			"line": 709,
 			"symbol": "validateTables"
 		},
 		"references": [
@@ -31223,7 +31243,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-detached-resolved-validation after simplified validation and resolution; also internal raw-table validator",
 				"source": {
 					"file": "src/validate/validateJSON.js",
-					"line": 708,
+					"line": 709,
 					"symbol": "validateTables"
 				},
 				"references": [
@@ -31252,7 +31272,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-detached-resolved-validation after simplified validation and resolution; also internal raw-table validator",
 		"source": {
 			"file": "src/validate/validateJSON.js",
-			"line": 780,
+			"line": 781,
 			"symbol": "validateTables"
 		},
 		"references": [
@@ -31288,7 +31308,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-detached-resolved-validation after simplified validation and resolution; also internal raw-table validator",
 				"source": {
 					"file": "src/validate/validateJSON.js",
-					"line": 780,
+					"line": 781,
 					"symbol": "validateTables"
 				},
 				"references": [
@@ -31317,7 +31337,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-detached-resolved-validation after simplified validation and resolution; also internal raw-table validator",
 		"source": {
 			"file": "src/validate/validateJSON.js",
-			"line": 771,
+			"line": 772,
 			"symbol": "validateTables"
 		},
 		"references": [
@@ -31353,7 +31373,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-detached-resolved-validation after simplified validation and resolution; also internal raw-table validator",
 				"source": {
 					"file": "src/validate/validateJSON.js",
-					"line": 771,
+					"line": 772,
 					"symbol": "validateTables"
 				},
 				"references": [
@@ -31449,7 +31469,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "internal-raw-validator-only; normal public validation constructs a single complete raw candidate before this validator",
 		"source": {
 			"file": "src/validate/validateJSON.js",
-			"line": 886,
+			"line": 887,
 			"symbol": "validateOutlineAndRequiredTables"
 		},
 		"references": [
@@ -31485,7 +31505,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "internal-raw-validator-only; normal public validation constructs a single complete raw candidate before this validator",
 				"source": {
 					"file": "src/validate/validateJSON.js",
-					"line": 886,
+					"line": 887,
 					"symbol": "validateOutlineAndRequiredTables"
 				},
 				"references": [
@@ -31511,7 +31531,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "internal-raw-validator-only; normal public validation constructs a single complete raw candidate before this validator",
 				"source": {
 					"file": "src/validate/validateJSON.js",
-					"line": 895,
+					"line": 896,
 					"symbol": "validateOutlineAndRequiredTables"
 				},
 				"references": [
@@ -31538,7 +31558,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 		"source": {
 			"file": "src/validate/diagnoseFont.js",
-			"line": 4194,
+			"line": 4190,
 			"symbol": "diagnoseCollection"
 		},
 		"references": [
@@ -31570,7 +31590,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 				"source": {
 					"file": "src/validate/diagnoseFont.js",
-					"line": 4194,
+					"line": 4190,
 					"symbol": "diagnoseCollection"
 				},
 				"references": [
@@ -31595,7 +31615,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 		"source": {
 			"file": "src/validate/diagnoseFont.js",
-			"line": 4187,
+			"line": 4183,
 			"symbol": "diagnoseCollection"
 		},
 		"references": [
@@ -31627,7 +31647,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 				"source": {
 					"file": "src/validate/diagnoseFont.js",
-					"line": 4187,
+					"line": 4183,
 					"symbol": "diagnoseCollection"
 				},
 				"references": [
@@ -31652,7 +31672,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 		"source": {
 			"file": "src/validate/diagnoseFont.js",
-			"line": 4161,
+			"line": 4157,
 			"symbol": "diagnoseCollection"
 		},
 		"references": [
@@ -31684,7 +31704,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 				"source": {
 					"file": "src/validate/diagnoseFont.js",
-					"line": 4161,
+					"line": 4157,
 					"symbol": "diagnoseCollection"
 				},
 				"references": [
@@ -31709,7 +31729,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 		"source": {
 			"file": "src/validate/diagnoseFont.js",
-			"line": 4155,
+			"line": 4151,
 			"symbol": "diagnoseCollection"
 		},
 		"references": [
@@ -31741,7 +31761,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 				"source": {
 					"file": "src/validate/diagnoseFont.js",
-					"line": 4155,
+					"line": 4151,
 					"symbol": "diagnoseCollection"
 				},
 				"references": [
@@ -31766,7 +31786,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 		"source": {
 			"file": "src/validate/diagnoseFont.js",
-			"line": 4147,
+			"line": 4143,
 			"symbol": "diagnoseCollection"
 		},
 		"references": [
@@ -31798,7 +31818,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 				"source": {
 					"file": "src/validate/diagnoseFont.js",
-					"line": 4147,
+					"line": 4143,
 					"symbol": "diagnoseCollection"
 				},
 				"references": [
@@ -31831,7 +31851,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 		"source": {
 			"file": "src/validate/diagnoseFont.js",
-			"line": 4367,
+			"line": 4363,
 			"symbol": "runFaceChecks"
 		},
 		"references": [
@@ -31851,7 +31871,7 @@ export const CHECK_CATALOG = {
 		"expansionEvidence": [
 			{
 				"file": "src/validate/diagnoseFont.js",
-				"line": 4359,
+				"line": 4355,
 				"symbol": "runFaceChecks",
 				"expression": "['TT_DERIVED_BOUNDS_MISMATCH', 'TT_DERIVED_MAXP_MISMATCH',\n\t\t\t\t\t'HHEA_DERIVED_EXTREMA_MISMATCH', 'VHEA_DERIVED_EXTREMA_MISMATCH', 'CFF_DERIVED_MAXP_MISMATCH']"
 			}
@@ -31886,7 +31906,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 				"source": {
 					"file": "src/validate/diagnoseFont.js",
-					"line": 4367,
+					"line": 4363,
 					"symbol": "runFaceChecks"
 				},
 				"references": [
@@ -31901,7 +31921,7 @@ export const CHECK_CATALOG = {
 				"expansionEvidence": [
 					{
 						"file": "src/validate/diagnoseFont.js",
-						"line": 4359,
+						"line": 4355,
 						"symbol": "runFaceChecks",
 						"expression": "['TT_DERIVED_BOUNDS_MISMATCH', 'TT_DERIVED_MAXP_MISMATCH',\n\t\t\t\t\t'HHEA_DERIVED_EXTREMA_MISMATCH', 'VHEA_DERIVED_EXTREMA_MISMATCH', 'CFF_DERIVED_MAXP_MISMATCH']"
 					}
@@ -31963,7 +31983,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 		"source": {
 			"file": "src/validate/diagnoseFont.js",
-			"line": 4367,
+			"line": 4363,
 			"symbol": "runFaceChecks"
 		},
 		"references": [
@@ -31983,7 +32003,7 @@ export const CHECK_CATALOG = {
 		"expansionEvidence": [
 			{
 				"file": "src/validate/diagnoseFont.js",
-				"line": 4359,
+				"line": 4355,
 				"symbol": "runFaceChecks",
 				"expression": "['TT_DERIVED_BOUNDS_MISMATCH', 'TT_DERIVED_MAXP_MISMATCH',\n\t\t\t\t\t'HHEA_DERIVED_EXTREMA_MISMATCH', 'VHEA_DERIVED_EXTREMA_MISMATCH', 'CFF_DERIVED_MAXP_MISMATCH']"
 			}
@@ -32018,7 +32038,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 				"source": {
 					"file": "src/validate/diagnoseFont.js",
-					"line": 4367,
+					"line": 4363,
 					"symbol": "runFaceChecks"
 				},
 				"references": [
@@ -32033,7 +32053,7 @@ export const CHECK_CATALOG = {
 				"expansionEvidence": [
 					{
 						"file": "src/validate/diagnoseFont.js",
-						"line": 4359,
+						"line": 4355,
 						"symbol": "runFaceChecks",
 						"expression": "['TT_DERIVED_BOUNDS_MISMATCH', 'TT_DERIVED_MAXP_MISMATCH',\n\t\t\t\t\t'HHEA_DERIVED_EXTREMA_MISMATCH', 'VHEA_DERIVED_EXTREMA_MISMATCH', 'CFF_DERIVED_MAXP_MISMATCH']"
 					}
@@ -33059,6 +33079,30 @@ export const CHECK_CATALOG = {
 				"severities": [
 					"error"
 				]
+			},
+			{
+				"checkId": "validation.validateSimplifiedJSON",
+				"pipeline": "editable",
+				"family": "authoring-data",
+				"tables": [],
+				"formats": [
+					"simplified-json"
+				],
+				"kind": "finding",
+				"publicReachability": "public-simplified-validation; FontFlux.validate before detached export resolution",
+				"source": {
+					"file": "src/validate/validateJSON.js",
+					"line": 228,
+					"symbol": "validateSimplifiedJSON"
+				},
+				"references": [
+					"docs/validation.md",
+					"font-flux.schema.json",
+					"https://learn.microsoft.com/en-us/typography/opentype/spec/otff"
+				],
+				"severities": [
+					"error"
+				]
 			}
 		]
 	},
@@ -33154,7 +33198,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-detached-resolved-validation after simplified validation and resolution; also internal raw-table validator",
 		"source": {
 			"file": "src/validate/validateJSON.js",
-			"line": 822,
+			"line": 823,
 			"symbol": "validateTableDependencies"
 		},
 		"references": [
@@ -33210,7 +33254,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-detached-resolved-validation after simplified validation and resolution; also internal raw-table validator",
 				"source": {
 					"file": "src/validate/validateJSON.js",
-					"line": 822,
+					"line": 823,
 					"symbol": "validateTableDependencies"
 				},
 				"references": [
@@ -33256,7 +33300,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-detached-resolved-validation after simplified validation and resolution; also internal raw-table validator",
 				"source": {
 					"file": "src/validate/validateJSON.js",
-					"line": 832,
+					"line": 833,
 					"symbol": "validateTableDependencies"
 				},
 				"references": [
@@ -34397,7 +34441,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 		"source": {
 			"file": "src/validate/diagnoseFont.js",
-			"line": 4367,
+			"line": 4363,
 			"symbol": "runFaceChecks"
 		},
 		"references": [
@@ -34417,7 +34461,7 @@ export const CHECK_CATALOG = {
 		"expansionEvidence": [
 			{
 				"file": "src/validate/diagnoseFont.js",
-				"line": 4359,
+				"line": 4355,
 				"symbol": "runFaceChecks",
 				"expression": "['TT_DERIVED_BOUNDS_MISMATCH', 'TT_DERIVED_MAXP_MISMATCH',\n\t\t\t\t\t'HHEA_DERIVED_EXTREMA_MISMATCH', 'VHEA_DERIVED_EXTREMA_MISMATCH', 'CFF_DERIVED_MAXP_MISMATCH']"
 			}
@@ -34452,7 +34496,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 				"source": {
 					"file": "src/validate/diagnoseFont.js",
-					"line": 4367,
+					"line": 4363,
 					"symbol": "runFaceChecks"
 				},
 				"references": [
@@ -34467,7 +34511,7 @@ export const CHECK_CATALOG = {
 				"expansionEvidence": [
 					{
 						"file": "src/validate/diagnoseFont.js",
-						"line": 4359,
+						"line": 4355,
 						"symbol": "runFaceChecks",
 						"expression": "['TT_DERIVED_BOUNDS_MISMATCH', 'TT_DERIVED_MAXP_MISMATCH',\n\t\t\t\t\t'HHEA_DERIVED_EXTREMA_MISMATCH', 'VHEA_DERIVED_EXTREMA_MISMATCH', 'CFF_DERIVED_MAXP_MISMATCH']"
 					}
@@ -34529,7 +34573,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 		"source": {
 			"file": "src/validate/diagnoseFont.js",
-			"line": 4033,
+			"line": 4029,
 			"symbol": "phaseCrossTableChecks"
 		},
 		"references": [
@@ -34568,7 +34612,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 				"source": {
 					"file": "src/validate/diagnoseFont.js",
-					"line": 4033,
+					"line": 4029,
 					"symbol": "phaseCrossTableChecks"
 				},
 				"references": [
@@ -34600,7 +34644,7 @@ export const CHECK_CATALOG = {
 		"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 		"source": {
 			"file": "src/validate/diagnoseFont.js",
-			"line": 4053,
+			"line": 4049,
 			"symbol": "phaseCrossTableChecks"
 		},
 		"references": [
@@ -34614,7 +34658,7 @@ export const CHECK_CATALOG = {
 		"expansionEvidence": [
 			{
 				"file": "src/validate/diagnoseFont.js",
-				"line": 4048,
+				"line": 4044,
 				"symbol": "phaseCrossTableChecks",
 				"expression": "['HVAR', 'VVAR', 'MVAR', 'avar']"
 			}
@@ -34648,7 +34692,7 @@ export const CHECK_CATALOG = {
 				"publicReachability": "public-binary-diagnosis; format, table, parser and resource gates may skip execution",
 				"source": {
 					"file": "src/validate/diagnoseFont.js",
-					"line": 4053,
+					"line": 4049,
 					"symbol": "phaseCrossTableChecks"
 				},
 				"references": [
@@ -34662,7 +34706,7 @@ export const CHECK_CATALOG = {
 				"expansionEvidence": [
 					{
 						"file": "src/validate/diagnoseFont.js",
-						"line": 4048,
+						"line": 4044,
 						"symbol": "phaseCrossTableChecks",
 						"expression": "['HVAR', 'VVAR', 'MVAR', 'avar']"
 					}

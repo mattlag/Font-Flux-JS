@@ -3,12 +3,109 @@
  * building to all formats, and cross-format conversion.
  */
 
+import * as hb from 'harfbuzzjs';
 import { describe, expect, it } from 'vitest';
 import { buildRawFromSimplified } from '../src/expand.js';
 import { FontFlux } from '../src/font_flux.js';
 import { getKerningValue } from '../src/kerning.js';
 import { parseGPOS, writeGPOS } from '../src/sfnt/table_GPOS.js';
 import { buildSimplified } from '../src/simplify.js';
+
+describe('first-export kerning behavior', () => {
+	function makeFont() {
+		const font = FontFlux.create();
+		for (const name of 'ATVW')
+			font.addGlyph({ name, unicode: name.charCodeAt(0), advanceWidth: 600 });
+		return font;
+	}
+
+	function adjustment(bytes, text) {
+		const font = new hb.Font(new hb.Face(new hb.Blob(new Uint8Array(bytes))));
+		const buffer = new hb.Buffer();
+		buffer.addText(text);
+		buffer.guessSegmentProperties();
+		hb.shape(font, buffer);
+		return buffer.getGlyphPositions()[0].xAdvance - 600;
+	}
+
+	it('applies flat exceptions instead of accumulating class adjustments', () => {
+		const font = makeFont();
+		font.data.kerningClasses = [{
+			leftClasses: { l: ['A', 'T'] }, rightClasses: { r: ['V', 'W'] },
+			pairs: [{ left: '@l', right: '@r', value: -50 }],
+		}];
+		font.addKerning({ left: 'A', right: 'V', value: -80 });
+		const bytes = font.export();
+		expect(adjustment(bytes, 'AV')).toBe(-80);
+		expect(adjustment(bytes, 'AW')).toBe(-50);
+		expect(adjustment(bytes, 'TV')).toBe(-50);
+		const reopened = FontFlux.open(bytes);
+		reopened.addKerning({ left: 'A', right: 'V', value: 0 });
+		const zero = FontFlux.open(reopened.export());
+		expect(zero.getKerning('A', 'V')).toBe(0);
+		expect(adjustment(zero.export(), 'AV')).toBe(0);
+		expect(zero.removeKerning('A', 'V')).toBe(true);
+		expect(adjustment(zero.export(), 'AV')).toBe(-50);
+	});
+
+	it('applies an exception once across multiple class lookups', () => {
+		const font = makeFont();
+		font.data.kerningClasses = ['A', 'T'].map((left) => ({
+			leftClasses: {}, rightClasses: { r: ['V', 'W'] },
+			pairs: [{ left, right: '@r', value: -50 }],
+		}));
+		font.addKerning({ left: 'T', right: 'V', value: -80 });
+		const bytes = font.export();
+		expect(adjustment(bytes, 'TV')).toBe(-80);
+		const reopened = FontFlux.open(bytes);
+		expect(reopened.getKerning('T', 'V')).toBe(-80);
+		reopened.removeKerning('T', 'V');
+		expect(adjustment(reopened.export(), 'TV')).toBe(-50);
+	});
+
+	it.each([[65, 86], ['U+0041', '0x56']])('normalizes %s/%s throughout editing', (left, right) => {
+		const font = makeFont();
+		font.addKerning({ left, right, value: -80 });
+		expect(font.getKerning('A', 'V')).toBe(-80);
+		expect(adjustment(font.export(), 'AV')).toBe(-80);
+		font.addKerning({ left: 'A', right: 'V', value: -30 });
+		expect(font.kerning).toHaveLength(1);
+		expect(font.getKerning(left, right)).toBe(-30);
+		expect(font.removeKerning(left, right)).toBe(true);
+	});
+
+	it('removes one pair in both legacy and modern kerning', () => {
+		const font = makeFont();
+		font.data._options = { kerningFormat: 'gpos+kern' };
+		font.addKerning({ left: 'A', pairs: { V: -50, W: -40 } });
+		const edited = FontFlux.open(font.export());
+		// A legacy-only difference on an unrelated pair must not be overwritten.
+		edited.tables.kern.subtables[0].pairs[1].value = -35;
+		expect(edited.removeKerning('A', 'V')).toBe(true);
+		const bytes = edited.export();
+		const output = FontFlux.open(bytes);
+		expect(output.getKerning('A', 'V')).toBeUndefined();
+		expect(output.tables.kern.subtables[0].pairs).toEqual([{ left: 2, right: 5, value: -35 }]);
+		expect(adjustment(bytes, 'AV')).toBe(0);
+		expect(adjustment(bytes, 'AW')).toBe(-40);
+	});
+
+	it('deduplicates mixed identifiers in input order and resolves direct edits', () => {
+		const font = makeFont();
+		font.addKerning([
+			{ left: 65, right: 86, value: -10 },
+			{ left: 'A', right: 'V', value: -20 },
+			{ left: 65, right: 86, value: -30 },
+		]);
+		expect(font.kerning).toEqual([{ left: 'A', right: 'V', value: -30 }]);
+		font.kerning.push({ left: 65, right: 'U+0057', value: -40 });
+		expect(adjustment(font.export(), 'AW')).toBe(-40);
+		expect(font.removeKerning('A', 'W')).toBe(true);
+		font.kerning.push({ left: 84, right: 'U+0057', value: -40 });
+		font.removeGlyph('T');
+		expect(font.kerning).toHaveLength(1);
+	});
+});
 
 describe('clearing imported kerning', () => {
 	it('preserves complete positioning records when kerning is unchanged', () => {

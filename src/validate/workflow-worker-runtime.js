@@ -30,8 +30,11 @@ export async function handleQualityWorkerMessage(message, send, loadCore) {
 			return api;
 		});
 		const encodedSource = operation === 'preflight' ? originalSource?.bytes : input;
+		const writesWoff2 = operation === 'preflight' && (options.format
+			? options.format.toLowerCase() === 'woff2'
+			: input._woff?.version === 2);
 		if ((encodedSource?.byteLength >= 4 && new DataView(encodedSource).getUint32(0) === 0x774f4632) ||
-			(operation === 'preflight' && options.format === 'woff2')) {
+			writesWoff2) {
 			if (typeof core.initWoff2 !== 'function') throw new Error('WOFF2 requires public FontFlux.initWoff2().');
 			await run('codec-initialization', () => core.initWoff2());
 		}
