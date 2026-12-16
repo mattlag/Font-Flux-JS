@@ -5,8 +5,13 @@ import { createServer } from 'vite';
 import { FontFlux } from '../src/font_flux.js';
 import { verifyDemoQuality } from './verify-demo-quality.mjs';
 
+// At 60px all fixture advances (600, 900, 950) are whole pixels, even
+// on platforms that round canvas text metrics to the pixel grid.
+const previewSize = 60;
+const unitsPerEm = 1000;
+
 function makeFont(composite = false, advanceWidth = 600) {
-	const font = FontFlux.create({ family: `Demo Test ${advanceWidth}` });
+	const font = FontFlux.create({ family: `Demo Test ${advanceWidth}`, unitsPerEm });
 	font.addGlyph({
 		name: 'A',
 		unicode: 0x41,
@@ -32,14 +37,14 @@ function makeFont(composite = false, advanceWidth = 600) {
 	return FontFlux.open(font.export());
 }
 
-async function measure(page, text = 'A') {
-	return page.evaluate(async (sample) => {
-		await document.fonts.load('48px DemoLoadedFont', sample);
+async function measure(page, text = 'A', expectedAdvance) {
+	const result = await page.evaluate(async ({ sample, font }) => {
+		await document.fonts.load(font, sample);
 		const canvas = document.createElement('canvas');
 		canvas.width = 160;
 		canvas.height = 80;
 		const context = canvas.getContext('2d');
-		context.font = '48px DemoLoadedFont';
+		context.font = font;
 		context.fillText(sample, 10, 60);
 		const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
 		return {
@@ -51,7 +56,15 @@ async function measure(page, text = 'A') {
 					font.status === 'loaded',
 			).length,
 		};
-	}, text);
+	}, { sample: text, font: `${previewSize}px DemoLoadedFont` });
+	if (expectedAdvance !== undefined) {
+		const expectedWidth = expectedAdvance * previewSize / unitsPerEm;
+		assert(
+			Math.abs(result.width - expectedWidth) < 0.1,
+			`Preview "${text}" at ${previewSize}px: expected ${expectedWidth}px, measured ${result.width}px`,
+		);
+	}
+	return result;
 }
 
 async function verifyUnicodeNames(page, url) {
@@ -199,7 +212,7 @@ try {
 						buffer: Buffer.from(font.toJSON()),
 					});
 					await page.locator('.font-name').waitFor();
-					const before = await measure(page);
+					const before = await measure(page, 'A', 600);
 					assert(before.nonblank && before.loaded === 1);
 					await page
 						.getByRole('button', { name: 'Preview', exact: true })
@@ -220,12 +233,12 @@ try {
 								),
 						);
 						assert(Math.abs((await measure(page)).width - before.width) > 0.1);
-						const remaining = await measure(page, '\u03a9');
+						const remaining = await measure(page, '\u03a9', 900);
 						assert(remaining.nonblank && remaining.loaded === 1);
-						assert(Math.abs(remaining.width - 43.2) < 0.1);
 					}
 					const output = await downloadFont(page);
 					assert.equal(output.glyphCount, composite ? font.glyphCount : 2);
+					assert.equal(output.getGlyph(0x3a9)?.advanceWidth, 900);
 					assert.equal(
 						output.glyphs.some((glyph) => glyph.unicode === 0x41),
 						composite,
@@ -280,7 +293,7 @@ try {
 					document.querySelector('.font-chooser')?.value === '1' &&
 					!document.querySelector('.font-chooser')?.disabled,
 			);
-			assert(Math.abs((await measure(page)).width - 45.6) < 0.1);
+			await measure(page, 'A', 950);
 			await removeLatin(page);
 			await page.waitForFunction(
 				() =>
@@ -295,7 +308,7 @@ try {
 					document.querySelector('.font-chooser')?.value === '0' &&
 					!document.querySelector('.font-chooser')?.disabled,
 			);
-			assert(Math.abs((await measure(page)).width - 28.8) < 0.1);
+			await measure(page, 'A', 600);
 			await page.locator('.font-chooser').selectOption('1');
 			await page.waitForFunction(
 				() =>
