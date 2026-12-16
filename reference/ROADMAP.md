@@ -1,6 +1,6 @@
 # Preserve what the user did not edit
 
-**Next: agree on a feature candidate below.** R01-R14 and E01-E05 are complete.
+**Next: scope [F02 - dependency-aware subsetting](#feature-candidates).** R01-R14 and E01-E05 are complete.
 The 14 defects reproduced at `56df983` (2.10.5) have regressions in 2.11.0.
 
 **Done means:** add a failing regression, fix the cause, verify the first emitted
@@ -58,20 +58,17 @@ reject it explicitly before returning bytes.
 ## Feature candidates
 
 These are proposals, not shipped APIs. Agree on scope before implementation.
+IDs retain the original idea numbers; rows are ordered by priority.
 
-1. **Semantic font comparison:** expose E01's meaningful differences, separating
-   intentional edits from collateral changes and ignoring binary layout noise.
-2. **Dependency-aware subsetting:** preview retained glyphs and reasons across
-   composites, layout, color and variation selectors. Report unsupported dependencies.
-3. **Metadata-only editing:** use E02 to rename without interpreting every outline.
-4. **Transactions:** validate a detached group of edits, then commit or discard atomically.
-5. **Variable instancing:** after R01 and E01, compare static outputs to the original
-   at selected coordinates, including metrics and layout.
-6. **Selective loading:** extend E05 to defer tables and glyphs until accessed.
-7. **Geometry tools:** bounds, area, transforms, contour reversal and decomposition.
-8. **Optimization profiles:** show size savings and semantic costs before applying.
-9. **Optional shaping integration:** inspect glyph runs and advances without adding
-   a mandatory runtime dependency.
-10. **CLI:** reuse inspection, comparison and conversion with machine-readable results.
-
-For a larger 3.0 effort, consider subsetting, transactions and selective loading together.
+| ID | Priority | Feature | Scope |
+| --- | --- | --- | --- |
+| F02 | Very high | Dependency-aware subsetting | Keep selected characters and dependencies from composites, layout, color and variation selectors. Preview why glyphs are retained and report unsupported dependencies. |
+| F03 | High | Metadata-only editing | Start with metadata without decoding outlines. Automatically switch to full editing when an action requires it, preserving prior edits without a manual reload or mode change. |
+| F06 | High | Selective loading | Extend E05 to decode tables and glyphs on demand. Consider sharing this machinery with F03. |
+| F05 | Medium-high | Variable font instancing | Generate a static font at selected axis coordinates. Compare outlines, metrics and layout with the original at those coordinates. |
+| F01 | Medium | Support for comparison apps | FFJS works on one font at a time. Keep comparison in the application layer. Review [FontDiff](https://github.com/mattlag/FontDiff) for single-font data or helpers FFJS could expose to make comparisons easier. |
+| F04 | Medium | Transactions | Validate a detached group of edits, then commit or discard the entire group. |
+| F08 | Medium | Optimization profiles | Preview file-size savings and potential changes to font behavior before applying optimizations. |
+| F10 | Medium | Command-line interface | Expose inspection, validation, conversion and repair with machine-readable results. |
+| F07 | Low | Outline geometry tools | Callers can already edit raw glyph outlines. Native helpers for bounds, area, transforms, contour reversal and decomposition are lower priority. |
+| F09 | Low | Optional shaping integration | Inspect positioned glyph runs and advances without adding a mandatory runtime dependency. |
