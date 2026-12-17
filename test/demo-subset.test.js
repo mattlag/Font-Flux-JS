@@ -52,6 +52,54 @@ function context() {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('demo subset transactions', () => {
+	it('removes just a secondary mapping and retains the glyph, its kerning and its dependents', async () => {
+		const font = makeFont(true, true);
+		font.getGlyph('A').unicodes = [0x41, 0x391, 0x1f600];
+		const app = context();
+		await applySubset(font.data, [{ start: 0x390, end: 0x39f, checked: true }], app);
+		expect(confirm).toHaveBeenCalledWith(expect.stringContaining('1 mapping and 0 glyphs'));
+		expect(font.getGlyph('A').unicodes).toEqual([0x41, 0x1f600]);
+		const output = FontFlux.open(font.export());
+		expect(output.getGlyph(0x391)).toBeUndefined();
+		expect(output.getGlyph(0x1f600)).toBe(output.getGlyph('A'));
+		expect(output.getKerning('A', 'B')).toBe(-30);
+		expect(output.getGlyphContours('Aacute')).toEqual(output.getGlyphContours('A'));
+		expect(app.markDirty).toHaveBeenCalledOnce();
+	});
+
+	it('promotes a surviving alias, then deletes the glyph only when its last mappings are removed', async () => {
+		const font = makeFont();
+		const a = font.getGlyph('A');
+		delete a.unicode;
+		a.unicodes = [0x41, 0x391, 0x1f600];
+		const app = context();
+		await applySubset(font.data, ranges, app);
+		expect(font.getGlyph('A')).toMatchObject({ unicode: 0x391, unicodes: [0x391, 0x1f600] });
+		expect(font.getKerning('A', 'B')).toBe(-30);
+		await applySubset(font.data, [
+			{ start: 0x390, end: 0x39f, checked: true },
+			{ start: 0x1f600, end: 0x1f64f, checked: true },
+		], app);
+		expect(confirm).toHaveBeenLastCalledWith(expect.stringContaining('2 mappings and 1 glyph from 2 checked ranges'));
+		expect(font.getGlyph('A')).toBeUndefined();
+		expect(font.kerning).toEqual([]);
+	});
+
+	it('leaves unencoded glyphs alone, including when removing U+0000', async () => {
+		const font = makeFont();
+		font.getGlyph('B').unicode = null;
+		const app = context();
+		const zero = [{ start: 0, end: 0, checked: true }];
+		await applySubset(font.data, zero, app);
+		expect(confirm).not.toHaveBeenCalled();
+		font.getGlyph('A').unicode = 0;
+		font.getGlyph('A').unicodes = [0, 0x41];
+		await applySubset(font.data, zero, app);
+		expect(font.getGlyph('A').unicode).toBe(0x41);
+		expect(font.getGlyph('A').unicodes).toBeUndefined();
+		expect(font.getGlyph('B').unicode).toBeNull();
+	});
+
 	it('exports before committing, retains original tables and collection references', async () => {
 		const font = makeFont();
 		const originalTables = structuredClone(font.tables);
@@ -89,6 +137,7 @@ describe('demo subset transactions', () => {
 
 	it('keeps the font intact if the browser rejects the new preview', async () => {
 		const font = makeFont();
+		font.getGlyph('A').unicodes = [0x41, 0x391];
 		const before = structuredClone(font.data);
 		const app = context();
 		app.refreshPreview.mockRejectedValue(new Error('Font load failed'));

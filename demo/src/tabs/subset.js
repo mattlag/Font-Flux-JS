@@ -4,7 +4,7 @@
  */
 import { FontFlux } from 'font-flux-js';
 import { UNICODE_BLOCKS } from '../unicode-blocks.js';
-import { formatUnicodeLabel } from '../unicode-label.js';
+import { formatUnicodeLabel, glyphCodePoints } from '../unicode-label.js';
 
 export const subsetTab = {
 	id: 'subset',
@@ -14,27 +14,62 @@ export const subsetTab = {
 
 const PREVIEW_PAGE_SIZE = 1000;
 
+function removableCodes(glyph, index) {
+	return index === 0 || glyph.name === '.notdef' ? [] : glyphCodePoints(glyph);
+}
+
+function coveredBlocks(glyphs, ranges = UNICODE_BLOCKS) {
+	const codes = new Set();
+	glyphs.forEach((glyph, index) => {
+		for (const cp of removableCodes(glyph, index)) codes.add(cp);
+	});
+	// Walk only mapped code points, even for large, sparsely covered blocks.
+	const sorted = [...codes].sort((a, b) => a - b);
+	let cursor = 0;
+	const blocks = [];
+	for (const block of ranges) {
+		while (sorted[cursor] < block.start) cursor++;
+		const start = cursor;
+		while (sorted[cursor] <= block.end) cursor++;
+		if (cursor > start) blocks.push({ ...block, codes: sorted.slice(start, cursor) });
+	}
+	return blocks;
+}
+
+function planSubset(glyphs, blocks) {
+	const checked = blocks.filter((block) => block.checked);
+	const edits = new Map();
+	const removedNames = new Set();
+	let mappingCount = 0;
+	let glyphCount = 0;
+	if (checked.length) {
+		const selected = new Set(checked.flatMap((block) => block.codes));
+		glyphs.forEach((glyph, index) => {
+			const codes = removableCodes(glyph, index);
+			if (!codes.some((cp) => selected.has(cp))) return;
+			const remaining = codes.filter((cp) => !selected.has(cp));
+			edits.set(index, remaining);
+			mappingCount += codes.length - remaining.length;
+			if (!remaining.length) {
+				glyphCount++;
+				removedNames.add(glyph.name);
+			}
+		});
+	}
+	return { edits, removedNames, mappingCount, glyphCount, rangeCount: checked.length };
+}
+
+function removalLabel({ mappingCount, glyphCount }) {
+	return `${mappingCount} mapping${mappingCount === 1 ? '' : 's'} and ${glyphCount} glyph${glyphCount === 1 ? '' : 's'}`;
+}
+
 function render(container, fontData, appContext) {
 	const wrap = document.createElement('div');
 	wrap.className = 'subset-tab';
 
-	const coveredCodes = new Set();
-	if (fontData.glyphs) {
-		for (const g of fontData.glyphs) {
-			if (g.unicode !== undefined && g.unicode !== null) {
-				coveredCodes.add(g.unicode);
-			}
-		}
-	}
-
-	// Nothing checked by default
-	const blockData = UNICODE_BLOCKS.map((block) => {
-		let count = 0;
-		for (let cp = block.start; cp <= block.end; cp++) {
-			if (coveredCodes.has(cp)) count++;
-		}
-		return { ...block, count, checked: false };
-	}).filter((b) => b.count > 0);
+	const glyphs = fontData.glyphs ?? [];
+	const blockData = coveredBlocks(glyphs);
+	let plan;
 
 	// ── Apply bar (summary + remove button) — shown first ──
 	const applyBar = document.createElement('div');
@@ -42,6 +77,7 @@ function render(container, fontData, appContext) {
 
 	const summaryEl = document.createElement('div');
 	summaryEl.className = 'subset-summary';
+	summaryEl.setAttribute('aria-live', 'polite');
 
 	const applyBtn = document.createElement('button');
 	let applying = false;
@@ -54,7 +90,7 @@ function render(container, fontData, appContext) {
 		applyBtn.disabled = true;
 		status.style.display = 'none';
 		try {
-			await applySubset(fontData, blockData, appContext);
+			await applySubset(fontData, plan, appContext);
 		} catch (err) {
 			status.textContent = `Subset failed: ${err.message}. Font unchanged.`;
 			status.style.display = '';
@@ -138,7 +174,7 @@ function render(container, fontData, appContext) {
 		const countBtn = document.createElement('button');
 		countBtn.className = 'subset-block-count';
 		countBtn.type = 'button';
-		countBtn.textContent = `${b.count}`;
+		countBtn.textContent = `${b.codes.length}`;
 		countBtn.title = `Preview ${b.name}`;
 		const blockIdx = bi;
 		countBtn.addEventListener('click', (e) => {
@@ -176,7 +212,7 @@ function render(container, fontData, appContext) {
 	for (let i = 0; i < blockData.length; i++) {
 		const opt = document.createElement('option');
 		opt.value = String(i);
-		opt.textContent = `${blockData[i].name} (${blockData[i].count})`;
+		opt.textContent = `${blockData[i].name} (${blockData[i].codes.length})`;
 		previewSelect.appendChild(opt);
 	}
 
@@ -216,27 +252,20 @@ function render(container, fontData, appContext) {
 		if (!currentPreviewBlock) return;
 		previewBody.classList.add('has-content');
 
-		const glyphs = [];
-		for (
-			let cp = currentPreviewBlock.start;
-			cp <= currentPreviewBlock.end;
-			cp++
-		) {
-			if (coveredCodes.has(cp)) glyphs.push(cp);
-		}
+		const codes = currentPreviewBlock.codes;
 
 		const totalPages = Math.max(
 			1,
-			Math.ceil(glyphs.length / PREVIEW_PAGE_SIZE),
+			Math.ceil(codes.length / PREVIEW_PAGE_SIZE),
 		);
 		if (currentPage >= totalPages) currentPage = totalPages - 1;
 		if (currentPage < 0) currentPage = 0;
 
 		const start = currentPage * PREVIEW_PAGE_SIZE;
-		const pageGlyphs = glyphs.slice(start, start + PREVIEW_PAGE_SIZE);
+		const pageCodes = codes.slice(start, start + PREVIEW_PAGE_SIZE);
 
 		previewGrid.innerHTML = '';
-		for (const cp of pageGlyphs) {
+		for (const cp of pageCodes) {
 			const cell = document.createElement('div');
 			cell.className = 'subset-preview-cell';
 			cell.title = formatUnicodeLabel(cp);
@@ -285,50 +314,28 @@ function render(container, fontData, appContext) {
 	container.appendChild(wrap);
 
 	function updateSummary() {
-		const checkedBlocks = blockData.filter((b) => b.checked);
-		const removeCount = (fontData.glyphs || []).filter(
-			(glyph, index) =>
-				index > 0 &&
-				glyph.name !== '.notdef' &&
-				checkedBlocks.some(
-					(block) => glyph.unicode >= block.start && glyph.unicode <= block.end,
-				),
-		).length;
-		const total = fontData.glyphs?.length ?? 0;
-		const remaining = total - removeCount;
-
-		summaryEl.innerHTML =
-			checkedBlocks.length === 0
-				? `All <strong>${total}</strong> glyphs included`
-				: `<strong>${removeCount}</strong> glyphs to remove · <strong>${remaining}</strong> will remain`;
-
-		applyBtn.disabled = applying || removeCount === 0;
+		plan = planSubset(glyphs, blockData);
+		const remaining = glyphs.length - plan.glyphCount;
+		summaryEl.textContent = plan.mappingCount
+			? `Remove ${removalLabel(plan)} · ${remaining} glyph${remaining === 1 ? '' : 's'} will remain`
+			: `All ${glyphs.length} glyphs included`;
+		applyBtn.disabled = applying || !plan.mappingCount;
 	}
 
 	updateSummary();
 }
 
-export async function applySubset(fontData, blockData, appContext) {
-	const checked = blockData.filter((b) => b.checked);
-	if (checked.length === 0) return;
-
-	const removeCodes = new Set();
-	for (const b of checked) {
-		for (let cp = b.start; cp <= b.end; cp++) {
-			removeCodes.add(cp);
-		}
+export async function applySubset(fontData, selection, appContext) {
+	let plan = selection;
+	if (Array.isArray(selection)) {
+		const ranges = selection.filter((block) => block.checked).sort((a, b) => a.start - b.start);
+		plan = planSubset(fontData.glyphs, coveredBlocks(fontData.glyphs, ranges));
 	}
-
-	const removed = (fontData.glyphs || []).filter(
-		(glyph, index) =>
-			index > 0 && glyph.name !== '.notdef' && removeCodes.has(glyph.unicode),
-	);
-	const removeCount = removed.length;
-
-	if (removeCount === 0) return;
+	const { edits, removedNames, mappingCount, rangeCount } = plan;
+	if (!mappingCount) return;
 
 	const ok = confirm(
-		`Remove ${removeCount} glyph${removeCount > 1 ? 's' : ''} from ${checked.length} checked range${checked.length > 1 ? 's' : ''}?\n\nThis modifies the font data in memory.`,
+		`Remove ${removalLabel(plan)} from ${rangeCount} checked range${rangeCount === 1 ? '' : 's'}?\n\nGlyphs with mappings outside these ranges are kept. This modifies the font data in memory.`,
 	);
 	if (!ok) return;
 
@@ -343,13 +350,15 @@ export async function applySubset(fontData, blockData, appContext) {
 			),
 		),
 	);
-	const removedNames = new Set(removed.map((glyph) => glyph.name));
-	candidate.data.glyphs = candidate.glyphs.filter(
-		(glyph, index) =>
-			index === 0 ||
-			glyph.name === '.notdef' ||
-			!removeCodes.has(glyph.unicode),
-	);
+	candidate.data.glyphs = candidate.glyphs.filter((glyph, index) => {
+		const remaining = edits.get(index);
+		if (!remaining) return true;
+		if (!remaining.length) return false;
+		glyph.unicode = remaining[0];
+		if (remaining.length > 1) glyph.unicodes = remaining;
+		else delete glyph.unicodes;
+		return true;
+	});
 	if (candidate.data.kerning) {
 		candidate.data.kerning = candidate.data.kerning.filter(
 			(pair) => !removedNames.has(pair.left) && !removedNames.has(pair.right),

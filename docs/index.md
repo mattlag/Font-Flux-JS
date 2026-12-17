@@ -107,11 +107,16 @@ bytes instead of a drawn outline. Kerning shows individual pairs and class
 rules separately. A class example uses the first member on each side and
 shows the effective adjustment, including any individual override of zero.
 
+Subset counts Unicode mappings separately from glyphs. Removing a range
+deletes only the selected mappings. If a glyph still has another mapping,
+it stays in the font and the first surviving mapping becomes primary.
+Unencoded glyphs and `.notdef` are not selected by range.
+
 The demo validates and exports a detached subset candidate, loads its preview,
 then commits the glyph changes. Failed validation, export, or preview loading
-leaves the source unchanged. It preserves the original tables and refreshes
-cached glyph views after successful edits; this does not make arbitrary
-subsetting supported by the library.
+leaves the source unchanged. The demo does not automatically resolve dependencies:
+for example, removing the last mapping of a required composite component can
+cause the edit to be rejected.
 
 PR CI runs the CJK checks in a dedicated job; release CI also blocks publication on consumer, CJK, unit, lint, library, demo, and documentation gates.
 

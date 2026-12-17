@@ -2285,6 +2285,7 @@ pre.data-string-long.data-expanded {
 
 .subset-apply-bar {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
 	gap: 12px;
 	padding: 12px 16px;
@@ -2294,7 +2295,7 @@ pre.data-string-long.data-expanded {
 }
 
 .subset-apply-bar .subset-summary {
-	flex: 1;
+	flex: 1 1 240px;
 	font-size: 0.85rem;
 	color: var(--text-secondary);
 }
@@ -2332,6 +2333,7 @@ pre.data-string-long.data-expanded {
 
 .subset-preview-header {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
 	gap: 12px;
 	padding: 12px 16px;
@@ -2344,6 +2346,7 @@ pre.data-string-long.data-expanded {
 }
 
 .subset-preview-select {
+	max-width: 100%;
 	padding: 4px 8px;
 	border: 1px solid var(--border);
 	border-radius: var(--radius);

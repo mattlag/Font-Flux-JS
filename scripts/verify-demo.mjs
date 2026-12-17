@@ -248,6 +248,53 @@ async function removeLatin(page) {
 		.click();
 }
 
+async function verifyAliasSubset(page, url) {
+	const font = makeFont();
+	font.getGlyph('A').unicodes = [0x41, 0x391];
+	font.getGlyph('Omega').unicodes = [0x3a9, 0x2126];
+	font.addGlyph({ name: 'unencoded.alt', advanceWidth: 500 });
+	await page.goto(url);
+	await page.locator('input[type="file"]').setInputFiles({
+		name: 'aliases.ttf',
+		mimeType: 'font/ttf',
+		buffer: Buffer.from(font.export()),
+	});
+	await page.getByRole('button', { name: 'Subset', exact: true }).click();
+	const block = (name) => page.locator('.subset-block').filter({ hasText: name });
+	const summary = page.locator('.subset-summary');
+	const remove = page.getByRole('button', { name: 'Remove Checked Ranges' });
+	const codes = page.locator('.subset-preview-code');
+	const greek = block('Greek and Coptic');
+	assert.equal(await greek.locator('button').textContent(), '2');
+	await greek.locator('button').click();
+	assert.deepEqual(await codes.allTextContents(), ['0391', '03A9']);
+	for (const [name, label, remaining] of [
+		['Letterlike Symbols', '1 mapping and 0 glyphs', 5],
+		['Basic Latin', '2 mappings and 1 glyph', 4],
+	]) {
+		const row = block(name);
+		await row.locator('input').check();
+		assert.equal(await summary.textContent(), `Remove ${label} · ${remaining} glyphs will remain`);
+		assert(await remove.isEnabled());
+		assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+		const confirmation = page.waitForEvent('dialog');
+		await remove.click();
+		assert((await confirmation).message().startsWith(`Remove ${label} from 1 checked range?`));
+		await row.waitFor({ state: 'detached' });
+		assert.equal(await summary.textContent(), `All ${remaining} glyphs included`);
+	}
+	assert((await measure(page, '\u0391', 600)).nonblank);
+	assert((await measure(page, '\u03a9', 900)).nonblank);
+	const output = await downloadFont(page);
+	assert.equal(output.glyphCount, 4);
+	assert.equal(output.getGlyph(0x41), undefined);
+	assert.equal(output.getGlyph(0x20), undefined);
+	assert.equal(output.getGlyph(0x2126), undefined);
+	assert.equal(output.getGlyph(0x391)?.name, 'A');
+	assert.equal(output.getGlyph(0x3a9)?.name, 'Omega');
+	assert.equal(output.getGlyph('unencoded.alt')?.advanceWidth, 500);
+}
+
 async function downloadFont(page) {
 	await page.getByRole('button', { name: 'Export Font', exact: true }).click();
 	await page.locator('.btn-validate').click();
@@ -366,6 +413,8 @@ try {
 			page.on('dialog', (dialog) => dialog.accept());
 			await verifyUnicodeNames(page, url);
 			console.log(`${engine} Unicode preview names and unnamed code points: passed`);
+			await verifyAliasSubset(page, url);
+			console.log(`${engine} alias-only and mixed subset counts, preview and downloaded mappings: passed`);
 			await verifyPreview(page, url);
 			console.log(`${engine} paged glyphs, aliases, composite ligatures and effective kerning: passed`);
 			await page.goto(url);
