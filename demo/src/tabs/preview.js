@@ -1,8 +1,9 @@
 /**
  * Preview tab — live text preview and glyph outline grid.
  */
-import { drawGlyphTile } from '../components/glyph-tile.js';
-import { formatUnicodeLabel } from '../unicode-label.js';
+import { createGlyphTile, drawGlyphTile } from '../components/glyph-tile.js';
+import { filterGlyphs, kerningSummary, previewGlyph } from '../preview-data.js';
+import { formatUnicodeLabel, glyphCodePoints } from '../unicode-label.js';
 import { getUnicodeName } from '../unicode_definitions/index.js';
 
 export const previewTab = {
@@ -11,7 +12,7 @@ export const previewTab = {
 	render,
 };
 
-function render(container, fontData) {
+function render(container, font) {
 	const wrap = document.createElement('div');
 	wrap.className = 'overview preview-tab';
 
@@ -27,17 +28,17 @@ function render(container, fontData) {
 		{
 			id: 'characters',
 			label: 'Characters',
-			render: () => [buildPreviewSection(fontData), buildGlyphSample(fontData)],
+			render: () => [buildPreviewSection(font.data), buildGlyphSample(font)],
 		},
 		{
 			id: 'ligatures',
 			label: 'Ligatures',
-			render: () => [buildLigaturePreview(fontData)],
+			render: () => [buildLigaturePreview(font)],
 		},
 		{
 			id: 'kerning',
 			label: 'Kerning',
-			render: () => [buildKerningPreview(fontData)],
+			render: () => [buildKerningPreview(font)],
 		},
 	];
 
@@ -132,137 +133,83 @@ function buildPreviewSection(fontData) {
 
 // ─── Glyph Outlines Grid ───────────────────────────────────────────────────
 
-function buildGlyphSample(fontData) {
-	const glyphs = fontData.glyphs || [];
-	const PAGE_SIZE = 100;
-
-	// Collect up to 1000 glyphs that have contours
-	const drawn = [];
-	for (const glyph of glyphs) {
-		if (drawn.length >= 1000) break;
-		if (!glyph.contours || glyph.contours.length === 0) continue;
-		drawn.push(glyph);
+function buildGlyphSample(font) {
+	const { glyphs, data: fontData, format } = font;
+	const isCFF2 = format === 'cff2';
+	const section = makeSection('Glyph Outlines');
+	const heading = section.querySelector('h2');
+	heading.setAttribute('aria-live', 'polite');
+	const controls = document.createElement('div');
+	controls.className = 'preview-filters';
+	const search = document.createElement('input');
+	search.type = 'search';
+	search.placeholder = 'Name, character or U+0041';
+	search.setAttribute('aria-label', 'Search glyphs');
+	const filter = document.createElement('select');
+	filter.setAttribute('aria-label', 'Filter glyphs');
+	filter.add(new Option('All glyphs', 'all'));
+	if (!isCFF2) {
+		filter.add(new Option('Simple outlines', 'simple'));
+		filter.add(new Option('Composite outlines', 'composite'));
+		filter.add(new Option('Empty outlines', 'empty'));
 	}
-
-	const section = makeSection(
-		`Glyph Outlines (${drawn.length} of ${glyphs.length})`,
-	);
-
-	if (drawn.length === 0) {
-		const msg = document.createElement('p');
-		msg.style.cssText =
-			'padding: 16px 20px; color: var(--text-tertiary); font-size: 0.85rem;';
-		msg.textContent = 'No outline data available for any glyphs in this font.';
-		section.appendChild(msg);
-		return section;
-	}
-
-	// Detail panel container (shown when a glyph is clicked)
-	const detailPanel = document.createElement('div');
-	detailPanel.className = 'glyph-detail-panel';
-	detailPanel.hidden = true;
-	section.appendChild(detailPanel);
-
+	filter.add(new Option('Unencoded', 'unencoded'));
+	filter.add(new Option('Multiple mappings', 'aliases'));
+	controls.append(search, filter);
+	section.appendChild(controls);
+	if (isCFF2) section.appendChild(makeEmptyMessage(
+		'CFF2 outlines are stored as variable CharStrings. Select a glyph to inspect its data; the grid does not draw CFF2 outlines.',
+	));
+	const detailPanel = makeDetailPanel(section);
 	const grid = document.createElement('div');
 	grid.className = 'glyph-grid';
-	section.appendChild(grid);
-
 	const paging = document.createElement('div');
 	paging.className = 'glyph-paging';
-	section.appendChild(paging);
+	const empty = makeEmptyMessage('No matching glyphs.');
+	section.append(empty, grid, paging);
 
-	let currentPage = 0;
-	const totalPages = Math.ceil(drawn.length / PAGE_SIZE);
-
-	function renderPage() {
-		grid.innerHTML = '';
-		const start = currentPage * PAGE_SIZE;
-		const pageGlyphs = drawn.slice(start, start + PAGE_SIZE);
-
-		for (const glyph of pageGlyphs) {
-			const cell = document.createElement('div');
-			cell.className = 'glyph-cell';
-
-			const canvas = document.createElement('canvas');
-			canvas.className = 'glyph-thumb';
-			drawGlyphTile(canvas, { glyph, fontData, size: 56 });
-
-			const label = document.createElement('div');
-			label.className = 'glyph-label';
-			const name = glyph.name || '';
-			const uni = glyph.unicode != null
-				? `U+${glyph.unicode.toString(16).toUpperCase().padStart(4, '0')}`
-				: '';
-			label.textContent = name || uni || '-';
-			cell.title = [name, formatUnicodeLabel(glyph.unicode)]
-				.filter(Boolean).join(' · ');
-
-			cell.addEventListener('click', () => {
-				showGlyphDetail(detailPanel, glyph, fontData);
-				detailPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-			});
-
-			cell.append(canvas, label);
-			grid.appendChild(cell);
+	function renderCell(source) {
+		const glyph = previewGlyph(font, source);
+		const cell = document.createElement('button');
+		cell.type = 'button';
+		cell.className = 'glyph-cell';
+		if (glyph.contours?.length) {
+			cell.appendChild(createGlyphTile({ glyph, fontData }));
+		} else {
+			const placeholder = document.createElement('span');
+			placeholder.className = 'glyph-placeholder';
+			placeholder.textContent = glyph.previewError ? 'Error' : isCFF2 ? 'CFF2' : 'Empty';
+			cell.appendChild(placeholder);
 		}
-
-		renderPaging();
+		const codes = glyphCodePoints(glyph).map(formatUnicodeLabel);
+		const label = document.createElement('span');
+		label.className = 'glyph-label';
+		label.textContent = glyph.name || codes[0] || '-';
+		cell.title = [glyph.name, ...codes, glyph.previewError].filter(Boolean).join(' · ');
+		cell.appendChild(label);
+		cell.addEventListener('click', () => {
+			showGlyphDetail(detailPanel, glyph, fontData, format, glyphs.indexOf(source));
+		});
+		return cell;
 	}
 
-	function renderPaging() {
-		paging.innerHTML = '';
-		if (totalPages <= 1) return;
-
-		const prevBtn = document.createElement('button');
-		prevBtn.className = 'glyph-page-btn';
-		prevBtn.textContent = '← Prev';
-		prevBtn.disabled = currentPage === 0;
-		prevBtn.addEventListener('click', () => {
-			currentPage--;
-			renderPage();
-			grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
-		});
-
-		const pageInfo = document.createElement('span');
-		pageInfo.className = 'glyph-page-info';
-		pageInfo.textContent = `Page ${currentPage + 1} of ${totalPages}`;
-
-		const nextBtn = document.createElement('button');
-		nextBtn.className = 'glyph-page-btn';
-		nextBtn.textContent = 'Next →';
-		nextBtn.disabled = currentPage === totalPages - 1;
-		nextBtn.addEventListener('click', () => {
-			currentPage++;
-			renderPage();
-			grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
-		});
-
-		paging.append(prevBtn, pageInfo, nextBtn);
+	function refresh() {
+		const matches = filterGlyphs(glyphs, search.value, filter.value, isCFF2);
+		heading.textContent = `Glyph Outlines (${matches.length} of ${glyphs.length})`;
+		empty.hidden = matches.length !== 0;
+		buildPagedGrid(matches, grid, paging, renderCell, detailPanel);
 	}
 
-	renderPage();
+	search.addEventListener('input', refresh);
+	filter.addEventListener('change', refresh);
+	refresh();
 	return section;
 }
 
 // ─── Glyph Detail Panel ─────────────────────────────────────────────────────
 
-function showGlyphDetail(panel, glyph, fontData) {
-	panel.hidden = false;
-	panel.innerHTML = '';
-
-	// Close button
-	const close = document.createElement('button');
-	close.className = 'glyph-detail-close';
-	close.textContent = '×';
-	close.title = 'Close';
-	close.addEventListener('click', () => {
-		panel.hidden = true;
-	});
-	panel.appendChild(close);
-
-	// Layout: left (large canvas) + right (data)
-	const layout = document.createElement('div');
-	layout.className = 'glyph-detail-layout';
+function showGlyphDetail(panel, glyph, fontData, format, index) {
+	const layout = openDetailPanel(panel);
 
 	// --- Left: large preview ---
 	const canvasWrap = document.createElement('div');
@@ -285,7 +232,7 @@ function showGlyphDetail(panel, glyph, fontData) {
 	boundsToggle.append(boundsCheckbox, boundsLabel);
 	canvasWrap.appendChild(boundsToggle);
 
-	layout.appendChild(canvasWrap);
+	if (glyph.contours?.length) layout.appendChild(canvasWrap);
 
 	// --- Right: data ---
 	const data = document.createElement('div');
@@ -293,32 +240,32 @@ function showGlyphDetail(panel, glyph, fontData) {
 
 	// Identity
 	const name = glyph.name || '(unnamed)';
-	const uni = glyph.unicode != null
-		? `U+${glyph.unicode.toString(16).toUpperCase().padStart(4, '0')}`
-		: null;
-	const char = glyph.unicode != null ? String.fromCodePoint(glyph.unicode) : null;
+	const [primary, ...aliases] = glyphCodePoints(glyph);
 
 	const title = document.createElement('h3');
 	title.className = 'glyph-detail-title';
 	title.textContent = name;
-	if (uni) {
+	data.appendChild(title);
+	if (primary != null) {
 		const uniSpan = document.createElement('span');
 		uniSpan.className = 'glyph-detail-unicode';
-		uniSpan.textContent = ` ${uni}`;
-		if (char) uniSpan.textContent += ` "${char}"`;
+		uniSpan.textContent = ` U+${primary.toString(16).toUpperCase().padStart(4, '0')} "${String.fromCodePoint(primary)}"`;
 		title.appendChild(uniSpan);
-	}
-	data.appendChild(title);
-
-	if (uni) {
 		const unicodeName = document.createElement('p');
 		unicodeName.className = 'glyph-detail-unicode-name';
-		unicodeName.textContent = `Unicode name: ${getUnicodeName(glyph.unicode) ?? 'No standard Unicode name'}`;
+		unicodeName.textContent = `Unicode name: ${getUnicodeName(primary) ?? 'No standard Unicode name'}`;
 		data.appendChild(unicodeName);
 	}
+	if (aliases.length) {
+		const mappings = document.createElement('p');
+		mappings.className = 'glyph-detail-unicode-name';
+		mappings.textContent = `Aliases: ${aliases.map(formatUnicodeLabel).join(' · ')}`;
+		data.appendChild(mappings);
+	}
+	if (glyph.previewError) data.appendChild(makeEmptyMessage(`Cannot draw composite: ${glyph.previewError}`));
 
 	// Metrics
-	const metrics = [];
+	const metrics = [['Glyph index', index]];
 	if (glyph.advanceWidth != null)
 		metrics.push(['Advance Width', glyph.advanceWidth]);
 	if (glyph.leftSideBearing != null)
@@ -329,30 +276,20 @@ function showGlyphDetail(panel, glyph, fontData) {
 		metrics.push(['Top Side Bearing', glyph.topSideBearing]);
 
 	// Outline info
-	const isCFF = glyph.contours?.[0]?.[0]?.type;
-	const contourCount = glyph.contours?.length || 0;
-	let pointCount = 0;
-	if (glyph.contours) {
-		for (const c of glyph.contours) pointCount += c.length;
+	if (glyph.components?.length) {
+		metrics.push(['Components', glyph.components.map((component) =>
+			fontData.glyphs[component.glyphIndex]?.name ?? component.glyphName ?? `GID ${component.glyphIndex}`,
+		).join(', ')]);
 	}
-	metrics.push(['Contours', contourCount]);
-	metrics.push(['Points / Commands', pointCount]);
-	metrics.push([
-		'Outline Format',
-		isCFF ? 'CFF (Cubic Bézier)' : 'TrueType (Quadratic)',
-	]);
-
-	if (metrics.length) {
-		const grid = document.createElement('div');
-		grid.className = 'glyph-detail-metrics';
-		for (const [label, value] of metrics) {
-			const row = document.createElement('div');
-			row.className = 'glyph-detail-metric';
-			row.innerHTML = `<span class="gdm-label">${esc(label)}</span><span class="gdm-value">${esc(String(value))}</span>`;
-			grid.appendChild(row);
-		}
-		data.appendChild(grid);
+	metrics.push(['Outline Format', format === 'cff2' ? 'CFF2 (not projected)'
+		: glyph.components?.length ? 'TrueType (Composite)'
+		: !glyph.contours?.length ? 'Empty'
+		: glyph.contours[0][0]?.type ? 'CFF (Cubic Bézier)' : 'TrueType (Quadratic)']);
+	if (glyph.contours?.length) {
+		metrics.push(['Contours', glyph.contours.length]);
+		metrics.push(['Points / Commands', glyph.contours.reduce((count, contour) => count + contour.length, 0)]);
 	}
+	data.appendChild(makeMetricGrid(metrics));
 
 	// CFF Disassembly
 	if (glyph.charStringDisassembly) {
@@ -373,7 +310,7 @@ function showGlyphDetail(panel, glyph, fontData) {
 		const section = document.createElement('div');
 		section.className = 'glyph-detail-section';
 		const h4 = document.createElement('h4');
-		h4.textContent = 'Contour Data';
+		h4.textContent = glyph.components?.length ? 'Resolved Contour Data' : 'Contour Data';
 		section.appendChild(h4);
 		const pre = document.createElement('pre');
 		pre.className = 'glyph-detail-code';
@@ -383,7 +320,8 @@ function showGlyphDetail(panel, glyph, fontData) {
 	}
 
 	// Raw charString bytes (collapsed by default)
-	if (glyph.charString) {
+	const bytes = glyph.charString ?? fontData.tables?.CFF2?.charStrings?.[index];
+	if (bytes) {
 		const section = document.createElement('div');
 		section.className = 'glyph-detail-section';
 		const toggle = document.createElement('h4');
@@ -391,7 +329,7 @@ function showGlyphDetail(panel, glyph, fontData) {
 		toggle.textContent = '▶ Raw CharString Bytes';
 		const pre = document.createElement('pre');
 		pre.className = 'glyph-detail-code glyph-detail-collapsed';
-		pre.textContent = formatBytes(glyph.charString);
+		pre.textContent = formatBytes(bytes);
 		toggle.addEventListener('click', () => {
 			const collapsed = pre.classList.toggle('glyph-detail-collapsed');
 			toggle.textContent = (collapsed ? '▶' : '▼') + ' Raw CharString Bytes';
@@ -401,12 +339,13 @@ function showGlyphDetail(panel, glyph, fontData) {
 	}
 
 	layout.appendChild(data);
-	panel.appendChild(layout);
+	panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
 // ─── Ligatures ──────────────────────────────────────────────────────────────
 
-function buildLigaturePreview(fontData) {
+function buildLigaturePreview(font) {
+	const fontData = font.data;
 	const ligatures = (fontData.substitutions || []).filter(
 		(substitution) => substitution.type === 'ligature',
 	);
@@ -418,7 +357,6 @@ function buildLigaturePreview(fontData) {
 		return section;
 	}
 
-	const glyphsByName = makeGlyphMap(fontData.glyphs);
 	const detailPanel = makeDetailPanel(section);
 	const grid = document.createElement('div');
 	grid.className = 'glyph-grid preview-rule-grid';
@@ -427,16 +365,15 @@ function buildLigaturePreview(fontData) {
 	section.append(grid, paging);
 
 	buildPagedGrid(ligatures, grid, paging, (ligature) => {
-		const resultGlyph = glyphsByName.get(ligature.ligature);
+		const resultGlyph = previewGlyph(font, font.getGlyph(ligature.ligature));
 		const cell = makeRuleCell();
 		if (resultGlyph?.contours?.length) {
-			const canvas = document.createElement('canvas');
-			canvas.className = 'glyph-thumb';
-			drawGlyphTile(canvas, { glyph: resultGlyph, fontData, size: 64 });
-			cell.appendChild(canvas);
+			cell.appendChild(createGlyphTile({ glyph: resultGlyph, fontData, size: 64 }));
+		} else if (resultGlyph?.previewError) {
+			cell.appendChild(makeEmptyMessage(resultGlyph.previewError));
 		} else {
 			cell.appendChild(
-				makeFontSpecimen(glyphNamesToText(ligature.components, glyphsByName)),
+				makeFontSpecimen(glyphNamesToText(ligature.components, font)),
 			);
 		}
 		cell.appendChild(
@@ -444,27 +381,13 @@ function buildLigaturePreview(fontData) {
 				`${ligature.components.join(' + ')} → ${ligature.ligature}`,
 			),
 		);
-		cell.addEventListener('click', () => {
-			showLigatureDetail(
-				detailPanel,
-				ligature,
-				resultGlyph,
-				fontData,
-				glyphsByName,
-			);
-		});
+		cell.addEventListener('click', () => showLigatureDetail(detailPanel, ligature, resultGlyph, font));
 		return cell;
-	});
+	}, detailPanel);
 	return section;
 }
 
-function showLigatureDetail(
-	panel,
-	ligature,
-	resultGlyph,
-	fontData,
-	glyphsByName,
-) {
+function showLigatureDetail(panel, ligature, resultGlyph, font) {
 	const layout = openDetailPanel(panel);
 	const preview = document.createElement('div');
 	preview.className = 'glyph-detail-canvas-wrap rule-detail-preview';
@@ -472,15 +395,17 @@ function showLigatureDetail(
 		const canvas = document.createElement('canvas');
 		drawGlyphTile(canvas, {
 			glyph: resultGlyph,
-			fontData,
+			fontData: font.data,
 			size: 224,
 			showBounds: true,
 		});
 		preview.appendChild(canvas);
+	} else if (resultGlyph?.previewError) {
+		preview.appendChild(makeEmptyMessage(resultGlyph.previewError));
 	} else {
 		preview.appendChild(
 			makeFontSpecimen(
-				glyphNamesToText(ligature.components, glyphsByName),
+				glyphNamesToText(ligature.components, font),
 				true,
 			),
 		);
@@ -507,17 +432,27 @@ function showLigatureDetail(
 
 // ─── Kerning ────────────────────────────────────────────────────────────────
 
-function buildKerningPreview(fontData) {
-	const entries = collectKerningEntries(fontData);
-	const section = makeSection(`Kerning Pairs (${entries.length})`);
-	if (entries.length === 0) {
+function buildKerningPreview(font) {
+	const { pairs, groups, ruleCount } = kerningSummary(font.data);
+	const section = makeSection('Kerning');
+	if (!pairs.length && !ruleCount) {
 		section.appendChild(
 			makeEmptyMessage('No kerning pairs are defined in this font.'),
 		);
 		return section;
 	}
 
-	const glyphsByName = makeGlyphMap(fontData.glyphs);
+	const controls = document.createElement('div');
+	controls.className = 'preview-filters';
+	const source = document.createElement('select');
+	source.setAttribute('aria-label', 'Kerning source');
+	source.add(new Option(`Individual pairs (${pairs.length.toLocaleString()})`, 'pair'));
+	source.add(new Option(`Class rules (${ruleCount.toLocaleString()})`, 'class'));
+	source.options[0].disabled = !pairs.length;
+	source.options[1].disabled = !ruleCount;
+	source.value = pairs.length ? 'pair' : 'class';
+	controls.appendChild(source);
+	section.appendChild(controls);
 	const detailPanel = makeDetailPanel(section);
 	const grid = document.createElement('div');
 	grid.className = 'glyph-grid preview-rule-grid kerning-grid';
@@ -525,48 +460,42 @@ function buildKerningPreview(fontData) {
 	paging.className = 'glyph-paging';
 	section.append(grid, paging);
 
-	buildPagedGrid(entries, grid, paging, (entry) => {
+	function renderCell(entry) {
 		const cell = makeRuleCell();
-		const text = glyphNamesToText(
-			[entry.displayLeft, entry.displayRight],
-			glyphsByName,
-		);
+		const left = entry.leftMembers ? entry.leftMembers[0] : entry.left;
+		const right = entry.rightMembers ? entry.rightMembers[0] : entry.right;
+		const text = glyphNamesToText([left, right], font);
+		const effective = left == null || right == null ? undefined : font.getKerning(left, right);
 		cell.append(
 			makeFontSpecimen(text),
 			makeRuleLabel(`${entry.left} · ${entry.right}`),
-			makeAdjustmentLabel(entry.value),
+			makeAdjustmentLabel(effective),
 		);
+		if (effective !== entry.value)
+			cell.appendChild(makeRuleLabel(`${entry.leftMembers ? 'Class' : 'Declared'}: ${entry.value}`));
 		cell.addEventListener('click', () =>
-			showKerningDetail(detailPanel, entry, glyphsByName),
+			showKerningDetail(detailPanel, entry, text, left, right, effective),
 		);
 		return cell;
-	});
+	}
+
+	function refresh() {
+		const items = source.value === 'class' ? collectClassRules(groups) : pairs;
+		buildPagedGrid(items, grid, paging, renderCell, detailPanel);
+	}
+	source.addEventListener('change', refresh);
+	refresh();
 	return section;
 }
 
-function collectKerningEntries(fontData) {
-	const entries = (fontData.kerning || []).map((pair) => ({
-		...pair,
-		displayLeft: pair.left,
-		displayRight: pair.right,
-		kind: 'Individual pair',
-	}));
-	const groups = Array.isArray(fontData.kerningClasses)
-		? fontData.kerningClasses
-		: fontData.kerningClasses
-			? [fontData.kerningClasses]
-			: [];
+function collectClassRules(groups) {
+	const entries = [];
 	for (const group of groups) {
 		for (const pair of group.pairs || []) {
-			const left = resolveKerningSide(pair.left, group.leftClasses);
-			const right = resolveKerningSide(pair.right, group.rightClasses);
 			entries.push({
 				...pair,
-				displayLeft: left.members[0] || pair.left,
-				displayRight: right.members[0] || pair.right,
-				leftMembers: left.members,
-				rightMembers: right.members,
-				kind: 'Class pair',
+				leftMembers: resolveKerningSide(pair.left, group.leftClasses),
+				rightMembers: resolveKerningSide(pair.right, group.rightClasses),
 			});
 		}
 	}
@@ -574,25 +503,22 @@ function collectKerningEntries(fontData) {
 }
 
 function resolveKerningSide(reference, classes = {}) {
-	if (!reference?.startsWith('@')) return { members: [reference] };
-	return { members: classes[reference.slice(1)] || [] };
+	if (typeof reference !== 'string' || !reference.startsWith('@')) return [reference];
+	return classes[reference.slice(1)] ?? [];
 }
 
-function showKerningDetail(panel, entry, glyphsByName) {
+function showKerningDetail(panel, entry, text, left, right, effective) {
 	const layout = openDetailPanel(panel);
 	const preview = document.createElement('div');
 	preview.className = 'glyph-detail-canvas-wrap kerning-detail-preview';
-	const text = glyphNamesToText(
-		[entry.displayLeft, entry.displayRight],
-		glyphsByName,
-	);
 	const unkerned = makeFontSpecimen(text, true);
 	unkerned.style.fontKerning = 'none';
 	unkerned.dataset.label = 'Unkerned';
 	const kerned = makeFontSpecimen(text, true);
 	kerned.style.fontKerning = 'normal';
 	kerned.dataset.label = 'Kerned';
-	preview.append(unkerned, kerned);
+	if (text) preview.append(unkerned, kerned);
+	else preview.appendChild(makeEmptyMessage('This pair has no complete Unicode text sample.'));
 	layout.appendChild(preview);
 
 	const data = document.createElement('div');
@@ -601,9 +527,9 @@ function showKerningDetail(panel, entry, glyphsByName) {
 	title.className = 'glyph-detail-title';
 	title.textContent = `${entry.left} · ${entry.right}`;
 	const metrics = [
-		['Adjustment', `${entry.value} font units`],
-		['Source', entry.kind],
-		['Preview glyphs', `${entry.displayLeft} + ${entry.displayRight}`],
+		[entry.leftMembers ? 'Class rule' : 'Individual pair', `${entry.value} font units`],
+		['Effective pair', effective == null ? 'Unavailable' : `${effective} font units`],
+		['Preview glyphs', `${left ?? '-'} + ${right ?? '-'}`],
 	];
 	if (entry.leftMembers)
 		metrics.push(['Left class members', entry.leftMembers.join(', ') || '-']);
@@ -615,11 +541,13 @@ function showKerningDetail(panel, entry, glyphsByName) {
 
 // ─── Shared Preview Helpers ─────────────────────────────────────────────────
 
-function buildPagedGrid(items, grid, paging, renderCell) {
+function buildPagedGrid(items, grid, paging, renderCell, detailPanel) {
 	const pageSize = 100;
 	let currentPage = 0;
 	const totalPages = Math.ceil(items.length / pageSize);
 	function renderPage() {
+		detailPanel.hidden = true;
+		detailPanel.replaceChildren();
 		grid.replaceChildren();
 		const start = currentPage * pageSize;
 		for (const item of items.slice(start, start + pageSize))
@@ -629,6 +557,7 @@ function buildPagedGrid(items, grid, paging, renderCell) {
 		const previous = makePageButton('← Prev', currentPage === 0, () => {
 			currentPage--;
 			renderPage();
+			grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
 		});
 		const info = document.createElement('span');
 		info.className = 'glyph-page-info';
@@ -639,6 +568,7 @@ function buildPagedGrid(items, grid, paging, renderCell) {
 			() => {
 				currentPage++;
 				renderPage();
+				grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
 			},
 		);
 		paging.append(previous, info, next);
@@ -681,21 +611,21 @@ function makeRuleLabel(text) {
 
 function makeAdjustmentLabel(value) {
 	const label = document.createElement('span');
-	label.className = `kerning-value ${value < 0 ? 'negative' : 'positive'}`;
-	label.textContent = value > 0 ? `+${value}` : String(value);
+	label.className = 'kerning-value';
+	if (value) label.classList.add(value < 0 ? 'negative' : 'positive');
+	label.textContent = value == null ? 'Unavailable' : value > 0 ? `+${value}` : String(value);
 	return label;
 }
 
-function makeGlyphMap(glyphs = []) {
-	return new Map(glyphs.map((glyph) => [glyph.name, glyph]));
-}
-
-function glyphNamesToText(names, glyphsByName) {
-	return names
-		.map((name) => glyphsByName.get(name)?.unicode)
-		.filter((unicode) => unicode != null)
-		.map((unicode) => String.fromCodePoint(unicode))
-		.join('');
+function glyphNamesToText(names, font) {
+	let text = '';
+	for (const name of names) {
+		const glyph = font.getGlyph(name);
+		const point = glyph && glyphCodePoints(glyph)[0];
+		if (point == null) return '';
+		text += String.fromCodePoint(point);
+	}
+	return text;
 }
 
 function makeEmptyMessage(text) {
@@ -782,17 +712,11 @@ function formatContours(contours) {
 function formatBytes(bytes) {
 	const rows = [];
 	for (let i = 0; i < bytes.length; i += 16) {
-		const chunk = bytes.slice(i, i + 16);
+		const chunk = Array.from(bytes.slice(i, i + 16));
 		const hex = chunk.map((b) => b.toString(16).padStart(2, '0')).join(' ');
 		rows.push(`${i.toString(16).padStart(4, '0')}  ${hex}`);
 	}
 	return rows.join('\n');
-}
-
-function esc(str) {
-	const d = document.createElement('div');
-	d.textContent = str;
-	return d.innerHTML;
 }
 
 // ─── Helpers ────────────────────────────────────────────────────────────────

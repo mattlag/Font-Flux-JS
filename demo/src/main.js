@@ -587,7 +587,7 @@ function showApp(state, { initialTab = 'overview' } = {}) {
 				overviewTab.render(panel, state, appContext);
 			} else if (key === 'preview') {
 				panel.classList.add('l1-panel-padded');
-				previewTab.render(panel, fontData);
+				previewTab.render(panel, state.font);
 			} else if (key === 'subset') {
 				panel.classList.add('l1-panel-padded');
 				subsetTab.render(panel, fontData, appContext);

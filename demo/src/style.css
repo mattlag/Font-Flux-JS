@@ -1466,7 +1466,7 @@ body {
 /* Stats row */
 .stats-row {
 	display: grid;
-	grid-template-columns: repeat(5, 1fr);
+	grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
 	gap: 16px;
 	padding: 16px 20px;
 }
@@ -1789,6 +1789,30 @@ pre.data-string-long.data-expanded {
 }
 
 /* ===== Glyph Grid ===== */
+.preview-filters {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	padding: 12px 20px;
+}
+
+.preview-filters input,
+.preview-filters select {
+	min-width: 0;
+	max-width: 100%;
+	padding: 8px 12px;
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	background: var(--surface);
+	color: var(--text);
+	font: inherit;
+	font-size: 0.85rem;
+}
+
+.preview-filters input {
+	flex: 1 1 224px;
+}
+
 .glyph-grid {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
@@ -1834,13 +1858,21 @@ pre.data-string-long.data-expanded {
 	display: flex;
 	flex-direction: column;
 	align-items: center;
+	min-width: 0;
+	font: inherit;
+	color: inherit;
+	background: transparent;
+	border: 1px solid transparent;
+	cursor: pointer;
 	padding: 4px;
 	border-radius: var(--radius);
 	transition: background var(--transition);
 }
 
-.glyph-cell:hover {
+.glyph-cell:hover,
+.glyph-cell:focus-visible {
 	background: var(--bg);
+	border-color: var(--border-hover);
 }
 
 .glyph-thumb {
@@ -1856,12 +1888,16 @@ pre.data-string-long.data-expanded {
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
-	max-width: 72px;
+	max-width: 100%;
 	margin-top: 2px;
 }
 
-.glyph-cell {
-	cursor: pointer;
+.glyph-placeholder {
+	display: grid;
+	place-items: center;
+	height: 56px;
+	font-size: 0.7rem;
+	color: var(--text-tertiary);
 }
 
 .preview-empty {
@@ -1876,21 +1912,9 @@ pre.data-string-long.data-expanded {
 }
 
 .preview-rule-cell {
-	min-width: 0;
 	min-height: 112px;
 	justify-content: center;
-	font: inherit;
-	color: inherit;
-	background: transparent;
-	border: 1px solid transparent;
 	letter-spacing: 0;
-}
-
-.preview-rule-cell:hover,
-.preview-rule-cell:focus-visible {
-	background: var(--bg);
-	border-color: var(--border-hover);
-	outline: none;
 }
 
 .rule-specimen {
@@ -2604,6 +2628,8 @@ pre.data-string-long.data-expanded {
 .glyph-detail-data {
 	flex: 1;
 	min-width: 0;
+	max-width: 100%;
+	overflow-wrap: anywhere;
 	overflow: hidden;
 }
 
@@ -2704,6 +2730,11 @@ pre.data-string-long.data-expanded {
 @media (max-width: 640px) {
 	.glyph-detail-layout {
 		flex-direction: column;
+		align-items: stretch;
+	}
+	.glyph-detail-canvas-wrap canvas {
+		max-width: 100%;
+		height: auto !important;
 	}
 	.preview-subtabs {
 		display: flex;
@@ -2775,6 +2806,6 @@ pre.data-string-long.data-expanded {
 		grid-template-columns: 1fr;
 	}
 	.stats-row {
-		grid-template-columns: repeat(3, 1fr);
+		grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
 	}
 }

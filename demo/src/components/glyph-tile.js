@@ -143,8 +143,11 @@ export function drawGlyphTile(canvas, options) {
 		} else {
 			// TrueType points (quadratic with implied on-curve midpoints)
 			const first = contour[0];
-			ctx.moveTo(first.x, first.y);
-			let i = 1;
+			const last = contour.at(-1);
+			if (first.onCurve) ctx.moveTo(first.x, first.y);
+			else if (last.onCurve) ctx.moveTo(last.x, last.y);
+			else ctx.moveTo((last.x + first.x) / 2, (last.y + first.y) / 2);
+			let i = first.onCurve ? 1 : 0;
 			while (i < contour.length) {
 				const pt = contour[i];
 				if (pt.onCurve) {

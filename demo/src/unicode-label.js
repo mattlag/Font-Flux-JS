@@ -1,5 +1,10 @@
 import { getUnicodeName } from './unicode_definitions/index.js';
 
+export function glyphCodePoints(glyph) {
+	if (glyph.unicodes?.length) return glyph.unicodes;
+	return glyph.unicode == null ? [] : [glyph.unicode];
+}
+
 /**
  * Format a glyph's optional Unicode code point for preview tooltips.
  * @param {number | null | undefined} codePoint

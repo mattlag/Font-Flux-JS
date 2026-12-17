@@ -149,6 +149,93 @@ async function verifyUnicodeNames(page, url) {
 	}
 }
 
+async function verifyPreview(page, url) {
+	const font = FontFlux.create({ family: 'Preview checks' });
+	const curve = [{ x: 0, y: 0, onCurve: true }, { x: 300, y: 800, onCurve: false }, { x: 600, y: 0, onCurve: true }];
+	font.addGlyph([
+		{ name: 'A', unicodes: [65, 0x391], advanceWidth: 600, path: 'M100 0 L100 500 L500 500 Z' },
+		{ name: 'V', unicode: 86, advanceWidth: 600, path: 'M100 500 L300 0 L500 500 Z' },
+		{ name: 'curve', advanceWidth: 600, contours: [curve] },
+		{ name: 'curve.rotated', advanceWidth: 600, contours: [[curve[1], curve[2], curve[0]]] },
+		...Array.from({ length: 1000 }, (_, i) => ({
+			name: `alt${i}`, advanceWidth: 600, path: 'M0 0 L0 100 L100 0 Z',
+		})),
+		{ name: 'AV.join', advanceWidth: 1200, components: [
+			{ glyphName: 'A', dx: 0, dy: 0 }, { glyphName: 'V', dx: 600, dy: 0 },
+		] },
+	]);
+	font.data.substitutions = [{ type: 'ligature', feature: 'liga', components: ['A', 'V'], ligature: 'AV.join' }];
+	font.data.kerningClasses = [{
+		leftClasses: { First: ['A'] }, rightClasses: { Last: ['V'] },
+		pairs: [{ left: '@First', right: '@Last', value: -80 }],
+	}];
+	font.addKerning([{ left: 'A', right: 'V', value: 0 }]);
+	await page.goto(url);
+	await page.locator('input[type="file"]').setInputFiles({
+		name: 'preview.json', mimeType: 'application/json', buffer: Buffer.from(font.toJSON()),
+	});
+	const stat = (label) => page.locator('.stat-card').filter({ hasText: label }).locator('.stat-value');
+	assert.equal(await stat('Individual pairs').textContent(), '1');
+	assert.equal(await stat('Class rules').textContent(), '1');
+	await page.getByRole('button', { name: 'Preview', exact: true }).click();
+	const grid = page.locator('.glyph-grid');
+	const detail = page.locator('.glyph-detail-panel');
+	assert.equal(await grid.locator('.glyph-cell').count(), 100);
+	assert.equal(await page.locator('.glyph-page-info').textContent(), 'Page 1 of 11');
+	const curves = await grid.locator('.glyph-cell').filter({ hasText: 'curve' })
+		.locator('canvas').evaluateAll((canvases) => canvases.map((canvas) => canvas.toDataURL()));
+	assert.equal(curves.length, 2);
+	assert.equal(curves[0], curves[1], 'A contour starting off-curve should render identically after rotation');
+	await page.locator('.glyph-page-btn').last().click();
+	assert.equal(await page.locator('.glyph-page-info').textContent(), 'Page 2 of 11');
+	const search = page.getByRole('searchbox', { name: 'Search glyphs' });
+	for (const query of ['U+0391', '\u0391']) {
+		await search.fill(query);
+		assert.deepEqual(await grid.locator('.glyph-label').allTextContents(), ['A']);
+	}
+	await grid.locator('.glyph-cell').click();
+	assert.match(await detail.textContent(), /U\+0041/);
+	assert.match(await detail.textContent(), /U\+0391 - GREEK CAPITAL LETTER ALPHA/);
+	await search.fill('AV.join');
+	await grid.locator('.glyph-cell').click();
+	assert.match(await detail.textContent(), /Composite/);
+	assert.match(await detail.textContent(), /A, V/);
+	assert.match(await detail.textContent(), /700 500/);
+	const nonblank = (canvas) => canvas.evaluate((node) => {
+		const pixels = node.getContext('2d').getImageData(0, 0, node.width, node.height).data;
+		return pixels.some((value, index) => index % 4 === 3 && value);
+	});
+	assert(await nonblank(grid.locator('canvas')));
+	assert(await nonblank(detail.locator('canvas')));
+	await search.clear();
+	await page.getByLabel('Filter glyphs').selectOption('composite');
+	assert.deepEqual(await grid.locator('.glyph-label').allTextContents(), ['AV.join']);
+	await page.getByRole('tab', { name: 'Ligatures' }).click();
+	assert(await nonblank(grid.locator('canvas')));
+	await grid.locator('.glyph-cell').click();
+	assert(await nonblank(detail.locator('canvas')));
+	await page.getByRole('tab', { name: 'Kerning' }).click();
+	await page.getByLabel('Kerning source').selectOption('class');
+	assert.equal(await grid.locator('.kerning-value').textContent(), '0');
+	await grid.locator('.glyph-cell').click();
+	assert.match(await detail.textContent(), /Class rule-80 font units/);
+	assert.match(await detail.textContent(), /Effective pair0 font units/);
+	assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+	const pending = page.waitForEvent('download');
+	await page.getByRole('button', { name: 'Download JSON', exact: true }).click();
+	const chunks = [];
+	for await (const chunk of await (await pending).createReadStream()) chunks.push(chunk);
+	assert(Buffer.concat(chunks).toString() === font.toJSON(), 'Preview must not flatten or edit the document');
+
+	await page.goto(url);
+	await page.locator('input[type="file"]').setInputFiles(resolve('test', 'sample fonts', 'AdobeVFPrototype-online-test.otf'));
+	await page.getByRole('button', { name: 'Preview', exact: true }).click();
+	assert.match(await page.locator('.preview-tab').textContent(), /CFF2 outlines are stored/);
+	await grid.locator('.glyph-cell').first().click();
+	assert.match(await detail.textContent(), /CFF2 \(not projected\)/);
+	assert.match(await detail.textContent(), /Raw CharString Bytes/);
+}
+
 async function removeLatin(page) {
 	await page.getByRole('button', { name: 'Subset', exact: true }).click();
 	await page
@@ -279,6 +366,8 @@ try {
 			page.on('dialog', (dialog) => dialog.accept());
 			await verifyUnicodeNames(page, url);
 			console.log(`${engine} Unicode preview names and unnamed code points: passed`);
+			await verifyPreview(page, url);
+			console.log(`${engine} paged glyphs, aliases, composite ligatures and effective kerning: passed`);
 			await page.goto(url);
 			await page.locator('input[type="file"]').setInputFiles({
 				name: 'faces.ttc',

@@ -1,3 +1,5 @@
+import { kerningSummary } from '../preview-data.js';
+
 /**
  * Overview tab — font identity, metrics, and stats.
  * Supports inline editing of identity strings and metric values.
@@ -64,18 +66,15 @@ function buildStatsSection({ font, collection }) {
 	const tableCount = font.tables ? Object.keys(font.tables).length : 0;
 	const format = { truetype: 'TrueType', cff: 'CFF (PostScript)', cff2: 'CFF2 (PostScript)' }[font.format];
 	const axesCount = font.axes?.length ?? 0;
-	// The editable kerning getter initializes an absent pair list.
-	const kerningCount = font.data.kerning?.length ?? 0;
+	const { pairs, ruleCount } = kerningSummary(font.data);
 
 	const stats = [
 		{ value: font.glyphCount.toLocaleString(), label: 'Glyphs' },
 		{ value: tableCount, label: 'Tables' },
 		{ value: format, label: 'Outline Format' },
 		{ value: axesCount > 0 ? `${axesCount} axes` : 'No', label: 'Variable' },
-		{
-			value: kerningCount > 0 ? kerningCount.toLocaleString() : 'None',
-			label: 'Kerning Pairs',
-		},
+		{ value: pairs.length.toLocaleString(), label: 'Kerning: individual pairs' },
+		{ value: ruleCount.toLocaleString(), label: 'Kerning: class rules' },
 	];
 
 	if (collection) {

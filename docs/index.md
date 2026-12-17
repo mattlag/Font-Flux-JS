@@ -75,8 +75,9 @@ subsetting, rejected dependencies, downloaded fonts, updated previews, and
 collection-face switching in Chromium and Firefox. It compares unchanged and
 renamed TTF and OTF downloads byte-for-byte with direct native exports, and
 checks localized names, intermediate weights, edit cancellation and authored
-CFF filenames. It checks desktop/mobile
-layout and nonblank canvas rendering, and writes screenshots to the system
+CFF filenames. Preview checks cover pagination, Unicode aliases, composite
+ligatures, zero-valued kerning exceptions and unchanged project downloads.
+The suite checks desktop/mobile layout and canvas rendering, and writes screenshots to the system
 temporary directory. Install both Playwright browsers with the command above
 first. This also gates PR/push and release CI. The focused
 `npm run test:demo -- --quality` run covers font-quality inspection, empty decision
@@ -98,6 +99,13 @@ results through a bounded, content-keyed cache, not as authorization for a
 repair. The demo checks live project contents before applying changes and
 downloading verified exports. Opening and inspecting a native CFF font does
 not require reading every glyph's disassembly.
+
+Preview searches the full glyph list by name, character or code point, including
+secondary mappings. It resolves visible composites for display without
+flattening the saved glyphs. For CFF2, select a glyph to inspect its CharString
+bytes instead of a drawn outline. Kerning shows individual pairs and class
+rules separately. A class example uses the first member on each side and
+shows the effective adjustment, including any individual override of zero.
 
 The demo validates and exports a detached subset candidate, loads its preview,
 then commits the glyph changes. Failed validation, export, or preview loading
