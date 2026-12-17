@@ -72,13 +72,23 @@ installation coverage; `--local` remains a compatible explicit spelling of it.
 
 `npm run test:demo` starts a temporary demo server and checks transactional
 subsetting, rejected dependencies, downloaded fonts, updated previews, and
-collection-face switching in Chromium and Firefox. It checks desktop/mobile
+collection-face switching in Chromium and Firefox. It compares unchanged and
+renamed TTF and OTF downloads byte-for-byte with direct native exports, and
+checks localized names, intermediate weights, edit cancellation and authored
+CFF filenames. It checks desktop/mobile
 layout and nonblank canvas rendering, and writes screenshots to the system
 temporary directory. Install both Playwright browsers with the command above
 first. This also gates PR/push and release CI. The focused
 `npm run test:demo -- --quality` run covers font-quality inspection, empty decision
 forms, consent, exact report/download evidence, keyboard focus, transactional
 commit/undo/revert and injected failure recovery.
+
+The demo keeps the imported `FontFlux` instance for each face. Overview edits
+change simplified metadata; the Tables tab shows the stored tables, not a
+prediction of the next export. Preflight reconciles edits and preserves
+untouched native payloads where possible. Applying a checked export or repair
+installs a new native instance. Undo restores the previous instance, while
+revert reloads the original project. JSON alone cannot restore native packing.
 
 The demo validates and exports a detached subset candidate, loads its preview,
 then commits the glyph changes. Failed validation, export, or preview loading

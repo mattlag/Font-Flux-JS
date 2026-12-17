@@ -1,5 +1,5 @@
 /*!
-* Font Flux JS v2.11.5
+* Font Flux JS v2.11.6
 * Copyright (c) 2026 Matt LaGrandeur
 * Licensed under GPL-3.0-only. See LICENSE for details.
 */

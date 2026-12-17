@@ -8,20 +8,22 @@ import { downloadQualityFile, preflightAudit } from '../quality-report.js';
 
 /**
  * @param {HTMLElement} root - Append overlay to this element
- * @param {object} fontData - The font data object
+ * @param {object} state - The active document
+ * @param {object} context - Project change tracking
  */
-export function createSaveDialog(root, fontData, context) {
+export function createSaveDialog(root, state, context) {
 	let operation = 0;
 	let verified = null;
 	let audit = null;
 	let closed = false;
 	let controller = null;
 	const previousFocus = document.activeElement;
-	const capture = () => context?.capture() ?? new FontFlux(fontData).toJSON(0);
-	const isCurrent = (token) => context ? context.isCurrent(token) : capture() === token;
+	const { capture, isCurrent } = context;
+	const { font, fileName, faceIndex } = state;
+	const fontData = font.data;
 
 	// Determine default format from source
-	const hasCFF = !!(fontData.tables?.['CFF '] || fontData.tables?.CFF2);
+	const hasCFF = font.format !== 'truetype';
 	const isStandaloneCFF = fontData._standalone === 'cff';
 	const woffVersion = fontData._woff?.version;
 
@@ -74,7 +76,7 @@ export function createSaveDialog(root, fontData, context) {
 	const baseName = sanitizeFilename(
 		fontData.font?.familyName ||
 			fontData.font?.fullName ||
-			fontData._fileName?.replace(/\.[^.]+$/, '') ||
+			fileName?.replace(/\.[^.]+$/, '') ||
 			'font',
 	);
 
@@ -314,11 +316,9 @@ export function createSaveDialog(root, fontData, context) {
 		valResults.className = 'validation-results';
 		valResults.textContent = `Preflighting ${fmt.label} - export and verification pending…`;
 		try {
-			const font = context?.projectFont() ?? new FontFlux(structuredClone(fontData));
 			const result = await font.preflightAsync({
 				format: fmt.format, profile: profile.value, signal: controller.signal,
 				profileVersion: Number(profile.selectedOptions[0].dataset.version),
-				originalSource: context?.originalSource?.(),
 				context: {
 					fileName: fileInput.value,
 					...Object.fromEntries([...expectations].filter(([, input]) => input.value).map(([key, input]) => [key, input.value])),
@@ -331,7 +331,7 @@ export function createSaveDialog(root, fontData, context) {
 			const report = await preflightAudit(result, {
 				target: fmt.format, fileName: fileInput.value, profile: profile.value,
 				profileVersion: Number(profile.selectedOptions[0].dataset.version),
-				sourceFaceIndex: fontData._collectionIndex ?? 0,
+				sourceFaceIndex: faceIndex,
 			});
 			if (closed || id !== operation) return;
 			if (!isCurrent(token)) {
@@ -353,7 +353,7 @@ export function createSaveDialog(root, fontData, context) {
 				item.textContent = text.replaceAll('\u2014', '-');
 				list.appendChild(item);
 			};
-			add(`Target: ${fmt.format}; source face ${Number(fontData._collectionIndex ?? 0) + 1}; ${profile.value} profile v${report.profileVersion ?? 'unavailable'}.`);
+			add(`Target: ${fmt.format}; source face ${faceIndex + 1}; ${profile.value} profile v${report.profileVersion ?? 'unavailable'}.`);
 			if (report.outputFingerprint) add(`Output SHA-256: ${report.outputFingerprint}`);
 			for (const stage of result.stages) add(`${stage.id}: ${stage.status} - ${stage.reasonCode}`);
 			for (const normalization of result.normalizations) add(`${normalization.kind}: ${normalization.description}`);

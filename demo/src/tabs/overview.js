@@ -8,26 +8,6 @@ export const overviewTab = {
 	render,
 };
 
-// ── Name ID ↔ font property mapping (mirrors src/simplify.js NAME_ID_MAP) ──
-const NAME_ID_MAP = {
-	copyright: 0,
-	familyName: 1,
-	styleName: 2,
-	uniqueID: 3,
-	fullName: 4,
-	version: 5,
-	postScriptName: 6,
-	trademark: 7,
-	manufacturer: 8,
-	designer: 9,
-	description: 10,
-	vendorURL: 11,
-	designerURL: 12,
-	license: 13,
-	licenseURL: 14,
-	sampleText: 19,
-};
-
 // ── Weight / width label maps ───────────────────────────────────────────────
 const WEIGHT_LABELS = {
 	100: 'Thin',
@@ -40,11 +20,6 @@ const WEIGHT_LABELS = {
 	800: 'ExtraBold',
 	900: 'Black',
 };
-const WEIGHT_OPTIONS = Object.entries(WEIGHT_LABELS).map(([v, l]) => ({
-	value: Number(v),
-	label: `${v} (${l})`,
-}));
-
 const WIDTH_LABELS = {
 	1: 'UltraCondensed',
 	2: 'ExtraCondensed',
@@ -63,11 +38,11 @@ const WIDTH_OPTIONS = Object.entries(WIDTH_LABELS).map(([v, l]) => ({
 
 // ─────────────────────────────────────────────────────────────────────────────
 
-function render(container, fontData, appContext) {
+function render(container, state, appContext) {
 	const wrap = document.createElement('div');
 	wrap.className = 'overview';
 
-	wrap.appendChild(buildStatsSection(fontData));
+	wrap.appendChild(buildStatsSection(state));
 
 	const hint = document.createElement('p');
 	hint.className = 'overview-edit-hint';
@@ -75,28 +50,25 @@ function render(container, fontData, appContext) {
 		'Click any identity or metric value below to edit it directly.';
 	wrap.appendChild(hint);
 
-	wrap.appendChild(buildIdentitySection(fontData, appContext));
-	wrap.appendChild(buildMetricsSection(fontData, appContext));
+	wrap.appendChild(buildIdentitySection(state.font.info, appContext.markDirty));
+	wrap.appendChild(buildMetricsSection(state.font.info, appContext.markDirty));
 
 	container.appendChild(wrap);
 }
 
 // ─── Stats ──────────────────────────────────────────────────────────────────
 
-function buildStatsSection(fontData) {
+function buildStatsSection({ font, collection }) {
 	const section = makeSection('At a Glance');
 
-	const glyphCount = fontData.glyphs?.length ?? 0;
-	const tableCount = fontData.tables ? Object.keys(fontData.tables).length : 0;
-
-	const hasCFF = fontData.tables?.['CFF '] || fontData.tables?.CFF2;
-	const format = hasCFF ? 'CFF (PostScript)' : 'TrueType';
-
-	const axesCount = fontData.axes?.length ?? 0;
-	const kerningCount = fontData.kerning?.length ?? 0;
+	const tableCount = font.tables ? Object.keys(font.tables).length : 0;
+	const format = { truetype: 'TrueType', cff: 'CFF (PostScript)', cff2: 'CFF2 (PostScript)' }[font.format];
+	const axesCount = font.axes?.length ?? 0;
+	// The editable kerning getter initializes an absent pair list.
+	const kerningCount = font.data.kerning?.length ?? 0;
 
 	const stats = [
-		{ value: glyphCount.toLocaleString(), label: 'Glyphs' },
+		{ value: font.glyphCount.toLocaleString(), label: 'Glyphs' },
 		{ value: tableCount, label: 'Tables' },
 		{ value: format, label: 'Outline Format' },
 		{ value: axesCount > 0 ? `${axesCount} axes` : 'No', label: 'Variable' },
@@ -106,9 +78,9 @@ function buildStatsSection(fontData) {
 		},
 	];
 
-	if (fontData._collection) {
+	if (collection) {
 		stats.push({
-			value: fontData._collection.numFonts,
+			value: collection.length,
 			label: 'Fonts in Collection',
 		});
 	}
@@ -130,9 +102,8 @@ function buildStatsSection(fontData) {
 
 // ─── Identity ───────────────────────────────────────────────────────────────
 
-function buildIdentitySection(fontData, appContext) {
+function buildIdentitySection(font, markDirty) {
 	const section = makeSection('Font Identity');
-	const font = fontData.font || {};
 
 	const fields = [
 		{ label: 'Family Name', key: 'familyName' },
@@ -153,27 +124,14 @@ function buildIdentitySection(fontData, appContext) {
 		{ label: 'Sample Text', key: 'sampleText' },
 	];
 
-	section.appendChild(
-		buildEditableMetaGrid(fields, font, (key, newValue) => {
-			font[key] = newValue;
-			updateNameTable(fontData, key, newValue);
-			if (appContext) appContext.markDirty();
-		}),
-	);
+	section.appendChild(buildEditableMetaGrid(fields, font, markDirty));
 	return section;
 }
 
 // ─── Metrics ────────────────────────────────────────────────────────────────
 
-function buildMetricsSection(fontData, appContext) {
+function buildMetricsSection(font, markDirty) {
 	const section = makeSection('Metrics');
-	const font = fontData.font || {};
-
-	function onMetricChange(key, newValue) {
-		font[key] = newValue;
-		syncMetricToTables(fontData, key, newValue);
-		if (appContext) appContext.markDirty();
-	}
 
 	const fields = [
 		{ label: 'Units per Em', key: 'unitsPerEm', type: 'number', mono: true },
@@ -183,8 +141,10 @@ function buildMetricsSection(fontData, appContext) {
 		{
 			label: 'Weight Class',
 			key: 'weightClass',
-			type: 'enum',
-			enumOptions: WEIGHT_OPTIONS,
+			type: 'number',
+			min: 1,
+			max: 1000,
+			step: 1,
 			mono: true,
 		},
 		{
@@ -213,7 +173,7 @@ function buildMetricsSection(fontData, appContext) {
 		{ label: 'Modified', key: 'modified', type: 'string' },
 	];
 
-	section.appendChild(buildEditableMetaGrid(fields, font, onMetricChange));
+	section.appendChild(buildEditableMetaGrid(fields, font, markDirty));
 	return section;
 }
 
@@ -245,13 +205,13 @@ function buildEditableMetaGrid(fields, dataObj, onChange) {
 
 		setDisplayMode(valueEl, rawValue, field);
 
-		valueEl.addEventListener('click', () => {
-			if (valueEl.classList.contains('editing')) return;
+		valueEl.addEventListener('click', (event) => {
+			if (event.target !== valueEl || valueEl.classList.contains('editing')) return;
 			enterEditMode(valueEl, dataObj[field.key], field, (newValue) => {
 				dataObj[field.key] = newValue;
 				valueEl.classList.add('modified');
 				setDisplayMode(valueEl, newValue, field);
-				onChange(field.key, newValue);
+				onChange();
 			});
 		});
 
@@ -265,6 +225,7 @@ function buildEditableMetaGrid(fields, dataObj, onChange) {
 function formatDisplayValue(value, field) {
 	if (value === undefined || value === null || value === '') return '';
 	if (field.type === 'boolean') return value ? 'Yes' : 'No';
+	if (field.key === 'weightClass' && WEIGHT_LABELS[value]) return `${value} (${WEIGHT_LABELS[value]})`;
 	if (field.type === 'enum' && field.enumOptions) {
 		const opt = field.enumOptions.find((o) => o.value === value);
 		return opt ? opt.label : String(value);
@@ -292,159 +253,67 @@ function enterEditMode(valueEl, currentValue, field, onCommit) {
 
 	const type = field.type || 'string';
 
+	const input = document.createElement(type === 'enum' ? 'select' : 'input');
+	input.setAttribute('aria-label', field.label);
 	if (type === 'boolean') {
-		const checkbox = document.createElement('input');
-		checkbox.type = 'checkbox';
-		checkbox.checked = !!currentValue;
-		checkbox.className = 'edit-checkbox';
-		valueEl.appendChild(checkbox);
-		checkbox.focus();
-		checkbox.addEventListener('change', () => {
-			onCommit(checkbox.checked);
-		});
-		checkbox.addEventListener('blur', () => {
-			onCommit(checkbox.checked);
-		});
-		checkbox.addEventListener('keydown', (e) => {
-			if (e.key === 'Escape') {
-				setDisplayMode(valueEl, currentValue, field);
-			}
-		});
-		return;
-	}
-
-	if (type === 'enum' && field.enumOptions) {
-		const select = document.createElement('select');
-		select.className = 'edit-select';
+		input.type = 'checkbox';
+		input.checked = !!currentValue;
+		input.className = 'edit-checkbox';
+	} else if (type === 'enum') {
+		input.className = 'edit-select';
 		for (const opt of field.enumOptions) {
 			const option = document.createElement('option');
 			option.value = opt.value;
 			option.textContent = opt.label;
-			if (opt.value === currentValue) option.selected = true;
-			select.appendChild(option);
+			input.appendChild(option);
 		}
-		valueEl.appendChild(select);
-		select.focus();
-		select.addEventListener('change', () => {
-			onCommit(Number(select.value));
-		});
-		select.addEventListener('blur', () => {
-			onCommit(Number(select.value));
-		});
-		select.addEventListener('keydown', (e) => {
-			if (e.key === 'Escape') {
-				setDisplayMode(valueEl, currentValue, field);
-			}
-		});
-		return;
+		input.value = currentValue ?? '';
+	} else {
+		input.type = type === 'number' ? 'number' : 'text';
+		input.className = 'edit-input';
+		if (field.mono) input.classList.add('mono');
+		if (type === 'number') {
+			input.step = field.step ?? 'any';
+			if (field.min !== undefined) input.min = field.min;
+			if (field.max !== undefined) input.max = field.max;
+		}
+		input.value = currentValue ?? '';
 	}
 
-	// String or number input
-	const input = document.createElement('input');
-	input.type = type === 'number' ? 'number' : 'text';
-	input.className = 'edit-input';
-	if (field.mono) input.classList.add('mono');
-	input.value =
-		currentValue !== undefined && currentValue !== null
-			? String(currentValue)
-			: '';
-	if (type === 'number') input.step = 'any';
-
 	valueEl.appendChild(input);
-	input.focus();
-	input.select();
+	const read = () => type === 'boolean' ? input.checked : input.value;
+	const initial = read();
+	let settled = false;
 
-	function commit() {
-		const raw = input.value;
-		let parsed;
-		if (type === 'number') {
-			parsed = raw === '' ? undefined : Number(raw);
-			if (parsed !== undefined && Number.isNaN(parsed)) {
-				setDisplayMode(valueEl, currentValue, field);
-				return;
-			}
-		} else {
-			parsed = raw === '' ? undefined : raw;
+	function finish(cancel = false) {
+		// Removing a focused control can synchronously fire blur.
+		if (settled) return;
+		settled = true;
+		const raw = read();
+		if (!cancel && !input.validity.valid) {
+			const message = input.validationMessage;
+			setDisplayMode(valueEl, currentValue, field);
+			const error = document.createElement('span');
+			error.setAttribute('role', 'alert');
+			error.textContent = ` ${message} Value unchanged.`;
+			valueEl.appendChild(error);
+			return;
 		}
-		onCommit(parsed);
+		const value = raw === '' ? undefined : type === 'number' || type === 'enum' ? Number(raw) : raw;
+		if (cancel || raw === initial || value === currentValue) setDisplayMode(valueEl, currentValue, field);
+		else onCommit(value);
 	}
 
 	input.addEventListener('keydown', (e) => {
-		if (e.key === 'Enter') {
+		if (e.key === 'Enter' || e.key === 'Escape') {
 			e.preventDefault();
-			commit();
-		} else if (e.key === 'Escape') {
-			setDisplayMode(valueEl, currentValue, field);
+			finish(e.key === 'Escape');
 		}
 	});
-	input.addEventListener('blur', commit);
-}
-
-// ─── Sync Edits to Raw Tables ───────────────────────────────────────────────
-
-function updateNameTable(fontData, fontPropKey, newValue) {
-	const nameID = NAME_ID_MAP[fontPropKey];
-	if (nameID === undefined) return;
-	const nameTable = fontData.tables?.name;
-	if (!nameTable?.names) return;
-
-	const str =
-		newValue !== undefined && newValue !== null ? String(newValue) : '';
-
-	for (const rec of nameTable.names) {
-		if (rec.nameID === nameID) {
-			rec.value = str;
-		}
-	}
-}
-
-function syncMetricToTables(fontData, key, value) {
-	const tables = fontData.tables;
-	if (!tables) return;
-
-	const head = tables.head;
-	const hhea = tables.hhea;
-	const os2 = tables['OS/2'];
-	const post = tables.post;
-
-	switch (key) {
-		case 'unitsPerEm':
-			if (head) head.unitsPerEm = value;
-			break;
-		case 'ascender':
-			if (hhea) hhea.ascender = value;
-			if (os2) os2.sTypoAscender = value;
-			break;
-		case 'descender':
-			if (hhea) hhea.descender = value;
-			if (os2) os2.sTypoDescender = value;
-			break;
-		case 'lineGap':
-			if (hhea) hhea.lineGap = value;
-			if (os2) os2.sTypoLineGap = value;
-			break;
-		case 'weightClass':
-			if (os2) os2.usWeightClass = value;
-			break;
-		case 'widthClass':
-			if (os2) os2.usWidthClass = value;
-			break;
-		case 'italicAngle':
-			if (post) post.italicAngle = value;
-			break;
-		case 'isFixedPitch':
-			if (post) post.isFixedPitch = value ? 1 : 0;
-			break;
-		case 'underlinePosition':
-			if (post) post.underlinePosition = value;
-			break;
-		case 'underlineThickness':
-			if (post) post.underlineThickness = value;
-			break;
-		case 'achVendID':
-			if (os2) os2.achVendID = value;
-			break;
-	}
+	input.addEventListener('blur', () => finish());
+	if (type === 'boolean' || type === 'enum') input.addEventListener('change', () => finish());
+	input.focus();
+	if (type === 'string' || type === 'number') input.select();
 }
 
 // ─── Helpers ────────────────────────────────────────────────────────────────

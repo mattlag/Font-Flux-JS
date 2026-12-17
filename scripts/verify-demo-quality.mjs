@@ -1,11 +1,15 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { expect } from '@playwright/test';
+import { expect as playwrightExpect } from '@playwright/test';
 import { FontFlux } from '../src/font_flux.js';
 import { exportFont } from '../src/export.js';
 import { importFontTables } from '../src/import.js';
 import { createHash } from 'node:crypto';
 
+// Inspection, preflight and reinspection after undo can outlast Playwright's
+// five-second assertion default. Use the quality worker's deadline.
+const expect = playwrightExpect.configure({ timeout: 30_000 });
 const coreURL = '/@fs/' + resolve('src', 'main.js').replaceAll('\\', '/');
 
 function entry(buffer, tag, base = 0) {
@@ -94,6 +98,73 @@ async function editFamily(page, value) {
 	await field.click();
 	await field.locator('input').fill(value);
 	await field.locator('input').press('Enter');
+}
+
+async function verifyOverviewExports(page, url) {
+	async function exportBytes(extension) {
+		await page.getByRole('button', { name: 'Export Font', exact: true }).click();
+		await expect(page.getByLabel('Filename', { exact: true })).toHaveValue(extension);
+		await page.locator('.btn-validate').click();
+		await page.locator('.validation-results.valid, .validation-results.invalid').waitFor();
+		await expect(page.locator('.validation-results')).toContainText('verified.');
+		await expect(page.locator('.btn-download')).toBeEnabled();
+		return downloaded(page, () => page.locator('.btn-download').click(), extension);
+	}
+
+	for (const name of ['oblegg.ttf', 'oblegg.otf']) {
+		const source = await readFile(resolve('test', 'sample fonts', name));
+		const font = FontFlux.open(source);
+		const extension = name.endsWith('.ttf') ? /\.ttf$/ : /\.otf$/;
+		await load(page, url, source, name);
+		for (const familyName of [null, 'Renamed']) {
+			if (familyName) {
+				await editFamily(page, familyName);
+				font.info.familyName = familyName;
+			}
+			const bytes = await exportBytes(extension);
+			assert(bytes.equals(Buffer.from(font.export({ format: 'sfnt' }))),
+				`${name} ${familyName ?? 'unchanged'}: download differs from native export`);
+		}
+	}
+
+	const raw = importFontTables(FontFlux.create({ family: 'Editing' }).export());
+	raw.tables.name.names.push({ platformID: 3, encodingID: 1, languageID: 0x040c, nameID: 1, value: 'Ma Famille' });
+	raw.tables['OS/2'].usWeightClass = 450;
+	raw.tables['OS/2'].sTypoAscender = 915;
+	await load(page, url, exportFont(raw));
+	const before = await json(page);
+	const field = (label) => page.locator('.meta-item').filter({
+		has: page.getByText(label, { exact: true }),
+	}).locator('.editable');
+	await page.evaluate(() => {
+		window.projectChanges = 0;
+		window.addEventListener('fontflux:project-change', () => window.projectChanges++);
+	});
+	await field('Full Name').click();
+	await page.locator('.edit-input').fill('Discard me');
+	await page.keyboard.press('Escape');
+	await field('Weight Class').click();
+	await page.locator('.overview-edit-hint').click();
+	await field('Ascender').click();
+	await page.keyboard.press('Enter');
+	assert.deepEqual(await json(page), before);
+	assert.equal(await page.evaluate(() => window.projectChanges), 0);
+	await editFamily(page, 'New family');
+	assert.equal(await page.evaluate(() => window.projectChanges), 1);
+	await field('Weight Class').click();
+	await page.locator('.edit-input').fill('475');
+	await page.keyboard.press('Enter');
+	const edited = FontFlux.open(await exportBytes(/\.ttf$/));
+	assert.equal(edited.info.familyName, 'New family');
+	assert.equal(edited.info.weightClass, 475);
+	assert.equal(edited.tables['OS/2'].sTypoAscender, 915);
+	assert.equal(edited.tables.name.names.find((r) => r.nameID === 1 && r.languageID === 0x040c)?.value, 'Ma Famille');
+
+	const cubic = FontFlux.create({ family: 'Cubic' });
+	cubic.addGlyph({ name: 'A', unicode: 65, advanceWidth: 600, path: 'M100 0 L100 500 L500 500 Z', format: 'cff' });
+	await load(page, url, cubic.toJSON(), 'cubic.json');
+	await expect(page.locator('.stat-card').filter({ hasText: 'Outline Format' })).toContainText('CFF');
+	assert.equal((await exportBytes(/\.otf$/)).toString('ascii', 0, 4), 'OTTO');
 }
 
 export async function verifyDiagnoseViews(page, url, makeFont) {
@@ -598,6 +669,8 @@ export async function verifyLossWarnings(page, url, makeFont) {
 }
 
 export async function verifyDemoQuality(page, url, makeFont, engine) {
+	await verifyOverviewExports(page, url);
+	console.log(`${engine} native export parity, metadata edits and authored CFF: passed`);
 	await verifyDiagnoseViews(page, url, makeFont);
 	await verifyFixedCards(page, url, makeFont);
 	await verifySuggestionPriority(page, url, makeFont);

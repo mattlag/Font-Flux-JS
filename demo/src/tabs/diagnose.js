@@ -219,7 +219,7 @@ function renderReport(report, title, { renderCard, cards = [], detailsTarget } =
 	return section;
 }
 
-function render(container, fontData, context) {
+function render(container, state, context) {
 	const wrap = element('div', 'diagnose-page');
 	container.appendChild(wrap);
 	let version = 0;
@@ -274,9 +274,9 @@ function render(container, fontData, context) {
 	}
 	filter.addEventListener('change', filterOffers);
 
-	if (fontData._loadError) {
+	if (state.loadError) {
 		wrap.appendChild(element('div', 'dx-parse-error',
-			`Import failed: ${fontData._loadError.message}. Inspection may still identify recoverable problems.`));
+			`Import failed: ${state.loadError.message}. Inspection may still identify recoverable problems.`));
 	}
 	wrap.append(navigation, status);
 	for (const id of Object.keys(viewNames)) {
@@ -372,10 +372,10 @@ function render(container, fontData, context) {
 			profile,
 			profileVersion: profiles.find((descriptor) => descriptor.id === profile).version,
 			...(profile === 'publishing' ? { context: {
-				fileName: fontData._fileName,
+				fileName: state.fileName,
 				...Object.fromEntries([...policyFields].filter(([, input]) => input.value).map(([key, input]) => [key, input.value])),
 			} } : {}),
-			...(face && fontData._collection ? { faceIndex: fontData._collectionIndex ?? 0 } : {}),
+			...(face && state.collection ? { faceIndex: state.faceIndex } : {}),
 		};
 	}
 
@@ -496,14 +496,14 @@ function render(container, fontData, context) {
 	});
 	cancelButton.classList.add('dx-cancel');
 	status.after(cancelButton);
-	if (!fontData._diagnoseOnly) {
+	if (state.font) {
 		preflightButton = button('Check current font', preflightProject);
 		preflightButton.title = 'Create and check a test export of your current edits without applying it.';
 		checkRow.appendChild(preflightButton);
 	}
-	if (fontData._originalBuffer) {
+	if (state.originalBuffer) {
 		originalTools.appendChild(button('Download original', () => {
-			download(fontData._originalBuffer, fontData._fileName || 'original.font');
+			download(state.originalBuffer, state.fileName || 'original.font');
 		}));
 	}
 	if (context.canUndo()) {
@@ -516,7 +516,7 @@ function render(container, fontData, context) {
 			}
 		}));
 	}
-	if (fontData._dirty && context.canRevert()) {
+	if (state.dirty) {
 		currentTools.appendChild(button('Revert to original project', async () => {
 			if (!window.confirm('Discard current edits and restore the original project?')) return;
 			invalidate();
@@ -531,14 +531,14 @@ function render(container, fontData, context) {
 		'Cancel pending work stops checks or fixes in progress without applying them. After applying a change, Undo last change restores the previous working copy (one step). Separate edits on another collection face can block repair. Browser checks do not prove that every glyph renders identically.'));
 
 	let inspectionFace = context.inspectionFace ?? '';
-	if (fontData._collection?.numFonts > 1) {
+	if (state.collection) {
 		const label = element('label', 'dx-decision', 'Original collection scope ');
 		const chooser = element('select', 'dx-face-chooser');
 		chooser.setAttribute('aria-label', 'Original collection scope');
 		const all = element('option', '', 'All faces and collection');
 		all.value = '';
 		chooser.appendChild(all);
-		for (let i = 0; i < fontData._collection.numFonts; i++) {
+		for (let i = 0; i < state.collection.length; i++) {
 			const option = element('option', '', `Face ${i + 1}`);
 			option.value = String(i);
 			chooser.appendChild(option);
@@ -556,14 +556,14 @@ function render(container, fontData, context) {
 
 	async function renderOriginal(controls, operation) {
 		originalArea.replaceChildren();
-		if (!fontData._originalBuffer) {
+		if (!state.originalBuffer) {
 			originalArea.appendChild(element('p', 'dx-empty',
 				'Authored JSON project - no original binary. Use current-project preflight to inspect exact export bytes.'));
 			return;
 		}
 		try {
 			const options = { ...inspectionOptions(), ...controls, ...(inspectionFace === '' ? {} : { faceIndex: Number(inspectionFace) }) };
-			const report = await FontFlux.inspectAsync(fontData._originalBuffer, { ...options, cache: inspectionCache });
+			const report = await FontFlux.inspectAsync(state.originalBuffer, { ...options, cache: inspectionCache });
 			if (operation !== version) return;
 			originalArea.appendChild(renderReport(report));
 		} catch (error) {
@@ -830,13 +830,13 @@ function render(container, fontData, context) {
 		message('Preflighting current project - export and verification pending…');
 		try {
 			const controls = beginWork(), options = inspectionOptions();
-			const result = await context.projectFont().preflightAsync({
-				...options, format: 'sfnt', originalSource: context.originalSource?.(), ...controls,
+			const result = await state.font.preflightAsync({
+				...options, format: 'sfnt', ...controls,
 			});
 			if (!active(token, operation)) return;
 			const audit = await preflightAudit(result, {
-				target: 'sfnt', profile: options.profile, profileVersion: options.profileVersion, fileName: fontData._fileName,
-				sourceFaceIndex: fontData._collectionIndex ?? 0,
+				target: 'sfnt', profile: options.profile, profileVersion: options.profileVersion, fileName: state.fileName,
+				sourceFaceIndex: state.faceIndex,
 			});
 			if (!active(token, operation)) return;
 			currentArea.replaceChildren(element('h3', 'dx-section-heading', 'Checks on your current edits'));
@@ -1043,12 +1043,12 @@ function render(container, fontData, context) {
 		if (result.state === 'verified' && result.verification?.passed && result.buffer)
 			controls.appendChild(button(application === 'applied' ? 'Download applied font' : 'Download checked font', () => {
 			const ext = candidateExtension(result.buffer, result.after?.format);
-			download(result.buffer, `${(fontData._fileName || 'font').replace(/\.[^.]+$/, '')}-${application === 'applied' ? 'fixed' : 'checked'}${ext}`);
+			download(result.buffer, `${(state.fileName || 'font').replace(/\.[^.]+$/, '')}-${application === 'applied' ? 'fixed' : 'checked'}${ext}`);
 		}));
 		controls.appendChild(button('Download audit report', () => {
 			const { buffer: _buffer, ...audit } = result;
 			download(JSON.stringify({ ...audit, application, browserPreview, target: result.after?.format, faceIndex: result.faceIndex ?? 0,
-				sourceFaceIndex: fontData._collectionIndex ?? 0, profile: result.after?.profile }, null, 2),
+				sourceFaceIndex: state.faceIndex, profile: result.after?.profile }, null, 2),
 				'font-quality-report.json', 'application/json');
 		}));
 		if (review) controls.appendChild(button('Download reviewed plan', () =>
@@ -1091,9 +1091,9 @@ function render(container, fontData, context) {
 				const report = await FontFlux.inspectAsync(currentBinary, { ...options, ...controls, cache: inspectionCache });
 				if (!active(token, operation)) return;
 				currentArea.replaceChildren();
-				sourceDescription.textContent = fontData._diagnoseOnly
+				sourceDescription.textContent = !state.font
 					? 'This file could not be opened as an editable font. The checks and recovery suggestions use its loaded bytes; there is no editable working copy yet.'
-					: fontData._dirty
+					: state.dirty
 						? 'Checking the latest font bytes applied to your working copy, not the original file.'
 						: 'No edits have been applied yet. These checks use the loaded font bytes, which still match the original file.';
 				currentArea.appendChild(showOffers(report, currentBinary, token, options));
@@ -1108,7 +1108,7 @@ function render(container, fontData, context) {
 					element('p', 'dx-card-msg', 'Choose "Check current font" to create a test export and find fixes for your working copy. Original-file findings are separate and do not describe these edits.'),
 				);
 				showOffers(null, null, token);
-				message(fontData._dirty
+				message(state.dirty
 					? 'Current project contains edits. Preflight it separately; repairs to old input would discard those edits.'
 					: 'Use current-project preflight. Unsupported repairs remain unavailable.');
 			}

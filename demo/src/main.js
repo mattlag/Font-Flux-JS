@@ -13,87 +13,36 @@ const app = document.getElementById('app');
 
 let fontFaceURL = null;
 let previewFontFace = null;
-let currentFontData = null;
+let currentDocument = null;
 let currentPreviewBuffer = null;
 let navigationVersion = 0;
 let woff2Failure = null;
-const documentStates = new WeakMap();
-const transientKeys = new Set([
-	'_fileName', '_originalBuffer', '_dirty', '_collection', '_collectionFonts',
-	'_collectionIndex', '_collectionInstances', '_loadError', '_diagnoseOnly',
-]);
-
-function projectData(data) {
-	return Object.fromEntries(Object.entries(data).filter(([key]) => !transientKeys.has(key)));
+function projectKey(state) {
+	return state.font?.toJSON(0) ?? null;
 }
 
-function snapshot(data) {
-	return structuredClone(projectData(data));
-}
-
-function projectKey(data) {
-	return new FontFlux(projectData(data)).toJSON(0);
-}
-
-function stateFor(data) {
-	if (!documentStates.has(data)) {
-		documentStates.set(data, {
-			revision: 0,
-			original: snapshot(data),
-			originalDiagnoseOnly: !!data._diagnoseOnly,
-			originalError: data._loadError,
-			originalPreview: null,
-			originalPreviewFace: null,
-			originalPreviewWasCSS: false,
-			undo: null,
-			binary: data._originalBuffer ?? null,
-			binaryKey: projectKey(data),
-		});
+// Native preservation belongs to the imported instance. Keep UI state and
+// circular collection links out of the editable data sent to the worker.
+function prepareFromInstances(instances, fileName, buffer) {
+	const originalBuffer = buffer?.slice(0) ?? null;
+	const faces = instances.map((instance, faceIndex) => {
+		const font = instance instanceof FontFlux ? instance : null;
+		const originalKey = font?.toJSON(0) ?? null;
+		return {
+			font, fileName, faceIndex, originalBuffer, originalKey,
+			loadError: instance.error, originalError: instance.error,
+			dirty: false, revision: 0, undo: null,
+			binary: originalBuffer, binaryKey: originalKey,
+		};
+	});
+	if (faces.length > 1) {
+		for (const face of faces) face.collection = faces;
 	}
-	return documentStates.get(data);
-}
-
-/**
- * Bridge between FontFlux class instances and the demo's tab UI.
- *
- * The tabs were originally written against the raw simplified-data shape
- * returned by the (now-internal) `importFont()` helper. Rather than rewrite
- * every tab to read instance getters one by one, we attach the per-document
- * demo state (`_fileName`, `_originalBuffer`, `_dirty`, `_collection*`,
- * `_loadError`, ...) directly to `font.data` — the live simplified object
- * exposed by the public `FontFlux` API. Tabs receive that simplified object
- * unchanged.
- *
- * @param {import('font-flux-js').FontFlux[]} instances
- * @param {string} fileName
- * @param {ArrayBuffer|null} originalBuffer Binary source, or null for JSON.
- * @returns {object} fontData for tab consumption
- */
-function prepareFromInstances(instances, fileName, originalBuffer) {
-	const dataObjects = instances.map((inst) => inst.data);
-	const isCollection = dataObjects.length > 1;
-	const preservedBuffer = originalBuffer?.slice(0) ?? null;
-
-	for (let i = 0; i < dataObjects.length; i++) {
-		const d = dataObjects[i];
-		if (instances[i] instanceof FontFlux) {
-			for (const key of transientKeys) delete d[key];
-		}
-		d._fileName = fileName;
-		if (preservedBuffer) d._originalBuffer = preservedBuffer;
-		d._dirty = false;
-		if (isCollection) {
-			d._collection = { numFonts: dataObjects.length };
-			d._collectionFonts = dataObjects;
-			d._collectionIndex = i;
-		}
-		stateFor(d);
-	}
-	return dataObjects[0];
+	return faces.find((face) => face.font) ?? faces[0];
 }
 
 function showLoadingScreen() {
-	currentFontData = null;
+	currentDocument = null;
 	clearFontPreview();
 
 	app.className = '';
@@ -140,23 +89,21 @@ function showLoadingScreen() {
 					try {
 						return FontFlux.open(buffer, { faceIndex });
 					} catch (faceError) {
-						return { data: { _diagnoseOnly: true, _loadError: faceError } };
+						return { error: faceError };
 					}
 				});
 			}
 
-			const prepared = prepareFromInstances(instances, fileName, buffer);
-			const first = prepared._collectionFonts?.find((face) => !face._diagnoseOnly) || prepared;
-			if (!first._diagnoseOnly) {
+			const first = prepareFromInstances(instances, fileName, buffer);
+			if (first.font) {
 				try {
-					const preview = prepared._collectionFonts
-						? new FontFlux(projectData(first)).export({ format: 'sfnt' }) : buffer;
+					const preview = first.collection ? first.font.export({ format: 'sfnt' }) : buffer;
 					injectFontFace(preview, fileName);
 				} catch (previewError) {
 					console.warn('Font imported without a browser preview:', previewError);
 				}
 			}
-			showApp(first, { initialTab: first._diagnoseOnly ? 'diagnose' : 'overview' });
+			showApp(first, { initialTab: first.font ? 'overview' : 'diagnose' });
 		} catch (err) {
 			console.error('Import error:', err);
 			if (typeof buffer === 'string') {
@@ -176,14 +123,7 @@ function showLoadingScreen() {
 				console.error('Inspection failed:', error);
 			}
 			if (canDiagnose) {
-				const stub = {
-					_fileName: fileName,
-					_originalBuffer: buffer.slice(0),
-					_dirty: false,
-					_diagnoseOnly: true,
-					_loadError: err,
-				};
-				showApp(stub, { initialTab: 'diagnose', errorMode: true });
+				showApp(prepareFromInstances([{ error: err }], fileName, buffer), { initialTab: 'diagnose' });
 			} else {
 				screen.showError(`Failed to parse font: ${err.message}. Inspection failed: ${inspectionError?.message}`);
 			}
@@ -201,12 +141,12 @@ function clearFontPreview(retainFace = null) {
 	currentPreviewBuffer = null;
 }
 
-async function refreshFontPreview(buffer, expectedFontData) {
+async function refreshFontPreview(buffer, expectedDocument) {
 	const expectedNavigation = navigationVersion;
 	const nextPreview = buffer.slice(0);
 	const replacement = new FontFace('DemoLoadedFont', buffer);
 	await replacement.load();
-	if (currentFontData !== expectedFontData || navigationVersion !== expectedNavigation) {
+	if (currentDocument !== expectedDocument || navigationVersion !== expectedNavigation) {
 		throw new Error('The active font changed while loading the preview');
 	}
 	document.fonts.add(replacement);
@@ -261,12 +201,12 @@ function injectFontFace(buffer, fileName) {
 	currentPreviewBuffer = nextPreview;
 }
 
-function showApp(fontData, options = {}) {
-	const { initialTab = 'overview', errorMode = !!fontData._diagnoseOnly } = options;
+function showApp(state, { initialTab = 'overview' } = {}) {
+	const fontData = state.font?.data;
+	const errorMode = !state.font;
 	navigationVersion++;
-	currentFontData = fontData;
-	const state = stateFor(fontData);
-	if (!state.originalPreview && !fontData._dirty && currentPreviewBuffer) {
+	currentDocument = state;
+	if (!state.originalPreview && !state.dirty && currentPreviewBuffer) {
 		state.originalPreview = currentPreviewBuffer.slice(0);
 		state.originalPreviewFace = previewFontFace;
 		state.originalPreviewWasCSS = !!document.getElementById('demo-font-face');
@@ -277,7 +217,7 @@ function showApp(fontData, options = {}) {
 	// ── App context shared with tabs ──
 
 	function markDirty() {
-		fontData._dirty = true;
+		state.dirty = true;
 		state.revision++;
 		updateQualitySummary(null);
 		window.dispatchEvent(new Event('fontflux:project-change'));
@@ -298,12 +238,12 @@ function showApp(fontData, options = {}) {
 	}
 
 	function capture() {
-		return { data: fontData, revision: state.revision, navigation: navigationVersion, key: projectKey(fontData) };
+		return { state, revision: state.revision, navigation: navigationVersion, key: projectKey(state) };
 	}
 
 	function isCurrent(token) {
-		return !!token && currentFontData === token.data && state.revision === token.revision
-			&& navigationVersion === token.navigation && projectKey(fontData) === token.key;
+		return !!token && currentDocument === token.state && state.revision === token.revision
+			&& navigationVersion === token.navigation && projectKey(state) === token.key;
 	}
 
 	let diagnoseLeave = null;
@@ -317,55 +257,50 @@ function showApp(fontData, options = {}) {
 			: buffer ? new FontFace('DemoLoadedFont', buffer) : null;
 		const nextBinary = restore ? restore.binary : binary.slice(0);
 		const nextPreview = buffer?.slice(0) ?? null;
-		const nextBinaryKey = restore ? restore.binaryKey : new FontFlux(projectData(next)).toJSON(0);
+		const nextBinaryKey = restore ? restore.binaryKey : next.toJSON(0);
 		const nextCollectionKeys = !restore && binary.byteLength >= 4 && new DataView(binary).getUint32(0) === 0x74746366
-			? (fontData._collectionFonts ?? []).map((data) => ({ data, key: data === fontData ? nextBinaryKey : projectKey(data) })) : [];
+			? (state.collection ?? []).map((member) => ({ member, key: member === state ? nextBinaryKey : projectKey(member) })) : [];
 		if (replacement && !restore) await replacement.load();
 		if (!isCurrent(token) || !isAllowed()) throw new Error('The project, active view, or decision changed; candidate is stale');
 		const previous = {
-			data: snapshot(fontData),
-			dirty: fontData._dirty,
-			diagnoseOnly: fontData._diagnoseOnly,
-			loadError: fontData._loadError,
+			font: state.font,
+			dirty: state.dirty,
+			loadError: state.loadError,
 			preview: currentPreviewBuffer?.slice(0) ?? null,
 			previewFace: previewFontFace,
 			previewWasCSS: !!document.getElementById('demo-font-face'),
 			binary: state.binary,
 			binaryKey: state.binaryKey,
 			qualityReceipt: state.binaryKey === token.key ? state.qualityReceipt : null,
-			collectionBinaries: (fontData._collectionFonts ?? []).map((data) => ({
-				data, binary: stateFor(data).binary, binaryKey: stateFor(data).binaryKey,
+			collectionBinaries: (state.collection ?? []).map((member) => ({
+				member, binary: member.binary, binaryKey: member.binaryKey,
 			})),
 		};
 		const cssPreview = !replacement && restore?.previewWasCSS && buffer
-			? prepareCSSPreview(buffer, fontData._fileName) : null;
+			? prepareCSSPreview(buffer, state.fileName) : null;
 		if (replacement) document.fonts.add(replacement);
 		diagnoseLeave?.();
-		for (const key of Object.keys(fontData)) if (!transientKeys.has(key)) delete fontData[key];
-		Object.assign(fontData, next);
-		fontData._dirty = restore ? restore.dirty : true;
-		fontData._diagnoseOnly = restore?.diagnoseOnly ?? false;
-		fontData._loadError = restore?.loadError;
+		state.font = next;
+		state.dirty = restore ? restore.dirty : true;
+		state.loadError = restore?.loadError;
 		state.revision++;
 		state.binary = nextBinary;
 		state.binaryKey = nextBinaryKey;
 		state.qualityReceipt = restore ? restore.qualityReceipt ?? null : receipt;
 		state.undo = restore ? null : previous;
-		for (const data of fontData._collectionFonts ?? []) {
-			if (data !== fontData) {
-				stateFor(data).undo = null;
-				stateFor(data).qualityReceipt = null;
+		for (const member of state.collection ?? []) {
+			if (member !== state) {
+				member.undo = null;
+				member.qualityReceipt = null;
 			}
 		}
 		if (restore?.collectionBinaries) {
-			for (const previous of restore.collectionBinaries) {
-				const member = stateFor(previous.data);
-				member.binary = previous.binary;
-				member.binaryKey = previous.binaryKey;
+			for (const { member, binary, binaryKey } of restore.collectionBinaries) {
+				member.binary = binary;
+				member.binaryKey = binaryKey;
 			}
 		} else {
-			for (const { data, key } of nextCollectionKeys) {
-				const member = stateFor(data);
+			for (const { member, key } of nextCollectionKeys) {
 				member.binary = state.binary;
 				member.binaryKey = key;
 			}
@@ -378,41 +313,32 @@ function showApp(fontData, options = {}) {
 		}
 		currentPreviewBuffer = nextPreview;
 		window.dispatchEvent(new Event('fontflux:project-change'));
-		showApp(fontData, { initialTab: 'diagnose' });
+		showApp(state, { initialTab: 'diagnose' });
 		app.querySelector('#dx-tab-current')?.focus();
 	}
 
 	const appContext = {
-		fontData,
 		markDirty,
 		updateQualitySummary,
 		invalidateL1Cache,
-		refreshPreview: (buffer) => refreshFontPreview(buffer, fontData),
+		refreshPreview: (buffer) => refreshFontPreview(buffer, state),
 		capture,
 		isCurrent,
-		projectFont: () => new FontFlux(snapshot(fontData)),
-		originalSource: () => fontData._originalBuffer ? {
-			bytes: fontData._originalBuffer,
-			options: fontData._collection ? { faceIndex: fontData._collectionIndex ?? 0 } : {},
-		} : undefined,
 		repairInput: () => {
-			if (!state.binary || state.binaryKey !== projectKey(fontData)) return null;
+			if (!state.binary || state.binaryKey !== projectKey(state)) return null;
 			if (state.binary.byteLength >= 4 && new DataView(state.binary).getUint32(0) === 0x74746366 &&
-				fontData._collectionFonts?.some((data) => {
-					const other = stateFor(data);
-					return other.binary !== state.binary || other.binaryKey !== projectKey(data);
-				})) return null;
+				state.collection?.some((other) =>
+					other.binary !== state.binary || other.binaryKey !== projectKey(other))) return null;
 			return state.binary.slice(0);
 		},
 		canUndo: () => !!state.undo,
-		get qualityReceipt() { return state.binaryKey === projectKey(fontData) ? state.qualityReceipt : null; },
-		canRevert: () => !!state.original,
+		get qualityReceipt() { return state.binaryKey === projectKey(state) ? state.qualityReceipt : null; },
 		onDiagnoseLeave: (handler) => { diagnoseLeave = handler; },
 		get inspectionFace() { return inspectionFace; },
 		commit: async (buffer, token, isAllowed, scope = {}) => {
 			if (!isCurrent(token)) throw new Error('Candidate is stale');
 			const collection = scope.format === 'collection';
-			if (collection && scope.faceIndex !== (fontData._collectionIndex ?? 0))
+			if (collection && scope.faceIndex !== state.faceIndex)
 				throw new Error('The repaired collection face is not the active project face.');
 			const font = FontFlux.open(buffer, collection ? { faceIndex: scope.faceIndex } : {});
 			let preview = buffer;
@@ -421,26 +347,28 @@ function showApp(fontData, options = {}) {
 				if (checked.state !== 'verified') throw new Error(checked.error);
 				preview = checked.buffer;
 			}
-			await installProject(font.data, preview, token, null, isAllowed, buffer, scope.receipt);
+			await installProject(font, preview, token, null, isAllowed, buffer, scope.receipt);
 		},
 		undo: async () => {
 			const previous = state.undo;
 			if (!previous) throw new Error('No undo step is available');
-			await installProject(structuredClone(previous.data), previous.preview, capture(), previous);
+			await installProject(previous.font, previous.preview, capture(), previous);
 		},
 		revert: async () => {
+			const font = state.originalError ? null : state.originalBuffer
+				? FontFlux.open(state.originalBuffer, { faceIndex: state.faceIndex })
+				: FontFlux.fromJSON(state.originalKey);
 			const original = {
-				dirty: false, diagnoseOnly: state.originalDiagnoseOnly, loadError: state.originalError,
-				binary: fontData._originalBuffer ?? null, binaryKey: new FontFlux(state.original).toJSON(0),
+				dirty: false, loadError: state.originalError,
+				binary: state.originalBuffer, binaryKey: state.originalKey,
 				previewFace: state.originalPreviewFace, previewWasCSS: state.originalPreviewWasCSS,
 			};
-			const members = fontData._collectionFonts ?? [];
-			if (members.every((data) => data === fontData || projectKey(data) === new FontFlux(stateFor(data).original).toJSON(0)))
-				original.collectionBinaries = members.map((data) => ({
-					data, binary: data._originalBuffer ?? null,
-					binaryKey: data === fontData ? original.binaryKey : projectKey(data),
+			const members = state.collection ?? [];
+			if (members.every((member) => member === state || projectKey(member) === member.originalKey))
+				original.collectionBinaries = members.map((member) => ({
+					member, binary: member.originalBuffer, binaryKey: member.originalKey,
 				}));
-			await installProject(structuredClone(state.original), state.originalPreview, capture(), original);
+			await installProject(font, state.originalPreview, capture(), original);
 		},
 	};
 
@@ -460,34 +388,33 @@ function showApp(fontData, options = {}) {
 	const fontName = document.createElement('span');
 	fontName.className = 'font-name';
 	const displayName =
-		fontData.font?.fullName ||
-		fontData.font?.familyName ||
-		fontData._fileName ||
+		fontData?.font?.fullName ||
+		fontData?.font?.familyName ||
+		state.fileName ||
 		'Untitled Font';
 	fontName.textContent = displayName;
 
 	headerLeft.append(title, fontName);
 
 	// Collection font chooser
-	if (fontData._collectionFonts && fontData._collectionFonts.length > 1) {
+	if (state.collection) {
 		const chooser = document.createElement('select');
 		chooser.className = 'font-chooser';
 		chooser.setAttribute('aria-label', 'Active collection face');
-		for (let i = 0; i < fontData._collectionFonts.length; i++) {
-			const f = fontData._collectionFonts[i];
+		for (const { font, faceIndex } of state.collection) {
 			const opt = document.createElement('option');
-			opt.value = String(i);
+			opt.value = String(faceIndex);
 			opt.textContent =
-				f.font?.fullName || f.font?.familyName || `Font ${i + 1}`;
-			if (i === (fontData._collectionIndex ?? 0)) opt.selected = true;
+				font?.info?.fullName || font?.info?.familyName || `Font ${faceIndex + 1}`;
+			if (faceIndex === state.faceIndex) opt.selected = true;
 			chooser.appendChild(opt);
 		}
 		chooser.addEventListener('change', async () => {
 			const idx = parseInt(chooser.value, 10);
-			const nextFont = fontData._collectionFonts[idx];
-			if (nextFont._diagnoseOnly) {
+			const next = state.collection[idx];
+			if (!next.font) {
 				diagnoseLeave?.();
-				chooser.value = String(fontData._collectionIndex ?? 0);
+				chooser.value = String(state.faceIndex);
 				inspectionFace = idx;
 				delete l1Cache.diagnose;
 				activeL1 = null;
@@ -498,11 +425,11 @@ function showApp(fontData, options = {}) {
 			try {
 				diagnoseLeave?.();
 				navigationVersion++;
-				const buffer = new FontFlux(nextFont).export({ format: 'sfnt' });
-				await refreshFontPreview(buffer, fontData);
-				showApp(nextFont);
+				const buffer = next.font.export({ format: 'sfnt' });
+				await refreshFontPreview(buffer, state);
+				showApp(next);
 			} catch (err) {
-				chooser.value = String(fontData._collectionIndex ?? 0);
+				chooser.value = String(state.faceIndex);
 				alert(`Unable to preview this face: ${err.message}`);
 			} finally {
 				chooser.disabled = false;
@@ -560,7 +487,7 @@ function showApp(fontData, options = {}) {
 	try {
 		const binary = appContext.repairInput();
 		const report = binary ? FontFlux.inspect(binary,
-			fontData._collection ? { faceIndex: fontData._collectionIndex ?? 0 } : {}) : null;
+			state.collection ? { faceIndex: state.faceIndex } : {}) : null;
 		updateQualitySummary(report?.diagnostics?.summary ?? null);
 	} catch (error) {
 		console.error('Current-font badge inspection failed:', error);
@@ -568,7 +495,7 @@ function showApp(fontData, options = {}) {
 	}
 
 	// Tables tab badge: medium-gray count of parsed tables.
-	if (fontData.tables) {
+	if (fontData?.tables) {
 		const tableCount = Object.keys(fontData.tables).length;
 		if (tableCount > 0) {
 			const badge = document.createElement('span');
@@ -592,11 +519,9 @@ function showApp(fontData, options = {}) {
 			const name =
 				fontData.font?.familyName ||
 				fontData.font?.fullName ||
-				fontData._fileName?.replace(/\.[^.]+$/, '') ||
+				state.fileName?.replace(/\.[^.]+$/, '') ||
 				'font';
-			// Wrap the live simplified object back into a FontFlux instance
-			// so we go through the public toJSON() serializer.
-			const json = new FontFlux(projectData(fontData)).toJSON();
+			const json = state.font.toJSON();
 			const blob = new Blob([json], { type: 'application/json' });
 			const url = URL.createObjectURL(blob);
 			const a = document.createElement('a');
@@ -610,7 +535,7 @@ function showApp(fontData, options = {}) {
 		exportBtn.className = 'header-btn header-btn-primary';
 		exportBtn.textContent = 'Export Font';
 		exportBtn.addEventListener('click', () => {
-			createSaveDialog(app, fontData, appContext);
+			createSaveDialog(app, state, appContext);
 		});
 
 		headerRight.append(jsonBtn, exportBtn);
@@ -644,7 +569,7 @@ function showApp(fontData, options = {}) {
 
 			if (key === 'overview') {
 				panel.classList.add('l1-panel-padded');
-				overviewTab.render(panel, fontData, appContext);
+				overviewTab.render(panel, state, appContext);
 			} else if (key === 'preview') {
 				panel.classList.add('l1-panel-padded');
 				previewTab.render(panel, fontData);
@@ -656,7 +581,7 @@ function showApp(fontData, options = {}) {
 				renderTablesPanel(panel, fontData);
 			} else if (key === 'diagnose') {
 				panel.classList.add('l1-panel-padded');
-				diagnoseTab.render(panel, fontData, appContext);
+				diagnoseTab.render(panel, state, appContext);
 			} else if (key === 'info') {
 				panel.classList.add('l1-panel-padded');
 				renderInfoTab(panel);
