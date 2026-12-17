@@ -167,6 +167,92 @@ async function verifyOverviewExports(page, url) {
 	assert.equal((await exportBytes(/\.otf$/)).toString('ascii', 0, 4), 'OTTO');
 }
 
+async function verifyDocumentWork(page, url, makeFont) {
+	await page.goto(url);
+	await page.evaluate(async (moduleURL) => {
+		const { FontFlux } = await import(moduleURL);
+		const stats = window.documentWork = { reads: 0, keys: 0, inspections: 0, hits: 0 };
+		const stringify = JSON.stringify;
+		JSON.stringify = function (value, ...args) {
+			if (value?.font && value?.glyphs && value._schemaVersion === 1) stats.keys++;
+			return stringify(value, ...args);
+		};
+		const asyncInspect = FontFlux.inspectAsync;
+		FontFlux.inspectAsync = async (...args) => {
+			stats.inspections++;
+			const report = await asyncInspect.apply(FontFlux, args);
+			if (report.cache?.status === 'hit') stats.hits++;
+			return report;
+		};
+		for (const method of ['open', 'openAll']) {
+			const open = FontFlux[method];
+			FontFlux[method] = (...args) => {
+				const result = open.apply(FontFlux, args);
+				for (const font of [result].flat()) {
+					window.workingFont = font;
+					for (const glyph of font.glyphs) {
+						const descriptor = Object.getOwnPropertyDescriptor(glyph, 'charStringDisassembly');
+						if (descriptor?.get) Object.defineProperty(glyph, 'charStringDisassembly', {
+							...descriptor, get() { stats.reads++; return descriptor.get.call(this); },
+						});
+					}
+				}
+				return result;
+			};
+		}
+	}, coreURL);
+	await page.locator('input[type="file"]').setInputFiles(resolve('test', 'sample fonts', 'oblegg.otf'));
+	await page.locator('.font-name').waitFor();
+	assert.equal(await page.evaluate(() => window.documentWork.reads), 0, 'opening should not disassemble CFF glyphs');
+	await page.waitForFunction(() => document.querySelector('.l1-tab-badge-neutral[title="Current font needs checking"]') === null);
+	await diagnose(page);
+	await expect(page.locator('.dx-status')).toContainText('Checked current font');
+	const stats = await page.evaluate(() => window.documentWork);
+	assert(stats.keys <= 5, `Opening and inspecting used ${stats.keys} project keys`);
+	assert(stats.inspections >= 3 && stats.hits >= 2, 'expected badge inspection reuse');
+	assert.equal(stats.reads, 0);
+	await page.evaluate(() => { window.workingFont.glyphs[1].charStringDisassembly = 'explicit edit'; });
+	await clickFix(page, 'cff.charstrings-index');
+	await expect(page.locator('.dx-status')).toContainText('Project changed');
+
+	await page.goto(url);
+	await page.evaluate(async (moduleURL) => {
+		const { FontFlux } = await import(moduleURL);
+		const open = FontFlux.open;
+		window.openedFaces = [];
+		FontFlux.open = (bytes, options) => {
+			window.openedFaces.push(options.faceIndex);
+			return open.call(FontFlux, bytes, options);
+		};
+		const inspect = FontFlux.inspectAsync;
+		FontFlux.inspectAsync = async (bytes, options) => {
+			if (window.releaseBadge) return inspect.call(FontFlux, bytes, options);
+			window.badgeSignal = options.signal;
+			await new Promise((resolve) => { window.releaseBadge = resolve; });
+			window.badgeReturned = true;
+			return { diagnostics: { summary: { errorCount: 99, warningCount: 0 } } };
+		};
+	}, coreURL);
+	const collection = FontFlux.exportCollection([makeFont(), makeFont(false, 950), makeFont(false, 800)]);
+	await page.locator('input[type="file"]').setInputFiles({
+		name: 'lazy.ttc', mimeType: 'font/collection', buffer: Buffer.from(collection),
+	});
+	const chooser = page.getByLabel('Active collection face');
+	await expect(chooser.locator('option')).toHaveCount(3);
+	assert.deepEqual(await page.evaluate(() => window.openedFaces), [0]);
+	await editFamily(page, 'Keep this edit');
+	assert(await page.evaluate(() => window.badgeSignal.aborted));
+	await page.evaluate(() => window.releaseBadge());
+	await page.waitForFunction(() => window.badgeReturned);
+	await expect(page.locator('.l1-tab-badge[title="Current font needs checking"]')).toHaveText('?');
+	await chooser.selectOption('2');
+	await expect(chooser).toBeEnabled();
+	assert.deepEqual(await page.evaluate(() => window.openedFaces), [0, 2]);
+	await chooser.selectOption('0');
+	await expect(chooser).toBeEnabled();
+	assert.equal(JSON.parse(await json(page)).font.familyName, 'Keep this edit');
+}
+
 export async function verifyDiagnoseViews(page, url, makeFont) {
 	await page.setViewportSize({ width: 1280, height: 900 });
 	const bytes = makeFont().export({ format: 'sfnt' });
@@ -669,6 +755,8 @@ export async function verifyLossWarnings(page, url, makeFont) {
 }
 
 export async function verifyDemoQuality(page, url, makeFont, engine) {
+	await verifyDocumentWork(page, url, makeFont);
+	console.log(`${engine} lazy CFF, bounded project keys, async badge and on-demand faces: passed`);
 	await verifyOverviewExports(page, url);
 	console.log(`${engine} native export parity, metadata edits and authored CFF: passed`);
 	await verifyDiagnoseViews(page, url, makeFont);

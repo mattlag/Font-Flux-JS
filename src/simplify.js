@@ -724,8 +724,10 @@ function deferDisassembly(glyph, bytes) {
 			return text;
 		},
 		set(value) {
-			original = null;
-			text = value;
+			// An explicit override is project data, no longer a derived view.
+			Object.defineProperty(this, 'charStringDisassembly', {
+				value, writable: true, enumerable: true, configurable: true,
+			});
 		},
 	});
 }

@@ -90,6 +90,15 @@ untouched native payloads where possible. Applying a checked export or repair
 installs a new native instance. Undo restores the previous instance, while
 revert reloads the original project. JSON alone cannot restore native packing.
 
+For TTC/OTC files the demo opens the first readable face, then decodes other
+faces when selected. Unvisited faces have numbered labels. Switching faces
+keeps edits and undo history but can release an untouched face. The Diagnose
+badge checks the active binary in a worker. Diagnose reuses matching inspection
+results through a bounded, content-keyed cache, not as authorization for a
+repair. The demo checks live project contents before applying changes and
+downloading verified exports. Opening and inspecting a native CFF font does
+not require reading every glyph's disassembly.
+
 The demo validates and exports a detached subset candidate, loads its preview,
 then commits the glyph changes. Failed validation, export, or preview loading
 leaves the source unchanged. It preserves the original tables and refreshes

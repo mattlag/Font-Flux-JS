@@ -1,5 +1,5 @@
 /*!
-* Font Flux JS v2.11.6
+* Font Flux JS v2.11.7
 * Copyright (c) 2026 Matt LaGrandeur
 * Licensed under GPL-3.0-only. See LICENSE for details.
 */
@@ -1731,7 +1731,12 @@ function Je(e, t) {
 			return n &&= (r = Fe(n), null), r;
 		},
 		set(e) {
-			n = null, r = e;
+			Object.defineProperty(this, "charStringDisassembly", {
+				value: e,
+				writable: !0,
+				enumerable: !0,
+				configurable: !0
+			});
 		}
 	});
 }
@@ -51993,7 +51998,7 @@ var DE = class e {
 //#region src/main.js
 yE(() => new Worker(new URL(
 	/* @vite-ignore */
-	"" + new URL("assets/quality-worker-entry-4kRFiAsN.js", import.meta.url).href,
+	"" + new URL("assets/quality-worker-entry-ox4WJuX5.js", import.meta.url).href,
 	"" + import.meta.url
 ), { type: "module" }));
 async function OE() {

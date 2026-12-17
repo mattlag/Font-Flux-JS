@@ -1,6 +1,6 @@
 # Preserve what the user did not edit
 
-**Next: DEMO-02 - responsive document management.** Finish the [demo phases](#demo-app) before scoping [F02](#feature-candidates).
+**Next: DEMO-03 - accurate previews.** Finish the [demo phases](#demo-app) before scoping [F02](#feature-candidates).
 The 14 defects reproduced at `56df983` (2.10.5) have regressions in 2.11.0.
 
 **Done means:** add a failing regression, fix the cause, verify the first emitted
@@ -60,7 +60,7 @@ reject it explicitly before returning bytes.
 Run `npm run test:demo` in Chromium and Firefox. Test downloaded bytes, not just the displayed result.
 
 - [x] **DEMO-01 - Preservation and metadata (2.11.6).** Keep native instances separate from UI state. [Browser regressions](../scripts/verify-demo-quality.mjs) cover unchanged and renamed exports, localized names, intermediate weights, cancel/no-op edits and authored CFF.
-- [ ] **DEMO-02 - Responsive document management.** Reduce repeated project serialization without weakening stale checks, retain lazy CFF disassembly, inspect badges asynchronously and load collection faces on demand.
+- [x] **DEMO-02 - Responsive document management (2.11.7).** [Browser checks](../scripts/verify-demo-quality.mjs) cover bounded project serialization, stale inputs, lazy CFF disassembly, asynchronous badge inspection, cache reuse and on-demand collection faces.
 - [ ] **DEMO-03 - Accurate previews.** Render composites on demand, browse all glyphs and aliases, and distinguish class rules from effective kerning.
 - [ ] **DEMO-04 - Safer subsetting.** Use one alias-aware removal plan for counts, confirmation and edits. Leave dependency-aware subsetting to F02.
 - [ ] **DEMO-05 - Editing and usability.** Expand metadata, page large table arrays, improve undo/revert and clarify capability descriptions.

@@ -231,7 +231,7 @@ function render(container, state, context) {
 	let exportAudit = null;
 	let activeFeedback = null;
 	let cards = [];
-	const inspectionCache = FontFlux.createInspectionCache({ maxEntries: 2, maxBytes: 8 * 1024 * 1024 });
+	const { inspectionCache } = context;
 	const forms = [];
 	const suggestionCards = [];
 	const exportButtons = [];
@@ -580,7 +580,7 @@ function render(container, state, context) {
 		suggestionCards.length = 0;
 		const live = new Map(reportCards(report).map((card) => [card.key, card]));
 		cards = [];
-		for (const previous of context.qualityReceipt?.cards ?? []) {
+		for (const previous of token.receipt?.cards ?? []) {
 			const current = live.get(previous.key);
 			if (previous.fixed && (previous.kind !== 'issue' || !current)) cards.push(previous);
 			else if (current) cards.push({ ...current, evidence: previous.evidence });
@@ -672,14 +672,14 @@ function render(container, state, context) {
 	}
 
 	function markLatest(card, row) {
-		if (context.qualityReceipt?.cardKey === row.key) {
+		if (sourceToken.receipt?.cardKey === row.key) {
 			card.dataset.latestChange = 'true';
 			card.tabIndex = -1;
 		}
 	}
 
 	function currentResult(row) {
-		const latest = context.qualityReceipt;
+		const latest = sourceToken.receipt;
 		return latest && latest.result.outputFingerprint === row.evidence.result.outputFingerprint
 			? { ...row.evidence.result, buffer: latest.result.buffer } : row.evidence.result;
 	}
@@ -833,7 +833,7 @@ function render(container, state, context) {
 			const result = await state.font.preflightAsync({
 				...options, format: 'sfnt', ...controls,
 			});
-			if (!active(token, operation)) return;
+			if (operation !== version || !context.isActive(token)) return;
 			const audit = await preflightAudit(result, {
 				target: 'sfnt', profile: options.profile, profileVersion: options.profileVersion, fileName: state.fileName,
 				sourceFaceIndex: state.faceIndex,
@@ -891,7 +891,7 @@ function render(container, state, context) {
 				message(`Preflight failed: ${error.message}. Project unchanged.`, true);
 			}
 		} finally {
-			if (active(token, operation)) {
+			if (operation === version && context.isActive(token)) {
 				busy = false;
 				updateActions();
 			}
@@ -902,10 +902,10 @@ function render(container, state, context) {
 		if (busy) return;
 		invalidate();
 		const operation = version;
-		const token = context.capture();
+		const token = sourceToken;
 		activeFeedback = entry.feedback;
 		entry.resultArea.replaceChildren();
-		if (!source || !context.isCurrent(sourceToken)) {
+		if (!source || !context.isCurrent(token)) {
 			message('Project changed. Check the current font before applying this fix.', true);
 			return;
 		}
@@ -1018,7 +1018,7 @@ function render(container, state, context) {
 			if (exportIndex < 0) retained.unshift(exportCard);
 			else retained[exportIndex] = exportCard;
 		}
-		await context.commit(result.buffer, token, () => active(token, operation), {
+		await context.commit(result.buffer, token, () => operation === version, {
 			format: result.after?.format, faceIndex: result.faceIndex ?? 0,
 			receipt: { title, repairId, result, review, browserPreview, cardKey, cards: retained },
 		});
@@ -1058,7 +1058,7 @@ function render(container, state, context) {
 	}
 
 	function focusAppliedCard() {
-		const receipt = context.qualityReceipt;
+		const receipt = sourceToken.receipt;
 		const target = wrap.querySelector('[data-latest-change="true"]');
 		if (receipt && target && !receipt.focused) {
 			target.focus({ preventScroll: true });
@@ -1085,7 +1085,7 @@ function render(container, state, context) {
 		try {
 			await renderOriginal(controls, operation);
 			if (!active(token, operation)) return;
-			const currentBinary = context.repairInput();
+			const currentBinary = context.repairInput(token);
 			if (currentBinary) {
 				const options = inspectionOptions(true);
 				const report = await FontFlux.inspectAsync(currentBinary, { ...options, ...controls, cache: inspectionCache });
@@ -1098,7 +1098,7 @@ function render(container, state, context) {
 						: 'No edits have been applied yet. These checks use the loaded font bytes, which still match the original file.';
 				currentArea.appendChild(showOffers(report, currentBinary, token, options));
 				focusAppliedCard();
-				message(context.qualityReceipt ? `Applied: ${context.qualityReceipt.title}. Current font checked.`
+				message(token.receipt ? `Applied: ${token.receipt.title}. Current font checked.`
 					: 'Checked current font. Apply individual fixes below.');
 			} else {
 				updateCounts(null);
@@ -1118,14 +1118,13 @@ function render(container, state, context) {
 				message(`Inspection failed: ${error.message}`, true);
 			}
 		} finally {
-			if (active(token, operation)) { busy = false; updateActions(); }
+			if (operation === version && context.isActive(token)) { busy = false; updateActions(); }
 		}
 	}
 	refreshInspections();
 	updateActions();
 	context.onDiagnoseLeave(() => {
 		invalidate();
-		inspectionCache.clear();
 		message('Navigation cancelled pending work. Reopen Diagnose to inspect again.');
 	});
 }
