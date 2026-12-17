@@ -397,6 +397,17 @@ try {
 							'i',
 						),
 					);
+					const undo = page.getByRole('button', { name: 'Undo last change', exact: true });
+					assert.equal(await undo.count(), composite ? 0 : 1);
+					if (!composite) {
+						await undo.click();
+						assert.deepEqual(await measure(page, 'A', 600), before);
+						assert.equal(await page.locator('.project-status').textContent(), 'Original');
+						assert.equal(await undo.count(), 0);
+						const restored = await downloadFont(page);
+						assert.equal(restored.glyphCount, font.glyphCount);
+						assert.equal(restored.getGlyph(0x41)?.name, 'A');
+					}
 					const screenshot = await page.screenshot({
 						fullPage: true,
 						animations: 'disabled',

@@ -1,6 +1,6 @@
 # Preserve what the user did not edit
 
-**Next: DEMO-05 - editing and usability.** Finish the [demo phases](#demo-app) before scoping [F02](#feature-candidates).
+**Next: agree on the scope of [F02 - dependency-aware subsetting](#feature-candidates).** All five [demo phases](#demo-app) are complete.
 The 14 defects reproduced at `56df983` (2.10.5) have regressions in 2.11.0.
 
 **Done means:** add a failing regression, fix the cause, verify the first emitted
@@ -63,7 +63,7 @@ Run `npm run test:demo` in Chromium and Firefox. Test downloaded bytes, not just
 - [x] **DEMO-02 - Responsive document management (2.11.7).** [Browser checks](../scripts/verify-demo-quality.mjs) cover bounded project serialization, stale inputs, lazy CFF disassembly, asynchronous badge inspection, cache reuse and on-demand collection faces.
 - [x] **DEMO-03 - Accurate previews (2.11.8).** [Browser checks](../scripts/verify-demo.mjs) cover paged glyphs, aliases, composite outlines and ligatures, CFF2 data and effective kerning exceptions.
 - [x] **DEMO-04 - Safer subsetting (2.11.9).** One removal plan counts mappings and glyphs separately. [Transaction tests](../test/demo-subset.test.js) and [browser checks](../scripts/verify-demo.mjs) cover surviving aliases, unencoded glyphs, rejected dependencies and downloads. Dependency-aware subsetting remains F02.
-- [ ] **DEMO-05 - Editing and usability.** Expand metadata, page large table arrays, improve undo/revert and clarify capability descriptions.
+- [x] **DEMO-05 - Editing and usability (2.11.10).** [Browser checks](../scripts/verify-demo-quality.mjs) cover five additional name fields, per-face editing and indexed table pages. [Subset undo](../scripts/verify-demo.mjs) restores the preview and export. Info explains preservation and verification limits.
 
 ## Feature candidates
 

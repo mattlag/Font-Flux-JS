@@ -211,9 +211,24 @@ function showApp(state, { initialTab = 'overview' } = {}) {
 	function markDirty() {
 		badgeController?.abort();
 		state.dirty = true;
+		state.qualityReceipt = null;
 		state.revision++;
+		updateDocumentTools();
 		updateQualitySummary(null);
 		window.dispatchEvent(new Event('fontflux:project-change'));
+	}
+
+	// Ordinary edits keep the native instance. Save only the fields being
+	// replaced, not a serialized copy of the glyphs, tables or collection.
+	function previousProject(edits) {
+		return {
+			font: state.font, edits,
+			dirty: state.dirty, loadError: state.loadError,
+			preview: currentPreviewBuffer, previewFace: previewFontFace,
+			previewWasCSS: !!document.getElementById('demo-font-face'),
+			binary: state.binary, binaryKey: state.binaryKey,
+			qualityReceipt: state.qualityReceipt,
+		};
 	}
 
 	function invalidateL1Cache(key) {
@@ -270,15 +285,8 @@ function showApp(state, { initialTab = 'overview' } = {}) {
 		if (replacement && !restore) await replacement.load();
 		if (!isCurrent(token) || !isAllowed() || (collection && !matchesBinary(token.key)))
 			throw new Error('The project, active view, or decision changed; candidate is stale');
-		const previous = {
-			font: state.font,
-			dirty: state.dirty,
-			loadError: state.loadError,
-			preview: currentPreviewBuffer?.slice(0) ?? null,
-			previewFace: previewFontFace,
-			previewWasCSS: !!document.getElementById('demo-font-face'),
-			binary: state.binary,
-			binaryKey: state.binaryKey,
+		const previous = restore ? null : {
+			...previousProject(),
 			qualityReceipt: token.receipt,
 			collectionBinaries: (state.collection ?? []).map((member) => member.binary),
 		};
@@ -286,6 +294,7 @@ function showApp(state, { initialTab = 'overview' } = {}) {
 			? prepareCSSPreview(buffer, state.fileName) : null;
 		if (replacement) document.fonts.add(replacement);
 		diagnoseLeave?.();
+		if (restore?.edits) Object.assign(next.data, restore.edits);
 		state.font = next;
 		state.dirty = restore ? restore.dirty : true;
 		state.loadError = restore?.loadError;
@@ -293,15 +302,19 @@ function showApp(state, { initialTab = 'overview' } = {}) {
 		state.binary = nextBinary;
 		state.binaryKey = nextBinaryKey;
 		state.qualityReceipt = restore ? restore.qualityReceipt ?? null : receipt;
-		state.undo = restore ? null : previous;
+		state.undo = previous;
 		for (const member of state.collection ?? []) {
-			if (member === state) continue;
-			member.undo = null;
-			member.qualityReceipt = null;
+			if (member === state || restore?.edits) continue;
 			// Collection repairs append only the selected face. Peer content
 			// keys stay valid even if a peer was first opened after the commit.
-			if (restore?.collectionBinaries) member.binary = restore.collectionBinaries[member.faceIndex];
-			else if (collection) member.binary = state.binary;
+			const binary = restore?.collectionBinaries?.[member.faceIndex] ?? (collection ? state.binary : member.binary);
+			if (binary === member.binary) continue;
+			member.binary = binary;
+			member.qualityReceipt = null;
+			if (member.undo?.edits) {
+				member.undo.binary = binary;
+				member.undo.qualityReceipt = null;
+			} else member.undo = null;
 		}
 		clearFontPreview(replacement);
 		if (replacement) {
@@ -311,15 +324,28 @@ function showApp(state, { initialTab = 'overview' } = {}) {
 		}
 		currentPreviewBuffer = nextPreview;
 		window.dispatchEvent(new Event('fontflux:project-change'));
-		showApp(state, { initialTab: 'diagnose' });
-		app.querySelector('#dx-tab-current')?.focus();
+		const initialTab = next ? activeL1 : 'diagnose';
+		showApp(state, { initialTab });
+		app.querySelector(initialTab === 'diagnose' ? '#dx-tab-current' : '.l1-tab.active')?.focus();
 	}
 
 	const appContext = {
 		markDirty,
+		editMetadata(key, value) {
+			state.undo = previousProject({ font: { ...fontData.font } });
+			fontData.font[key] = value;
+			delete l1Cache.preview;
+			markDirty();
+		},
 		updateQualitySummary,
 		invalidateL1Cache,
-		refreshPreview: (buffer) => refreshFontPreview(buffer, state),
+		async refreshPreview(buffer) {
+			const edits = { glyphs: fontData.glyphs };
+			if (fontData.kerning) edits.kerning = fontData.kerning;
+			const previous = previousProject(edits);
+			await refreshFontPreview(buffer, state);
+			state.undo = previous;
+		},
 		capture,
 		isActive,
 		isCurrent,
@@ -378,18 +404,12 @@ function showApp(state, { initialTab = 'overview' } = {}) {
 
 	const fontName = document.createElement('span');
 	fontName.className = 'font-name';
-	const displayName =
-		fontData?.font?.fullName ||
-		fontData?.font?.familyName ||
-		state.fileName ||
-		'Untitled Font';
-	fontName.textContent = displayName;
-
 	headerLeft.append(title, fontName);
 
 	// Collection font chooser
+	let chooser;
 	if (state.collection?.length > 1) {
-		const chooser = document.createElement('select');
+		chooser = document.createElement('select');
 		chooser.className = 'font-chooser';
 		chooser.setAttribute('aria-label', 'Active collection face');
 		for (const { font, faceIndex, displayName } of state.collection) {
@@ -555,6 +575,46 @@ function showApp(state, { initialTab = 'overview' } = {}) {
 	header.append(headerLeft, l1Nav, headerRight);
 	app.appendChild(header);
 
+	const tools = document.createElement('div');
+	tools.className = 'project-tools';
+	const status = document.createElement('span');
+	status.className = 'project-status';
+	status.setAttribute('role', 'status');
+	const undo = document.createElement('button');
+	undo.className = 'header-btn';
+	undo.textContent = 'Undo last change';
+	const revert = document.createElement('button');
+	revert.className = 'header-btn';
+	revert.textContent = 'Revert to original project';
+	tools.append(status, undo, revert);
+	app.appendChild(tools);
+
+	function updateDocumentTools() {
+		const name = fontData?.font?.fullName || fontData?.font?.familyName;
+		fontName.textContent = name || state.fileName || 'Untitled Font';
+		if (chooser) chooser.options[state.faceIndex].textContent = name || `Font ${state.faceIndex + 1}`;
+		status.textContent = !state.dirty ? 'Original' : !state.qualityReceipt ? 'Edited'
+			: state.qualityReceipt.repairId ? 'Verified repair' : 'Verified export';
+		undo.hidden = !state.undo;
+		revert.hidden = !state.dirty;
+	}
+	updateDocumentTools();
+	undo.addEventListener('click', async () => {
+		try {
+			await appContext.undo();
+		} catch (error) {
+			alert(`Undo failed: ${error.message}. Project and preview unchanged.`);
+		}
+	});
+	revert.addEventListener('click', async () => {
+		if (!confirm('Discard current edits and restore the original project?')) return;
+		try {
+			await appContext.revert();
+		} catch (error) {
+			alert(`Revert failed: ${error.message}. Project and preview unchanged.`);
+		}
+	});
+
 	// Content area
 	const content = document.createElement('div');
 	content.className = 'app-content';
@@ -569,6 +629,7 @@ function showApp(state, { initialTab = 'overview' } = {}) {
 		if (activeL1 === 'diagnose') diagnoseLeave?.();
 		navigationVersion++;
 		activeL1 = key;
+		tools.hidden = key === 'diagnose' || key === 'info';
 		if (key === 'diagnose') {
 			badgeController?.abort();
 			delete l1Cache.diagnose;

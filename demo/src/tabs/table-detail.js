@@ -3,8 +3,11 @@
  */
 
 import { getTableDescription } from '../table-descriptions.js';
+import { glyphCodePoints } from '../unicode-label.js';
 
 const COLLAPSE_THRESHOLD = 20; // Auto-collapse arrays/objects larger than this
+const PAGE_ROWS = 100;
+const DUMP_PAGE_SIZE = 1024;
 
 // Keys whose primitive value is itself a glyph index. When seen, append a
 // badge with the resolved glyph name so the human reader doesn't have to
@@ -52,6 +55,11 @@ export function createTableTab(tag, tableData) {
 			wrap.appendChild(header);
 
 			const ctx = makeContext(tag.trim(), fontData);
+			const note = document.createElement('p');
+			note.className = 'table-detail-desc';
+			note.textContent = 'Stored table data, before export. Array indexes start at 0.';
+			if (ctx.glyphOrderChanged) note.textContent += ' Glyph labels are hidden because the glyph count changed.';
+			header.appendChild(note);
 
 			const tree = document.createElement('div');
 			tree.className = 'data-tree';
@@ -88,19 +96,21 @@ export function createTableTab(tag, tableData) {
 function makeContext(tag, fontData) {
 	const glyphs = fontData?.glyphs;
 	const tables = fontData?.tables || {};
+	const glyphOrderChanged = tables.maxp?.numGlyphs != null && tables.maxp.numGlyphs !== glyphs?.length;
 
 	function glyphBadge(gid) {
-		if (!Number.isInteger(gid) || gid < 0) return null;
+		if (glyphOrderChanged || !Number.isInteger(gid) || gid < 0) return null;
 		const g = glyphs?.[gid];
 		if (!g) return null;
 		const name = g.name || null;
+		const code = glyphCodePoints(g)[0];
 		const uni =
-			typeof g.unicode === 'number'
-				? `U+${g.unicode.toString(16).toUpperCase().padStart(4, '0')}`
+			typeof code === 'number'
+				? `U+${code.toString(16).toUpperCase().padStart(4, '0')}`
 				: null;
 		const printable =
-			typeof g.unicode === 'number' && g.unicode >= 0x20 && g.unicode !== 0x7f
-				? String.fromCodePoint(g.unicode)
+			typeof code === 'number' && code >= 0x20 && code !== 0x7f
+				? String.fromCodePoint(code)
 				: null;
 
 		if (!name && !uni) return null;
@@ -124,6 +134,7 @@ function makeContext(tag, fontData) {
 	function gidMapperFor(pathArr) {
 		const last = pathArr[pathArr.length - 1];
 
+		if (tag === 'glyf' && last === 'glyphs') return (i) => i;
 		if (tag === 'hmtx') {
 			if (last === 'hMetrics') return (i) => i;
 			if (last === 'leftSideBearings' && hmtxLsbOffset != null)
@@ -152,7 +163,57 @@ function makeContext(tag, fontData) {
 		return null;
 	}
 
-	return { fontData, tag, glyphBadge, gidMapperFor };
+	return { glyphBadge, gidMapperFor, glyphOrderChanged };
+}
+
+function pagedArray(length, pageSize, renderRange) {
+	if (length <= pageSize) return renderRange(0, length);
+
+	const pages = document.createElement('div');
+	pages.className = 'data-pages';
+	const controls = document.createElement('form');
+	controls.className = 'data-paging';
+	controls.innerHTML = `
+		<button type="button" class="glyph-page-btn">Previous</button>
+		<span class="glyph-page-info" aria-live="polite"></span>
+		<button type="button" class="glyph-page-btn">Next</button>
+		<label>Index <input type="number" min="0" max="${length - 1}" required></label>
+		<button class="glyph-page-btn" type="submit">Go</button>`;
+	const [previous, next] = controls.querySelectorAll('button');
+	const status = controls.querySelector('span');
+	const input = controls.querySelector('input');
+	const body = document.createElement('div');
+	pages.append(controls, body);
+	let start = 0;
+	function show(index) {
+		start = Math.floor(index / pageSize) * pageSize;
+		const end = Math.min(start + pageSize, length);
+		const content = renderRange(start, end);
+		content.classList.add('data-expanded');
+		body.replaceChildren(content);
+		status.textContent = `${start}–${end - 1} of ${length}`;
+		previous.disabled = start === 0;
+		next.disabled = end === length;
+		input.value = index;
+	}
+	previous.addEventListener('click', () => show(start - pageSize));
+	next.addEventListener('click', () => show(start + pageSize));
+	controls.addEventListener('submit', (event) => {
+		event.preventDefault();
+		const index = input.valueAsNumber;
+		show(index);
+		const content = body.firstElementChild;
+		const row = content.children[index - start];
+		if (row) {
+			row.tabIndex = -1;
+			row.focus();
+		} else {
+			const line = Math.floor((index - start) / 16);
+			content.scrollTop = line * parseFloat(getComputedStyle(content).lineHeight);
+		}
+	});
+	show(0);
+	return pages;
 }
 
 /**
@@ -180,7 +241,8 @@ function buildNode(
 
 	// Handle typed arrays / ArrayBuffer
 	if (ArrayBuffer.isView(value) || value instanceof ArrayBuffer) {
-		const arr = value instanceof ArrayBuffer ? new Uint8Array(value) : value;
+		const arr = value instanceof ArrayBuffer ? new Uint8Array(value)
+			: new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
 		if (arr.length <= 32) {
 			return makeLeaf(
 				key,
@@ -194,12 +256,12 @@ function buildNode(
 			key,
 			`${arr.length} bytes`,
 			false,
-			() => {
+			() => pagedArray(arr.length, DUMP_PAGE_SIZE, (start, end) => {
 				const pre = document.createElement('pre');
 				pre.className = 'data-bytes';
-				pre.textContent = formatHexDump(arr);
+				pre.textContent = formatHexDump(arr, start, end);
 				return pre;
-			},
+			}),
 			glyphBadgeText,
 		);
 	}
@@ -217,79 +279,39 @@ function buildNode(
 
 		const mapper = ctx?.gidMapperFor ? ctx.gidMapperFor(path) : null;
 
-		// Check if it's a simple number array (like instructions, values).
-		// If the array is glyph-indexed we always expand it so each gid badge is
-		// visible; otherwise keep the existing compact rendering.
-		if (value.length > 0 && value.every((v) => typeof v === 'number')) {
-			if (!mapper) {
-				if (value.length <= 20) {
-					return makeLeaf(
-						key,
-						`[${value.join(', ')}]`,
-						'array',
-						`${value.length} numbers`,
-						glyphBadgeText,
-					);
-				}
-				const open = startOpen && value.length < COLLAPSE_THRESHOLD;
-				return makeCollapsible(
-					key,
-					`${value.length} numbers`,
-					open,
-					() => {
-						const pre = document.createElement('pre');
-						pre.className = 'data-number-array';
-						const rows = [];
-						for (let i = 0; i < value.length; i += 16) {
-							const chunk = value.slice(i, i + 16);
-							rows.push(`[${String(i).padStart(4)}] ${chunk.join(', ')}`);
-						}
-						pre.textContent = rows.join('\n');
-						return pre;
-					},
-					glyphBadgeText,
-				);
+		// Glyph-indexed numbers need their own rows for the GID badges.
+		if (!mapper && value.every((v) => typeof v === 'number')) {
+			if (value.length <= COLLAPSE_THRESHOLD) {
+				return makeLeaf(key, `[${value.join(', ')}]`, 'array', `${value.length} numbers`, glyphBadgeText);
 			}
-			// Glyph-indexed number array — render each entry as its own row so
-			// the human reader sees `0  0  .notdef` instead of an opaque list.
-			const open = startOpen && value.length < COLLAPSE_THRESHOLD;
 			return makeCollapsible(
 				key,
 				`${value.length} numbers`,
-				open,
-				() => {
-					const list = document.createElement('div');
-					list.className = 'data-children';
-					for (let i = 0; i < value.length; i++) {
-						const gid = mapper(i);
-						const badge = gid != null ? ctx.glyphBadge(gid) : null;
-						list.appendChild(
-							buildNode(
-								value[i],
-								String(i),
-								false,
-								ctx,
-								[...path, String(i)],
-								badge,
-							),
-						);
+				false,
+				() => pagedArray(value.length, DUMP_PAGE_SIZE, (start, end) => {
+					const pre = document.createElement('pre');
+					pre.className = 'data-number-array';
+					const rows = [];
+					for (let i = start; i < end; i += 16) {
+						const chunk = value.slice(i, Math.min(i + 16, end));
+						rows.push(`[${String(i).padStart(4)}] ${chunk.join(', ')}`);
 					}
-					return list;
-				},
+					pre.textContent = rows.join('\n');
+					return pre;
+				}),
 				glyphBadgeText,
 			);
 		}
 
-		// Array of objects/mixed
 		const open = startOpen && value.length < COLLAPSE_THRESHOLD;
 		return makeCollapsible(
 			key,
 			`${value.length} items`,
 			open,
-			() => {
+			() => pagedArray(value.length, PAGE_ROWS, (start, end) => {
 				const list = document.createElement('div');
 				list.className = 'data-children';
-				for (let i = 0; i < value.length; i++) {
+				for (let i = start; i < end; i++) {
 					const gid = mapper ? mapper(i) : null;
 					const badge = gid != null ? ctx.glyphBadge(gid) : null;
 					list.appendChild(
@@ -304,7 +326,7 @@ function buildNode(
 					);
 				}
 				return list;
-			},
+			}),
 			glyphBadgeText,
 		);
 	}
@@ -397,7 +419,9 @@ function makeCollapsible(key, summary, startOpen, buildChildren, glyphBadge) {
 	const row = document.createElement('div');
 	row.className = 'data-collapsible';
 
-	const header = document.createElement('div');
+	const header = document.createElement('button');
+	header.type = 'button';
+	header.setAttribute('aria-expanded', String(startOpen));
 	header.className = 'data-row data-row-toggle';
 	header.innerHTML = `
 		<span class="data-arrow">${startOpen ? '▼' : '▶'}</span>
@@ -419,6 +443,7 @@ function makeCollapsible(key, summary, startOpen, buildChildren, glyphBadge) {
 
 	header.addEventListener('click', () => {
 		expanded = !expanded;
+		header.setAttribute('aria-expanded', String(expanded));
 		header.querySelector('.data-arrow').textContent = expanded ? '▼' : '▶';
 
 		if (expanded) {
@@ -435,13 +460,13 @@ function makeCollapsible(key, summary, startOpen, buildChildren, glyphBadge) {
 	return row;
 }
 
-function formatHexDump(arr) {
+function formatHexDump(arr, start, end) {
 	const rows = [];
-	for (let i = 0; i < arr.length; i += 16) {
+	for (let i = start; i < end; i += 16) {
 		const hex = [];
 		const ascii = [];
 		for (let j = 0; j < 16; j++) {
-			if (i + j < arr.length) {
+			if (i + j < end) {
 				hex.push(arr[i + j].toString(16).padStart(2, '0'));
 				const c = arr[i + j];
 				ascii.push(c >= 32 && c <= 126 ? String.fromCharCode(c) : '.');

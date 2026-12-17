@@ -85,11 +85,22 @@ forms, consent, exact report/download evidence, keyboard focus, transactional
 commit/undo/revert and injected failure recovery.
 
 The demo keeps the imported `FontFlux` instance for each face. Overview edits
-change simplified metadata; the Tables tab shows the stored tables, not a
-prediction of the next export. Preflight reconciles edits and preserves
-untouched native payloads where possible. Applying a checked export or repair
-installs a new native instance. Undo restores the previous instance, while
-revert reloads the original project. JSON alone cannot restore native packing.
+change simplified metadata, including typographic and WWS family/subfamily
+names and the variations PostScript name prefix. Select a value with a click
+or the keyboard. Enter saves it; Escape cancels. Stored name records can be
+replaced in those five fields, not deleted.
+
+Tables shows stored data, not a prediction of the next export. Large arrays
+show 100 rows per page, or 1,024 values for compact number and byte dumps.
+Use **Index** to jump to a zero-based entry. Preflight reconciles edits and
+preserves untouched native payloads where possible. JSON alone cannot restore
+native packing.
+
+**Undo last change** restores one step on the active face: a metadata edit,
+subset, applied repair or checked export. Undoing a subset also restores the
+previous browser preview. **Revert to original project** discards all edits on
+that face. The status distinguishes ordinary edits from an applied, verified
+repair or export; checking a candidate alone does not apply it.
 
 For TTC/OTC files the demo opens the first readable face, then decodes other
 faces when selected. Unvisited faces have numbered labels. Switching faces

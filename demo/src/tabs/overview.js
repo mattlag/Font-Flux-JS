@@ -49,11 +49,11 @@ function render(container, state, appContext) {
 	const hint = document.createElement('p');
 	hint.className = 'overview-edit-hint';
 	hint.textContent =
-		'Click any identity or metric value below to edit it directly.';
+		'Select a value to edit. Enter saves, Escape cancels. Undo restores the last change on this face.';
 	wrap.appendChild(hint);
 
-	wrap.appendChild(buildIdentitySection(state.font.info, appContext.markDirty));
-	wrap.appendChild(buildMetricsSection(state.font.info, appContext.markDirty));
+	wrap.appendChild(buildIdentitySection(state.font, appContext.editMetadata));
+	wrap.appendChild(buildMetricsSection(state.font.info, appContext.editMetadata));
 
 	container.appendChild(wrap);
 }
@@ -101,14 +101,19 @@ function buildStatsSection({ font, collection }) {
 
 // ─── Identity ───────────────────────────────────────────────────────────────
 
-function buildIdentitySection(font, markDirty) {
+function buildIdentitySection(font, editMetadata) {
 	const section = makeSection('Font Identity');
 
 	const fields = [
 		{ label: 'Family Name', key: 'familyName' },
 		{ label: 'Style Name', key: 'styleName' },
+		{ label: 'Typographic Family', key: 'typographicFamily', nameID: 16, legacy: 'familyName' },
+		{ label: 'Typographic Subfamily', key: 'typographicSubfamily', nameID: 17, legacy: 'styleName' },
+		{ label: 'WWS Family', key: 'wwsFamily', nameID: 21 },
+		{ label: 'WWS Subfamily', key: 'wwsSubfamily', nameID: 22 },
 		{ label: 'Full Name', key: 'fullName' },
 		{ label: 'PostScript Name', key: 'postScriptName', mono: true },
+		{ label: 'Variations PostScript Name Prefix', key: 'variationsPostScriptNamePrefix', nameID: 25, mono: true },
 		{ label: 'Version', key: 'version' },
 		{ label: 'Unique ID', key: 'uniqueID', mono: true },
 		{ label: 'Copyright', key: 'copyright' },
@@ -123,17 +128,20 @@ function buildIdentitySection(font, markDirty) {
 		{ label: 'Sample Text', key: 'sampleText' },
 	];
 
-	section.appendChild(buildEditableMetaGrid(fields, font, markDirty));
+	for (const field of fields) {
+		if (field.nameID) field.stored = font.tables?.name?.names?.some((record) => record.nameID === field.nameID);
+	}
+	section.appendChild(buildEditableMetaGrid(fields, font.info, editMetadata));
 	return section;
 }
 
 // ─── Metrics ────────────────────────────────────────────────────────────────
 
-function buildMetricsSection(font, markDirty) {
+function buildMetricsSection(font, editMetadata) {
 	const section = makeSection('Metrics');
 
 	const fields = [
-		{ label: 'Units per Em', key: 'unitsPerEm', type: 'number', mono: true },
+		{ label: 'Units per Em', key: 'unitsPerEm', type: 'number', min: 16, max: 16384, step: 1, mono: true },
 		{ label: 'Ascender', key: 'ascender', type: 'number', mono: true },
 		{ label: 'Descender', key: 'descender', type: 'number', mono: true },
 		{ label: 'Line Gap', key: 'lineGap', type: 'number', mono: true },
@@ -172,7 +180,7 @@ function buildMetricsSection(font, markDirty) {
 		{ label: 'Modified', key: 'modified', type: 'string' },
 	];
 
-	section.appendChild(buildEditableMetaGrid(fields, font, markDirty));
+	section.appendChild(buildEditableMetaGrid(fields, font, editMetadata));
 	return section;
 }
 
@@ -204,14 +212,22 @@ function buildEditableMetaGrid(fields, dataObj, onChange) {
 
 		setDisplayMode(valueEl, rawValue, field);
 
-		valueEl.addEventListener('click', (event) => {
-			if (event.target !== valueEl || valueEl.classList.contains('editing')) return;
-			enterEditMode(valueEl, dataObj[field.key], field, (newValue) => {
-				dataObj[field.key] = newValue;
+		function edit() {
+			if (valueEl.classList.contains('editing')) return;
+			enterEditMode(valueEl, dataObj, field, (newValue) => {
+				onChange(field.key, newValue);
 				valueEl.classList.add('modified');
 				setDisplayMode(valueEl, newValue, field);
-				onChange();
+				item.classList.toggle('meta-item-wide', valueEl.textContent.length > WIDE_THRESHOLD);
 			});
+		}
+		valueEl.addEventListener('click', (event) => {
+			if (event.target === valueEl) edit();
+		});
+		valueEl.addEventListener('keydown', (event) => {
+			if (event.target !== valueEl || !['Enter', ' '].includes(event.key)) return;
+			event.preventDefault();
+			edit();
 		});
 
 		item.append(labelEl, valueEl);
@@ -236,6 +252,9 @@ function formatDisplayValue(value, field) {
 function setDisplayMode(valueEl, value, field) {
 	valueEl.classList.remove('editing');
 	const str = formatDisplayValue(value, field);
+	valueEl.tabIndex = 0;
+	valueEl.setAttribute('role', 'button');
+	valueEl.setAttribute('aria-label', `Edit ${field.label}: ${str || 'not set'}`);
 	if (!str) {
 		valueEl.classList.add('empty');
 		valueEl.textContent = '-';
@@ -245,8 +264,12 @@ function setDisplayMode(valueEl, value, field) {
 	}
 }
 
-function enterEditMode(valueEl, currentValue, field, onCommit) {
+function enterEditMode(valueEl, data, field, onCommit) {
+	const currentValue = data[field.key];
 	valueEl.classList.add('editing');
+	valueEl.removeAttribute('role');
+	valueEl.removeAttribute('aria-label');
+	valueEl.removeAttribute('tabindex');
 	valueEl.classList.remove('empty');
 	valueEl.innerHTML = '';
 
@@ -289,7 +312,20 @@ function enterEditMode(valueEl, currentValue, field, onCommit) {
 		if (settled) return;
 		settled = true;
 		const raw = read();
-		if (!cancel && !input.validity.valid) {
+		if (cancel || (raw === initial && input.validity.valid)) {
+			setDisplayMode(valueEl, currentValue, field);
+			return;
+		}
+		if (field.stored && !raw.trim()) {
+			input.setCustomValidity('Stored name records can be replaced but not deleted here.');
+		}
+		if (field.legacy && raw && raw === data[field.legacy]) {
+			input.setCustomValidity('A typographic name is only written when it differs from the legacy name.');
+		}
+		if (field.nameID === 25 && raw && !/^[A-Za-z0-9]+$/.test(raw)) {
+			input.setCustomValidity('Use only ASCII letters and digits for this prefix.');
+		}
+		if (!input.validity.valid) {
 			const message = input.validationMessage;
 			setDisplayMode(valueEl, currentValue, field);
 			const error = document.createElement('span');
@@ -299,7 +335,7 @@ function enterEditMode(valueEl, currentValue, field, onCommit) {
 			return;
 		}
 		const value = raw === '' ? undefined : type === 'number' || type === 'enum' ? Number(raw) : raw;
-		if (cancel || raw === initial || value === currentValue) setDisplayMode(valueEl, currentValue, field);
+		if (value === currentValue) setDisplayMode(valueEl, currentValue, field);
 		else onCommit(value);
 	}
 
@@ -307,6 +343,7 @@ function enterEditMode(valueEl, currentValue, field, onCommit) {
 		if (e.key === 'Enter' || e.key === 'Escape') {
 			e.preventDefault();
 			finish(e.key === 'Escape');
+			valueEl.focus();
 		}
 	});
 	input.addEventListener('blur', () => finish());

@@ -154,11 +154,37 @@ async function verifyOverviewExports(page, url) {
 	await field('Weight Class').click();
 	await page.locator('.edit-input').fill('475');
 	await page.keyboard.press('Enter');
+	const names = [
+		['Typographic Family', 16, 'Editing Display'],
+		['Typographic Subfamily', 17, 'Narrow'],
+		['WWS Family', 21, 'Editing WWS'],
+		['WWS Subfamily', 22, 'Medium'],
+		['Variations PostScript Name Prefix', 25, 'EditingPS'],
+	];
+	for (const [label, , value] of names) {
+		await field(label).press('Enter');
+		await page.locator('.edit-input').fill(value);
+		await page.keyboard.press('Enter');
+		await expect(field(label)).toBeFocused();
+	}
+	await field('Variations PostScript Name Prefix').click();
+	await page.locator('.edit-input').fill('Invalid prefix');
+	await page.keyboard.press('Enter');
+	await expect(field('Variations PostScript Name Prefix').getByRole('alert')).toContainText('Value unchanged');
 	const edited = FontFlux.open(await exportBytes(/\.ttf$/));
+	for (const [, id, value] of names)
+		assert.equal(edited.tables.name.names.find((r) => r.nameID === id && r.languageID === 0x0409)?.value, value);
 	assert.equal(edited.info.familyName, 'New family');
 	assert.equal(edited.info.weightClass, 475);
 	assert.equal(edited.tables['OS/2'].sTypoAscender, 915);
 	assert.equal(edited.tables.name.names.find((r) => r.nameID === 1 && r.languageID === 0x040c)?.value, 'Ma Famille');
+	await page.getByRole('button', { name: 'Undo last change' }).click();
+	await expect(field('Variations PostScript Name Prefix')).toHaveText('-');
+	await expect(field('WWS Subfamily')).toHaveText('Medium');
+	await expect(page.locator('.project-status')).toHaveText('Edited');
+	await page.getByRole('button', { name: 'Revert to original project' }).click();
+	assert.deepEqual(await json(page), before);
+	await expect(page.locator('.project-status')).toHaveText('Original');
 
 	const cubic = FontFlux.create({ family: 'Cubic' });
 	cubic.addGlyph({ name: 'A', unicode: 65, advanceWidth: 600, path: 'M100 0 L100 500 L500 500 Z', format: 'cff' });
@@ -251,6 +277,48 @@ async function verifyDocumentWork(page, url, makeFont) {
 	await chooser.selectOption('0');
 	await expect(chooser).toBeEnabled();
 	assert.equal(JSON.parse(await json(page)).font.familyName, 'Keep this edit');
+	const oldName = await page.locator('.font-name').textContent();
+	await page.getByRole('button', { name: /^Edit Full Name:/ }).click();
+	await page.locator('.edit-input').fill('Selected face only');
+	await page.keyboard.press('Enter');
+	await expect(page.locator('.font-name')).toHaveText('Selected face only');
+	await expect(chooser.locator('option:checked')).toHaveText('Selected face only');
+	await chooser.selectOption('2');
+	await expect(chooser).toBeEnabled();
+	await expect(page.locator('.project-status')).toHaveText('Original');
+	await chooser.selectOption('0');
+	await expect(chooser).toBeEnabled();
+	await page.getByRole('button', { name: 'Undo last change' }).click();
+	await expect(page.locator('.font-name')).toHaveText(oldName);
+	await expect(chooser.locator('option:checked')).toHaveText(oldName);
+	assert.equal(JSON.parse(await json(page)).font.familyName, 'Keep this edit');
+}
+
+async function verifyTablePaging(page, url) {
+	await page.setViewportSize({ width: 390, height: 844 });
+	const source = await readFile(resolve('test', 'sample fonts', 'Inter_18pt-Regular.ttf'));
+	const font = FontFlux.open(source);
+	await load(page, url, source, 'Inter.ttf');
+	await page.getByRole('button', { name: /^Tables/ }).click();
+	await page.getByRole('button', { name: 'hmtx', exact: true }).click();
+	const header = page.locator('.data-row-toggle').filter({ hasText: 'hMetrics' });
+	await header.press('Enter');
+	const rows = page.locator('.data-pages .data-children > .data-collapsible');
+	await expect(rows).toHaveCount(100);
+	await page.getByRole('button', { name: 'Next', exact: true }).click();
+	await expect(rows.first().locator('.data-key')).toHaveText('100');
+	await expect(rows.first()).toContainText(font.glyphs[100].name);
+	const last = font.tables.hmtx.hMetrics.length - 1;
+	await page.getByLabel('Index', { exact: true }).fill(String(last));
+	await page.getByRole('button', { name: 'Go', exact: true }).click();
+	await expect(rows).toHaveCount(last % 100 + 1);
+	await expect(rows.last()).toBeFocused();
+	await expect(rows.last().locator('.data-key')).toHaveText(String(last));
+	await expect(rows.last()).toContainText(font.glyphs[last].name);
+	await expect(page.getByRole('button', { name: 'Next', exact: true })).toBeDisabled();
+	await header.click();
+	await expect(page.locator('.data-pages')).toBeHidden();
+	assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
 }
 
 export async function verifyDiagnoseViews(page, url, makeFont) {
@@ -759,6 +827,8 @@ export async function verifyDemoQuality(page, url, makeFont, engine) {
 	console.log(`${engine} lazy CFF, bounded project keys, async badge and on-demand faces: passed`);
 	await verifyOverviewExports(page, url);
 	console.log(`${engine} native export parity, metadata edits and authored CFF: passed`);
+	await verifyTablePaging(page, url);
+	console.log(`${engine} bounded table pages, absolute glyph indexes and keyboard navigation: passed`);
 	await verifyDiagnoseViews(page, url, makeFont);
 	await verifyFixedCards(page, url, makeFont);
 	await verifySuggestionPriority(page, url, makeFont);

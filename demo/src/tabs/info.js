@@ -13,11 +13,17 @@ export function renderInfoTab(container) {
 			<div class="info-card info-hero-card">
 				<img class="info-logo" src="${new URL('../assets/font-flux-js-logo.svg', import.meta.url).href}" alt="Font Flux JS">
 				<p class="info-tagline">Convert fonts to JSON, make edits, then convert them back!</p>
-				<p class="info-description">Font Flux JS is a JavaScript library for parsing OpenType/TrueType font binaries into structured JSON, then exporting that JSON back into a valid font binary. Every table is fully parsed into human-readable fields! If you're ambitious, you can also create a font JSON from scratch and turn it into a font.</p>
+				<p class="info-description">Font Flux JS reads fonts into editable JavaScript projects. You can also start with a JSON project. Export Font checks a candidate file before you download it.</p>
 				<p class="info-version">Version ${version}${buildDate ? ` · Built ${buildDate}` : ''}</p>
 			</div>
 
-			<div class="beta-notice"><strong>Fall 2026</strong><br>Things seem good - have you tried it yet? <a href="mailto:mail@glyphrstudio.com">mail@glyphrstudio.com</a></div>
+			<div class="info-card info-capabilities">
+				<h2>What changes when you edit?</h2>
+				<p><strong>Overview</strong> edits project metadata, not the original file. <strong>Tables</strong> shows stored data, not a preview of the next export. Some tables are parsed into fields; others are kept as raw bytes.</p>
+				<p>Opening a binary lets the library reuse untouched table bytes where possible. JSON keeps the editable data but cannot restore all original binary packing.</p>
+				<p><strong>Subset</strong> removes selected Unicode mappings. Glyphs with other mappings survive. The demo can reject removals that break dependencies. Converting outline formats can change curves and is not available for every font.</p>
+				<p><strong>Diagnose &amp; fix</strong> checks for known problems and offers supported repairs. Export preflight checks the generated file against the selected profile. Neither check guarantees identical rendering in every application.</p>
+			</div>
 
 			<div class="info-links-row">
 				<a class="info-card info-link-card" href="docs/" target="_blank" rel="noopener">
